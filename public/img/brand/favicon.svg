@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 512 512">
+  <title>Minnex</title>
+  <rect width="512" height="512" rx="116" fill="#f7f2e4"/>
+  <g transform="translate(88 88) scale(14)">
+    <path d="M5 19.5 V6 L12 14 L19 6 V13.5" fill="none" stroke="#2a2118" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="19" cy="18.55" r="2.4" fill="#95421d"/>
+  </g>
+</svg>

@@ -1,0 +1,138 @@
+{
+  "repo": "ZarK/minnex.photos",
+  "channel": "beta",
+  "version": "0.8.18",
+  "tag": "v0.8.18",
+  "publishedAt": "2026-12-23T17:15:00Z",
+  "prerelease": true,
+  "releaseUrl": "https://github.com/ZarK/minnex.photos/releases/tag/v0.8.18",
+  "checksumsUrl": "https://github.com/ZarK/minnex.photos/releases/download/v0.8.18/SHA256SUMS.txt",
+  "lgplSourcesUrl": "https://github.com/ZarK/minnex.photos/releases/tag/v0.8.18",
+  "syncedFrom": "seed",
+  "platforms": [
+    {
+      "id": "macos",
+      "name": "macOS",
+      "summary": "Apple Developer ID signed and notarized desktop app with native Apple Silicon acceleration and offline maps. Stores your catalog in ~/Minnex.",
+      "signing": "Apple Developer ID signed & notarized",
+      "assets": [
+        {
+          "label": "Apple Silicon (.dmg)",
+          "arch": "arm64",
+          "format": "dmg",
+          "filename": "Minnex.Photos-0.8.18-macos-arm64.dmg",
+          "sizeBytes": 321614218,
+          "sizeLabel": "307 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.8.18/Minnex.Photos-0.8.18-macos-arm64.dmg",
+          "primary": true
+        },
+        {
+          "label": "Intel (.dmg)",
+          "arch": "x64",
+          "format": "dmg",
+          "filename": "Minnex.Photos-0.8.18-macos-x64.dmg",
+          "sizeBytes": 332400000,
+          "sizeLabel": "317 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.8.18/Minnex.Photos-0.8.18-macos-x64.dmg",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "windows",
+      "name": "Windows",
+      "summary": "Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools. Fast on CPU, with optional GPU acceleration.",
+      "signing": "Unsigned preview (click More info -> Run anyway)",
+      "assets": [
+        {
+          "label": "Windows x64 (.exe)",
+          "arch": "x64",
+          "format": "exe",
+          "filename": "Minnex.Photos-0.8.18-windows-x64.exe",
+          "sizeBytes": 309585149,
+          "sizeLabel": "295 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.8.18/Minnex.Photos-0.8.18-windows-x64.exe",
+          "primary": true
+        },
+        {
+          "label": "Windows ARM64 (.exe)",
+          "arch": "arm64",
+          "format": "exe",
+          "filename": "Minnex.Photos-0.8.18-windows-arm64.exe",
+          "sizeBytes": 301200000,
+          "sizeLabel": "287 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.8.18/Minnex.Photos-0.8.18-windows-arm64.exe",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "summary": "Desktop packages for Debian/Ubuntu, Fedora/RHEL, Arch Linux, and universal AppImage, plus headless server packages for NAS boxes and home servers.",
+      "signing": "Verified via SHA256SUMS.txt",
+      "assets": [
+        {
+          "label": "Debian / Ubuntu (.deb)",
+          "arch": "x64",
+          "format": "deb",
+          "filename": "Minnex.Photos-0.8.18-linux-x64.deb",
+          "sizeBytes": 318990808,
+          "sizeLabel": "304 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.8.18/Minnex.Photos-0.8.18-linux-x64.deb",
+          "primary": true
+        },
+        {
+          "label": "Fedora / RHEL (.rpm)",
+          "arch": "x64",
+          "format": "rpm",
+          "filename": "Minnex.Photos-0.8.18-linux-x64.rpm",
+          "sizeBytes": 321400000,
+          "sizeLabel": "307 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.8.18/Minnex.Photos-0.8.18-linux-x64.rpm",
+          "primary": false
+        },
+        {
+          "label": "AppImage (x64)",
+          "arch": "x64",
+          "format": "AppImage",
+          "filename": "Minnex.Photos-0.8.18-linux-x64.AppImage",
+          "sizeBytes": 376724326,
+          "sizeLabel": "359 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.8.18/Minnex.Photos-0.8.18-linux-x64.AppImage",
+          "primary": false
+        },
+        {
+          "label": "Arch Linux (.pkg.tar.zst)",
+          "arch": "x64",
+          "format": "pkg.tar.zst",
+          "filename": "Minnex.Photos-0.8.18-linux-x64.pkg.tar.zst",
+          "sizeBytes": 386011933,
+          "sizeLabel": "368 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.8.18/Minnex.Photos-0.8.18-linux-x64.pkg.tar.zst",
+          "primary": false
+        }
+      ],
+      "serverAssets": [
+        {
+          "label": "Headless Server (.deb)",
+          "arch": "x64",
+          "format": "deb",
+          "filename": "Minnex.Photos.Server-0.8.18-linux-x64.deb",
+          "sizeBytes": 130620874,
+          "sizeLabel": "125 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.8.18/Minnex.Photos.Server-0.8.18-linux-x64.deb"
+        },
+        {
+          "label": "Headless Server (.pkg.tar.zst)",
+          "arch": "x64",
+          "format": "pkg.tar.zst",
+          "filename": "Minnex.Photos.Server-0.8.18-linux-x64.pkg.tar.zst",
+          "sizeBytes": 158203219,
+          "sizeLabel": "151 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.8.18/Minnex.Photos.Server-0.8.18-linux-x64.pkg.tar.zst"
+        }
+      ]
+    }
+  ]
+}
