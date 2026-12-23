@@ -746,7 +746,7 @@ export function pagePrivacy() {
 <section class="section" id="uninstalling">
   <div class="section-head">
     <h2>Uninstalling</h2>
-    <p>Removing ${B_PHOTOS} never touches your original photo folders. Uninstall the app using your operating system&#8217;s standard method. To also discard your Photos catalog and caches, remove only the <code>Photos</code> folders below (remove the parent <code>Minnex</code> folders only if you are uninstalling all Minnex apps).</p>
+    <p>Removing ${B_PHOTOS} never touches your original photo folders. Uninstall the app using your operating system&#8217;s standard method. To also discard your Photos catalog and caches, remove only the <code>Photos</code> folders below (remove the parent <code>Minnex</code> folders only if no other Minnex apps are installed).</p>
   </div>
   <div class="uninstall-grid">
     <article class="uninstall-card">
@@ -755,11 +755,11 @@ export function pagePrivacy() {
     </article>
     <article class="uninstall-card">
       <h3>macOS</h3>
-      <p>Quit ${B_PHOTOS} and drag it from <code>/Applications</code> to the Trash. To also discard ${B_PHOTOS} data, remove <code>~/Library/Application Support/Minnex/Photos</code>, <code>~/Library/Caches/Minnex/Photos</code>, and <code>~/Minnex/Photos</code> (remove the parent <code>Minnex</code> folders only if removing all Minnex apps).</p>
+      <p>Quit ${B_PHOTOS} and drag it from <code>/Applications</code> to the Trash. To also discard ${B_PHOTOS} data, remove <code>~/Library/Application Support/Minnex/Photos</code>, <code>~/Library/Caches/Minnex/Photos</code>, and <code>~/Minnex/Photos</code> (remove the parent <code>Minnex</code> folders only if no other Minnex apps are installed).</p>
     </article>
     <article class="uninstall-card">
       <h3>Linux</h3>
-      <p>Uninstall via your package manager (<code>sudo apt remove minnex-photos</code>, <code>sudo dnf remove minnex-photos</code>, or <code>sudo pacman -R minnex-photos</code>), or delete the <code>.AppImage</code> file. To also discard ${B_PHOTOS} data, remove <code>~/.local/share/minnex/photos</code>, <code>~/.cache/minnex/photos</code>, and <code>~/Minnex/Photos</code> (remove the parent <code>minnex</code> / <code>Minnex</code> folders only if removing all Minnex apps).</p>
+      <p>Uninstall via your package manager (<code>sudo apt remove minnex-photos</code>, <code>sudo dnf remove minnex-photos</code>, or <code>sudo pacman -R minnex-photos</code>), or delete the <code>.AppImage</code> file. To also discard ${B_PHOTOS} data, remove <code>~/.local/share/minnex/photos</code>, <code>~/.cache/minnex/photos</code>, and <code>~/Minnex/Photos</code> (remove the parent <code>minnex</code> / <code>Minnex</code> folders only if no other Minnex apps are installed).</p>
     </article>
   </div>
 </section>
