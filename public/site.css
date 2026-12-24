@@ -505,6 +505,12 @@ main {
 .hero-home { padding: 68px 0 12px; }
 .hero-home h1 { max-width: 22ch; font-size: clamp(38px, 5.2vw, 62px); line-height: 1.07; }
 .hero h1 { max-width: 24ch; }
+.hero-trust-line {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+  letter-spacing: 0.005em;
+}
 .lede {
   font-size: clamp(17.5px, 1.55vw, 20px);
   line-height: 1.58;
@@ -722,6 +728,239 @@ main {
 .copies figure:nth-child(3) { left: 4%; bottom: 4%; width: 35%; transform: rotate(3deg); z-index: 2; }
 .copies figure:nth-child(3) img { filter: blur(1.2px) contrast(0.88); }
 .copies figure:nth-child(4) { right: 3%; bottom: 1%; width: 60%; transform: rotate(-1.6deg); z-index: 3; }
+
+/* Interactive 6-Copy Duplicate Resolution Demo (.dedup-stage) */
+.dedup-stage {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dedup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dedup-seg {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.dedup-seg button {
+  padding: 6px 11px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 500 12.5px/1.2 var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.dedup-seg button.is-on {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  font-weight: 600;
+}
+.dedup-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+  align-items: start;
+}
+.dedup-tile {
+  margin: 0;
+  background: #fbf8ef;
+  color: #2a2118;
+  padding: 6px 6px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(42, 33, 24, 0.12);
+  box-shadow: 0 8px 20px -12px rgba(24, 18, 12, 0.34), 0 1px 3px rgba(24, 18, 12, 0.08);
+  transition: transform 0.22s ease, opacity 0.22s ease;
+}
+.dedup-tile:nth-child(1) { transform: rotate(-1.4deg); }
+.dedup-tile:nth-child(2) { transform: rotate(1.2deg); }
+.dedup-tile:nth-child(3) { transform: rotate(-0.8deg); }
+.dedup-tile:nth-child(4) { transform: rotate(1.4deg); }
+.dedup-tile:nth-child(5) { transform: rotate(-1.6deg); }
+.dedup-tile:nth-child(6) { transform: rotate(0.9deg); }
+.dedup-img-wrap {
+  position: relative;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #e5dfd1;
+}
+.dedup-img-wrap img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+.dedup-tile.is-faded img { filter: saturate(0.55) brightness(0.95); }
+.dedup-tile.is-blur img { filter: blur(1.3px) contrast(0.88); }
+.dedup-tile figcaption {
+  padding: 6px 2px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.dedup-tile figcaption strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2a2118;
+  line-height: 1.25;
+}
+.dedup-tile figcaption span {
+  font-size: 11px;
+  color: #6b5e4c;
+  line-height: 1.25;
+}
+.dedup-stack-badge {
+  display: none;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #242019;
+  font: 700 12px/1 var(--mono);
+  box-shadow: 0 2px 8px rgba(20, 15, 10, 0.28);
+}
+
+/* Grouped 1-memory state */
+.dedup-stage[data-state='grouped'] .dedup-grid {
+  grid-template-columns: minmax(0, 320px);
+  justify-content: center;
+}
+.dedup-stage[data-state='grouped'] .dedup-tile:not([data-dedup-idx='0']) {
+  display: none;
+}
+.dedup-stage[data-state='grouped'] .dedup-tile[data-dedup-idx='0'] {
+  transform: rotate(-0.6deg);
+  padding: 8px 8px 10px;
+  box-shadow: 6px 6px 0 -1px #f3ecdc, 6px 6px 0 0 rgba(42, 33, 24, 0.14), 12px 12px 0 -2px #ece3cf, 12px 12px 0 -1px rgba(42, 33, 24, 0.12), 0 14px 28px -12px rgba(24, 18, 12, 0.34);
+}
+.dedup-stage[data-state='grouped'] .dedup-stack-badge {
+  display: inline-flex;
+}
+
+.dedup-summary {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.dedup-summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.dedup-safe-pill {
+  font: 600 11px/1.2 var(--mono);
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #e3f0ea;
+  color: #1f5c4a;
+}
+:root[data-theme='dark'] .dedup-safe-pill {
+  background: rgba(61, 148, 120, 0.2);
+  color: #9adbc5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .dedup-safe-pill {
+    background: rgba(61, 148, 120, 0.2);
+    color: #9adbc5;
+  }
+}
+.dedup-ledger {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dedup-ledger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 12px;
+}
+.dedup-ledger-row.is-primary {
+  border: 1px solid var(--line-strong);
+}
+.dedup-ledger-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dedup-ledger-main code {
+  font-size: 11.5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dedup-ledger-main span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.dedup-ledger-tag {
+  font: 500 11px/1 var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.dedup-ledger-row.is-primary .dedup-ledger-tag {
+  color: var(--ink);
+  font-weight: 600;
+}
+.dedup-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+.dedup-status {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.dedup-action {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  font: 600 12.5px/1.2 var(--sans);
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+.dedup-action:hover { background: var(--btn-primary-hover); }
 
 /* Paired Old Print + Synced Minnex Photos Rough Sort Inspector (Ingrid · 1958) */
 .prints-stage {
@@ -3366,6 +3605,15 @@ section[id] {
   .dl-cmd-grid,
   .sysreq-grid {
     grid-template-columns: 1fr;
+  }
+  .dedup-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .dedup-ledger-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
   main { padding: 0 16px 68px; }
   .hero { padding-top: 38px; }

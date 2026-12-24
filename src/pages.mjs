@@ -221,6 +221,151 @@ const ICON_SERVER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 const ICON_LOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
 const ICON_SWITCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="3"/></svg>`;
 
+function renderDuplicateDemoStage() {
+  const copies = [
+    {
+      label: 'Phone (best)',
+      kind: 'Sharpest original',
+      path: '~/Photos/2019/IMG_4821.HEIC',
+      spec: '4032 × 3024 · 4.2 MB',
+      cls: 'is-best',
+    },
+    {
+      label: 'Camera RAW',
+      kind: 'Companion RAW',
+      path: 'NAS/Trips/DSCF2104.RAF',
+      spec: '6240 × 4160 · 31.8 MB',
+      cls: '',
+    },
+    {
+      label: 'Old laptop',
+      kind: 'Exact copy',
+      path: 'Old-MacBook/Pictures/IMG_4821.jpg',
+      spec: '4032 × 3024 · 3.8 MB',
+      cls: 'is-faded',
+    },
+    {
+      label: 'Backup drive',
+      kind: 'Exact copy',
+      path: 'USB-Backup-2021/IMG_4821.jpg',
+      spec: '4032 × 3024 · 3.8 MB',
+      cls: '',
+    },
+    {
+      label: 'From a chat',
+      kind: 'Resized copy',
+      path: 'Downloads/WA0014.jpg',
+      spec: '1280 × 960 · 210 KB',
+      cls: 'is-blur',
+    },
+    {
+      label: 'Google Takeout',
+      kind: 'Cloud export',
+      path: 'Takeout/2019/IMG_4821 (1).jpg',
+      spec: '4032 × 3024 · 3.8 MB',
+      cls: '',
+    },
+  ];
+
+  const cardsHtml = copies
+    .map(
+      (c, i) => `<figure class="dedup-tile ${c.cls}" data-dedup-idx="${i}">
+        <div class="dedup-img-wrap">
+          <img src="/img/friends-1100.webp" width="1100" height="733" alt="" loading="lazy">
+          ${i === 0 ? '<span class="dedup-stack-badge" aria-hidden="true">&#215;6</span>' : ''}
+        </div>
+        <figcaption>
+          <strong>${esc(c.label)}</strong>
+          <span>${esc(c.kind)}</span>
+        </figcaption>
+      </figure>`,
+    )
+    .join('');
+
+  const ledgerHtml = copies
+    .map(
+      (c, i) => `<li class="dedup-ledger-row${i === 0 ? ' is-primary' : ''}">
+        <div class="dedup-ledger-main">
+          <code>${esc(c.path)}</code>
+          <span>${esc(c.spec)} &#183; ${esc(c.kind)}</span>
+        </div>
+        <span class="dedup-ledger-tag">${i === 0 ? 'Shown · Untouched' : 'Untouched'}</span>
+      </li>`,
+    )
+    .join('');
+
+  return `<div class="feature-visual dedup-stage" data-dedup-demo data-state="scattered">
+  <div class="dedup-head">
+    <div class="dedup-seg" role="group" aria-label="Duplicate resolution view">
+      <button type="button" class="is-on" data-dedup-mode="scattered" aria-pressed="true">6 scattered copies</button>
+      <button type="button" data-dedup-mode="grouped" aria-pressed="false">1 clean memory</button>
+    </div>
+    <span class="rs-try-pill" aria-hidden="true">Try it</span>
+  </div>
+
+  <div class="dedup-grid" data-dedup-grid>
+    ${cardsHtml}
+  </div>
+
+  <div class="dedup-summary" data-dedup-summary hidden>
+    <div class="dedup-summary-head">
+      <strong>1 memory in your timeline</strong>
+      <span class="dedup-safe-pill">All 6 originals untouched &#183; 0 deleted</span>
+    </div>
+    <ul class="dedup-ledger">${ledgerHtml}</ul>
+  </div>
+
+  <div class="dedup-foot">
+    <span class="dedup-status" data-dedup-status>6 copies found across 5 folders &amp; drives</span>
+    <button type="button" class="dedup-action" data-dedup-toggle>Group 6 copies into 1 memory</button>
+  </div>
+</div>`;
+}
+
+function duplicateDemoScript() {
+  return `<script>
+(function(){
+  document.querySelectorAll('[data-dedup-demo]').forEach(function(root){
+    var state = 'scattered';
+    var modeBtns = root.querySelectorAll('[data-dedup-mode]');
+    var toggleBtn = root.querySelector('[data-dedup-toggle]');
+    var summary = root.querySelector('[data-dedup-summary]');
+    var status = root.querySelector('[data-dedup-status]');
+
+    function render(){
+      var grouped = state === 'grouped';
+      root.setAttribute('data-state', state);
+      summary.hidden = !grouped;
+      modeBtns.forEach(function(b){
+        var on = b.getAttribute('data-dedup-mode') === state;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if(grouped){
+        status.textContent = 'Showing sharpest version (Phone · 4032 × 3024)';
+        toggleBtn.textContent = 'Show all 6 scattered copies';
+      }else{
+        status.textContent = '6 copies found across 5 folders & drives';
+        toggleBtn.textContent = 'Group 6 copies into 1 memory';
+      }
+    }
+
+    modeBtns.forEach(function(b){
+      b.addEventListener('click', function(){
+        state = b.getAttribute('data-dedup-mode') || 'scattered';
+        render();
+      });
+    });
+    toggleBtn.addEventListener('click', function(){
+      state = state === 'grouped' ? 'scattered' : 'grouped';
+      render();
+    });
+    render();
+  });
+})();
+</script>`;
+}
+
 // ---------------------------------------------------------------------------
 // PAGE 1: / (Overview — Photo Story & Emotional Connection First)
 // ---------------------------------------------------------------------------
@@ -241,7 +386,7 @@ export function pageHome(releases) {
     ogImageAlt:
       'Minnex wordmark and local app suite preview showing minnex.photos alongside upcoming private apps on warm parchment.',
     jsonLd: [jsonLdOrganization(), jsonLdWebSite()],
-    extraScripts: roughSortScript(),
+    extraScripts: `${roughSortScript()}${duplicateDemoScript()}`,
     body: `
 <section class="hero hero-home">
   <div class="pills">
@@ -254,6 +399,7 @@ export function pageHome(releases) {
     <a class="btn btn-primary" href="/download/"><span>Download ${B_PHOTOS} ${versionTag}</span></a>
     <a class="btn btn-secondary" href="/photos/"><span>Explore ${B_PHOTOS}</span></a>
   </div>
+  <p class="hero-trust-line">Free &amp; open source &#183; No account required &#183; No subscriptions &#183; No tracking</p>
 </section>
 
 <section class="mess-band mess-band-lead" aria-label="Why we built Minnex Photos">
@@ -298,18 +444,11 @@ export function pageHome(releases) {
     </article>
 
     <article class="feature-pair feature-pair-even">
-      <div class="feature-visual">
-        <div class="copies" role="img" aria-label="Four copies of the same photo of three laughing friends from an old laptop, a backup drive, a chat message, and a phone">
-          <figure><img src="/img/friends-1100.webp" width="1100" height="733" alt="" loading="lazy"><figcaption>Old laptop</figcaption></figure>
-          <figure><img src="/img/friends-1100.webp" width="1100" height="733" alt="" loading="lazy"><figcaption>Backup drive</figcaption></figure>
-          <figure><img src="/img/friends-1100.webp" width="1100" height="733" alt="" loading="lazy"><figcaption>From a chat</figcaption></figure>
-          <figure><img src="/img/friends-1100.webp" width="1100" height="733" alt="" loading="lazy"><figcaption>Phone, the best one</figcaption></figure>
-        </div>
-      </div>
+      ${renderDuplicateDemoStage()}
       <div class="feature-copy">
         <h3>One clean memory, not six scattered copies</h3>
-        <p>Minnex finds exact duplicates, RAW+JPEG pairs, Live Photo motion clips, and even small resized copies somebody sent in a chat, then collapses them into one entry showing the sharpest version.</p>
-        <p>Your folders stay untouched on disk and nothing gets deleted.</p>
+        <p>Minnex finds exact duplicates, companion RAW+JPEG pairs, Live Photo motion clips, cloud exports, and even small resized copies somebody sent in a chat, then collapses them into one entry showing the sharpest version.</p>
+        <p>Every original file stays right where it sits on disk and nothing gets deleted. Click <strong>Group 6 copies into 1 memory</strong> to see how it works.</p>
       </div>
     </article>
 
@@ -487,6 +626,7 @@ export function pagePhotos(releases) {
     <a class="btn btn-secondary" href="/photos/guides/">Guides</a>
     <a class="btn btn-secondary" href="/photos/faq/">FAQ</a>
   </div>
+  <p class="hero-trust-line">Free &amp; open source &#183; No account required &#183; No subscriptions &#183; No tracking</p>
 </section>
 
 <section class="section" id="workflows">
@@ -1143,6 +1283,7 @@ export function pageDownload(releases, nodeReleases = null) {
   </div>
   <h1>Download ${B_PHOTOS}</h1>
   <p class="lede">Every desktop installer bundles ${B_PHOTOS}, ${B_NODE}, ${B_USER}, and self-contained media tools. Nothing extra to install, and your photo folders stay strictly read-only.</p>
+  <p class="hero-trust-line">Free &amp; open source &#183; No account required &#183; No subscriptions &#183; No tracking</p>
 </section>
 
 <section class="section section-tight">
