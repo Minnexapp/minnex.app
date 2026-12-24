@@ -811,7 +811,7 @@ export function pageDownload(releases) {
 
       const windowsNoteHtml =
         plat.id === 'windows'
-          ? `<p class="platform-card-note"><strong>First install on Windows:</strong> While we wait on a Windows code-signing certificate, Windows may show &ldquo;Windows protected your PC.&rdquo; Click <strong>More info &rarr; Run anyway</strong> to install.</p>`
+          ? `<p class="platform-card-note"><strong>First install on Windows:</strong> Windows may show &ldquo;Windows protected your PC.&rdquo; Click <strong>More info &rarr; Run anyway</strong> to install.</p>`
           : '';
 
       return `<article class="platform-card" data-platform="${esc(plat.id)}">
@@ -916,7 +916,7 @@ export function pageDownload(releases) {
       <a href="${esc(releases.lgplSourcesUrl)}" rel="noopener">LGPL source</a>
       <a href="/privacy/#uninstalling">Uninstalling</a>
     </div>
-    <p class="download-quiet-note">macOS builds are Apple Developer ID signed and notarized. Remove ${B_PHOTOS} anytime via your OS settings without touching your photo folders.</p>
+    <p class="download-quiet-note">Remove ${B_PHOTOS} anytime via your OS settings without touching your photo folders.</p>
   </div>
 </section>
 `,

@@ -165,7 +165,7 @@ const PLATFORM_META = {
   macos: {
     name: 'macOS',
     summary:
-      'Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools. Apple Developer ID signed and notarized.',
+      'Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools.',
     signing: 'Apple Developer ID signed & notarized',
   },
   windows: {
@@ -177,7 +177,7 @@ const PLATFORM_META = {
   linux: {
     name: 'Linux',
     summary:
-      'Desktop packages bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools. Also includes headless server packages.',
+      'Desktop packages bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools, plus headless server packages.',
     signing: 'Verified via SHA256SUMS.txt',
   },
 };
