@@ -13,7 +13,7 @@
     {
       "id": "macos",
       "name": "macOS",
-      "summary": "Apple Developer ID signed and notarized desktop app with native Apple Silicon acceleration and offline maps. Stores your catalog in ~/Minnex.",
+      "summary": "Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools. Apple Developer ID signed and notarized.",
       "signing": "Apple Developer ID signed & notarized",
       "assets": [
         {
@@ -41,7 +41,7 @@
     {
       "id": "windows",
       "name": "Windows",
-      "summary": "Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools. Fast on CPU, with optional GPU acceleration.",
+      "summary": "Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools.",
       "signing": "Unsigned preview (click More info -> Run anyway)",
       "assets": [
         {
@@ -69,7 +69,7 @@
     {
       "id": "linux",
       "name": "Linux",
-      "summary": "Desktop packages for Debian/Ubuntu, Fedora/RHEL, Arch Linux, and universal AppImage, plus headless server packages for NAS boxes and home servers.",
+      "summary": "Desktop packages bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools. Also includes headless server packages.",
       "signing": "Verified via SHA256SUMS.txt",
       "assets": [
         {
@@ -113,7 +113,7 @@
           "primary": false
         },
         {
-          "label": "AppImage (x64)",
+          "label": "AppImage (.AppImage)",
           "arch": "x64",
           "format": "AppImage",
           "filename": "Minnex.Photos-0.9.0-linux-x64.AppImage",
@@ -123,7 +123,7 @@
           "primary": false
         },
         {
-          "label": "AppImage (arm64)",
+          "label": "AppImage (.AppImage)",
           "arch": "arm64",
           "format": "AppImage",
           "filename": "Minnex.Photos-0.9.0-linux-arm64.AppImage",

@@ -131,7 +131,7 @@ export function classifyAsset(asset) {
     return {
       kind: isServer ? 'server' : 'desktop',
       platform: 'linux',
-      label: isServer ? 'Headless Server (AppImage)' : `AppImage (${arch})`,
+      label: isServer ? 'Headless Server (AppImage)' : 'AppImage (.AppImage)',
       arch,
       format: 'AppImage',
       filename: name,
@@ -165,19 +165,19 @@ const PLATFORM_META = {
   macos: {
     name: 'macOS',
     summary:
-      'Apple Developer ID signed and notarized desktop app with native Apple Silicon acceleration and offline maps. Stores your catalog in ~/Minnex.',
+      'Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools. Apple Developer ID signed and notarized.',
     signing: 'Apple Developer ID signed & notarized',
   },
   windows: {
     name: 'Windows',
     summary:
-      'Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools. Fast on CPU, with optional GPU acceleration.',
+      'Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools.',
     signing: 'Unsigned preview (click More info -> Run anyway)',
   },
   linux: {
     name: 'Linux',
     summary:
-      'Desktop packages for Debian/Ubuntu, Fedora/RHEL, Arch Linux, and universal AppImage, plus headless server packages for NAS boxes and home servers.',
+      'Desktop packages bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools. Also includes headless server packages.',
     signing: 'Verified via SHA256SUMS.txt',
   },
 };

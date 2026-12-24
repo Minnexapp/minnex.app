@@ -841,6 +841,8 @@ export function pageDownload(releases) {
   var data = ${detectPayload};
   var ua = (navigator.userAgent || '').toLowerCase();
   var plat = (navigator.userAgentData && navigator.userAgentData.platform ? navigator.userAgentData.platform : navigator.platform || '').toLowerCase();
+  var isMobile = /iphone|ipad|ipod|android/.test(ua) || (plat === 'macintel' && navigator.maxTouchPoints > 1);
+  if (isMobile) return;
   var os = 'macos';
   if (plat.indexOf('win') !== -1 || ua.indexOf('windows') !== -1) os = 'windows';
   else if (plat.indexOf('mac') !== -1 || ua.indexOf('mac os') !== -1) os = 'macos';
