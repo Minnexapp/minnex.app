@@ -92,6 +92,35 @@ export function jsonLdSoftwareApp(releases, pagePath) {
   };
 }
 
+export function jsonLdNodeSoftwareApp(nodeReleases, pagePath) {
+  if (!nodeReleases) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Minnex Node',
+    alternateName: 'minnex.node',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'macOS, Windows, Linux',
+    softwareVersion: nodeReleases.version,
+    url: absoluteUrl(pagePath),
+    downloadUrl: nodeReleases.releaseUrl,
+    license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+    isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Minnex',
+      url: `${SITE_ORIGIN}/`,
+    },
+    description:
+      'Standalone local AI and compute service for macOS, Windows, and Linux that runs on-device visual search, face recognition, OCR, and offline maps and optionally accelerates other Minnex computers over encrypted LAN or Tailscale.',
+  };
+}
+
 export function jsonLdBreadcrumbs(crumbs) {
   return {
     '@context': 'https://schema.org',
@@ -264,7 +293,8 @@ export function buildCloudflareHeaders({ canonicalRoutes, redirectPaths, markdow
 // /llms.txt & /llms-full.txt (llmstxt.org compliant)
 // ---------------------------------------------------------------------------
 
-export function buildLlmsTxt({ releases, formats, hubs, guidesByApp, faqs }) {
+export function buildLlmsTxt({ releases, nodeReleases, formats, hubs, guidesByApp, faqs }) {
+  const nodeTag = nodeReleases?.tag ? ` (${nodeReleases.tag})` : '';
   const lines = [
     '# Minnex',
     '',
@@ -273,9 +303,9 @@ export function buildLlmsTxt({ releases, formats, hubs, guidesByApp, faqs }) {
     '## Core Pages',
     `- [Overview](${SITE_ORIGIN}/): Minnex suite overview and local-first architecture`,
     `- [minnex.photos](${SITE_ORIGIN}/photos/): Local photo and video library (${releases.tag})`,
-    `- [minnex.node & Local AI](${SITE_ORIGIN}/node/): On-device AI packs, offline Protomaps/Nordic trail maps, and optional LAN compute pooling`,
+    `- [minnex.node & Local AI](${SITE_ORIGIN}/node/): On-device AI packs, offline Protomaps/Nordic trail maps, and standalone LAN compute service${nodeTag}`,
     `- [Privacy & Local Data](${SITE_ORIGIN}/privacy/): Read-only originals, zero telemetry, local storage layout, uninstall instructions, and licensing`,
-    `- [Download](${SITE_ORIGIN}/download/): Installers for macOS, Windows, Linux desktop, and Linux headless server (${releases.tag})`,
+    `- [Download](${SITE_ORIGIN}/download/): Installers for minnex.photos (${releases.tag}) and standalone minnex.node${nodeTag} on macOS, Windows, and Linux`,
     `- [Supported Media Formats](${SITE_ORIGIN}/formats/): ${formats.totalCount} photo, camera RAW (1,200+ models), video, editor, vector, and sidecar extensions`,
     `- [Open JSON Schemas](${SITE_ORIGIN}/schemas/): Published JSON schemas for Minnex SQLite catalogs and profiles`,
     `- [Open-Source Notices](${SITE_ORIGIN}/notices/): Software, AI weight, offline map, and font licenses`,
@@ -308,12 +338,16 @@ export function buildLlmsTxt({ releases, formats, hubs, guidesByApp, faqs }) {
   return lines.join('\n');
 }
 
-export function buildLlmsFullTxt({ releases, formats, markdownDocs }) {
+export function buildLlmsFullTxt({ releases, nodeReleases, formats, markdownDocs }) {
+  const nodeLine = nodeReleases?.tag
+    ? `Standalone compute service: minnex.node ${nodeReleases.tag} (macOS, Windows, Linux x64 & arm64)`
+    : null;
   const header = [
     '# Minnex Documentation, Guides & FAQ',
     '',
     `Source: ${SITE_ORIGIN}/`,
     `Current release: minnex.photos ${releases.tag} (macOS, Windows, Linux desktop, Linux headless server)`,
+    ...(nodeLine ? [nodeLine] : []),
     `Supported media extensions: ${formats.totalCount} (plus 1,200+ camera RAW models)`,
     'License: AGPL-3.0-or-later (`minnex.photos`, `minnex.node`, `minnex.user`); MIT (`minnex.core` & client libraries); CC-BY-NC-4.0 (optional first-party Face Age v2 weights).',
     'Privacy: Zero cloud accounts, zero telemetry, original files stay strictly read-only on your own hardware.',

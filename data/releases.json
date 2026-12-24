@@ -1,4 +1,5 @@
 {
+  "app": "photos",
   "repo": "ZarK/minnex.photos",
   "channel": "beta",
   "version": "0.9.1",
@@ -7,14 +8,12 @@
   "prerelease": false,
   "releaseUrl": "https://github.com/ZarK/minnex.photos/releases/tag/v0.9.1",
   "checksumsUrl": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.1/SHA256SUMS.txt",
-  "lgplSourcesUrl": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.1/lgpl-source-manifest.json",
   "syncedFrom": "github-releases-api",
   "platforms": [
     {
       "id": "macos",
       "name": "macOS",
       "summary": "Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools.",
-      "signing": "Apple Developer ID signed & notarized",
       "assets": [
         {
           "label": "Apple Silicon (.dmg)",
@@ -42,7 +41,6 @@
       "id": "windows",
       "name": "Windows",
       "summary": "Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools.",
-      "signing": "Unsigned preview (click More info -> Run anyway)",
       "assets": [
         {
           "label": "Windows x64 (.exe)",
@@ -70,7 +68,6 @@
       "id": "linux",
       "name": "Linux",
       "summary": "Desktop packages bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools, plus headless server packages.",
-      "signing": "Verified via SHA256SUMS.txt",
       "assets": [
         {
           "label": "Debian / Ubuntu (.deb)",
@@ -229,5 +226,6 @@
         }
       ]
     }
-  ]
+  ],
+  "lgplSourcesUrl": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.1/lgpl-source-manifest.json"
 }

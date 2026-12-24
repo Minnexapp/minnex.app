@@ -2,15 +2,24 @@ name: Sync Release & Verify Website
 
 on:
   repository_dispatch:
-    types: [photos-release-published]
+    types: [photos-release-published, node-release-published]
   workflow_dispatch:
     inputs:
+      app:
+        description: 'Which app manifest to sync (photos, node, or all)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - photos
+          - node
       tag:
-        description: 'Optional release tag override (e.g. v0.9.0). Leave empty for latest.'
+        description: 'Optional release tag override (e.g. v0.9.1). Leave empty for latest.'
         required: false
         default: ''
       commit_manifest:
-        description: 'Commit updated data/releases.json back to main'
+        description: 'Commit updated release manifests back to main'
         type: boolean
         default: true
   push:
@@ -40,12 +49,27 @@ jobs:
         if: github.event_name != 'push' || inputs.tag != ''
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_READ_TOKEN || github.token }}
+          EVENT_ACTION: ${{ github.event.action || '' }}
+          INPUT_APP: ${{ inputs.app || 'all' }}
           RELEASE_TAG: ${{ github.event.client_payload.tag || inputs.tag || '' }}
         run: |
-          if [ -n "$RELEASE_TAG" ]; then
-            node scripts/sync-github-release.mjs --repo ZarK/minnex.photos --tag "$RELEASE_TAG"
+          sync_app() {
+            local app="$1"
+            if [ -n "$RELEASE_TAG" ]; then
+              node scripts/sync-github-release.mjs --app "$app" --tag "$RELEASE_TAG"
+            else
+              node scripts/sync-github-release.mjs --app "$app"
+            fi
+          }
+          if [ "$EVENT_ACTION" = "photos-release-published" ]; then
+            sync_app photos
+          elif [ "$EVENT_ACTION" = "node-release-published" ]; then
+            sync_app node
+          elif [ "$INPUT_APP" = "photos" ] || [ "$INPUT_APP" = "node" ]; then
+            sync_app "$INPUT_APP"
           else
-            node scripts/sync-github-release.mjs --repo ZarK/minnex.photos
+            sync_app photos
+            sync_app node
           fi
 
       - name: Run release sync unit tests
@@ -57,14 +81,15 @@ jobs:
       - name: Verify generated HTML, internal links, sitemap, headers & Markdown mirrors
         run: node scripts/test-site.mjs
 
-      - name: Commit updated data/releases.json (optional)
+      - name: Commit updated release manifests (optional)
         if: github.event_name == 'repository_dispatch' || (github.event_name == 'workflow_dispatch' && inputs.commit_manifest)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet data/releases.json; then
-            TAG=$(node -e "console.log(require('./data/releases.json').tag)")
-            git add data/releases.json
-            git commit -m "chore(releases): sync Minnex.Photos ${TAG}"
+          if ! git diff --quiet data/releases.json data/releases-node.json; then
+            PHOTOS_TAG=$(node -e "console.log(require('./data/releases.json').tag)")
+            NODE_TAG=$(node -e "console.log(require('./data/releases-node.json').tag)")
+            git add data/releases.json data/releases-node.json
+            git commit -m "chore(releases): sync minnex.photos ${PHOTOS_TAG} / minnex.node ${NODE_TAG}"
             git push
           fi

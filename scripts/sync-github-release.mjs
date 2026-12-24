@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// Sync latest GitHub Release metadata for Minnex.Photos into data/releases.json.
+// Sync latest GitHub Release metadata for Minnex.Photos (data/releases.json)
+// or standalone Minnex.Node (data/releases-node.json).
 // Zero external dependencies (Node 20+ built-in fetch).
 //
 // Usage:
-//   node scripts/sync-github-release.mjs [--repo ZarK/minnex.photos] [--tag v0.8.17] [--out data/releases.json] [--dry-run]
+//   node scripts/sync-github-release.mjs [--app photos|node] [--repo ZarK/minnex.photos] [--tag v0.9.1] [--out data/releases.json] [--dry-run]
+//   node scripts/sync-github-release.mjs --app node --repo ZarK/minnex.node --out data/releases-node.json
 //   node scripts/sync-github-release.mjs --input fixtures/release.json --dry-run
 
 import fs from 'node:fs';
@@ -11,8 +13,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_OUT = path.resolve(HERE, '..', 'data', 'releases.json');
-const DEFAULT_REPO = 'ZarK/minnex.photos';
+const APP_DEFAULTS = {
+  photos: {
+    repo: 'ZarK/minnex.photos',
+    out: path.resolve(HERE, '..', 'data', 'releases.json'),
+  },
+  node: {
+    repo: 'ZarK/minnex.node',
+    out: path.resolve(HERE, '..', 'data', 'releases-node.json'),
+  },
+};
 
 export function formatBytes(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) return '';
@@ -35,7 +45,13 @@ function detectArch(filename) {
   return 'x64';
 }
 
-export function classifyAsset(asset) {
+export function inferAppKind(repo = '', explicitApp = '') {
+  if (explicitApp === 'node' || explicitApp === 'photos') return explicitApp;
+  if (String(repo).toLowerCase().endsWith('/minnex.node')) return 'node';
+  return 'photos';
+}
+
+export function classifyAsset(asset, { app = 'photos' } = {}) {
   const name = String(asset?.name || '');
   const lower = name.toLowerCase();
   const sizeBytes = Number(asset?.size || 0);
@@ -51,13 +67,132 @@ export function classifyAsset(asset) {
     return { kind: 'lgpl', filename: name, url, sizeBytes };
   }
 
+  const arch = detectArch(name);
+
+  if (app === 'node') {
+    if (lower.endsWith('.dmg')) {
+      const label =
+        arch === 'arm64'
+          ? 'Apple Silicon (.dmg)'
+          : arch === 'universal'
+            ? 'Universal (.dmg)'
+            : 'Intel (.dmg)';
+      return {
+        kind: 'desktop',
+        platform: 'macos',
+        label,
+        arch,
+        format: 'dmg',
+        filename: name,
+        sizeBytes,
+        sizeLabel: formatBytes(sizeBytes),
+        url,
+        priority: arch === 'arm64' ? 1 : arch === 'universal' ? 2 : 3,
+      };
+    }
+
+    if (lower.endsWith('.exe') || lower.endsWith('.msi')) {
+      const fmt = lower.endsWith('.msi') ? 'msi' : 'exe';
+      const archLabel = arch === 'arm64' ? 'ARM64' : 'x64';
+      return {
+        kind: 'desktop',
+        platform: 'windows',
+        label: `Windows ${archLabel} (.${fmt})`,
+        arch,
+        format: fmt,
+        filename: name,
+        sizeBytes,
+        sizeLabel: formatBytes(sizeBytes),
+        url,
+        priority: arch === 'x64' ? 1 : 2,
+      };
+    }
+
+    if (lower.endsWith('.deb')) {
+      return {
+        kind: 'desktop',
+        platform: 'linux',
+        label: 'Debian / Ubuntu (.deb)',
+        arch,
+        format: 'deb',
+        filename: name,
+        sizeBytes,
+        sizeLabel: formatBytes(sizeBytes),
+        url,
+        priority: 1 + (arch === 'x64' ? 0 : 0.5),
+      };
+    }
+
+    if (lower.endsWith('.rpm')) {
+      return {
+        kind: 'desktop',
+        platform: 'linux',
+        label: 'Fedora / RHEL (.rpm)',
+        arch,
+        format: 'rpm',
+        filename: name,
+        sizeBytes,
+        sizeLabel: formatBytes(sizeBytes),
+        url,
+        priority: 2 + (arch === 'x64' ? 0 : 0.5),
+      };
+    }
+
+    if (lower.endsWith('.pkg.tar.zst')) {
+      return {
+        kind: 'desktop',
+        platform: 'linux',
+        label: 'Arch Linux (.pkg.tar.zst)',
+        arch,
+        format: 'pkg.tar.zst',
+        filename: name,
+        sizeBytes,
+        sizeLabel: formatBytes(sizeBytes),
+        url,
+        priority: 3 + (arch === 'x64' ? 0 : 0.5),
+      };
+    }
+
+    if (lower.startsWith('pkgbuild-') || lower.endsWith('.pkgbuild') || lower === 'pkgbuild') {
+      return {
+        kind: 'desktop',
+        platform: 'linux',
+        label: 'Arch Linux (PKGBUILD)',
+        arch,
+        format: 'PKGBUILD',
+        filename: name,
+        sizeBytes,
+        sizeLabel: formatBytes(sizeBytes),
+        url,
+        priority: 4 + (arch === 'x64' ? 0 : 0.5),
+      };
+    }
+
+    if (lower.endsWith('-standalone.tar.gz') && lower.includes('linux')) {
+      return {
+        kind: 'desktop',
+        platform: 'linux',
+        label: 'Standalone archive (.tar.gz)',
+        arch,
+        format: 'tar.gz',
+        filename: name,
+        sizeBytes,
+        sizeLabel: formatBytes(sizeBytes),
+        url,
+        priority: 5 + (arch === 'x64' ? 0 : 0.5),
+      };
+    }
+
+    // Raw carried-service tarballs remain available on GitHub Releases and SHA256SUMS.txt.
+    return { kind: 'other', filename: name, url, sizeBytes };
+  }
+
   // Skip auxiliary Minnex.Node standalone packages when parsing Minnex.Photos installers.
   if (lower.startsWith('minnex.node') || lower.startsWith('minnex-node')) {
     return { kind: 'other', filename: name, url, sizeBytes };
   }
 
   const isServer = lower.includes('.server-') || lower.includes('-server-') || lower.includes('server_');
-  const arch = detectArch(name);
 
   if (lower.endsWith('.dmg')) {
     const label =
@@ -101,7 +236,7 @@ export function classifyAsset(asset) {
     return {
       kind: isServer ? 'server' : 'desktop',
       platform: 'linux',
-      label: isServer ? 'Headless Server (.deb)' : `Debian / Ubuntu (.deb)`,
+      label: isServer ? 'Headless Server (.deb)' : 'Debian / Ubuntu (.deb)',
       arch,
       format: 'deb',
       filename: name,
@@ -116,7 +251,7 @@ export function classifyAsset(asset) {
     return {
       kind: isServer ? 'server' : 'desktop',
       platform: 'linux',
-      label: isServer ? 'Headless Server (.rpm)' : `Fedora / RHEL (.rpm)`,
+      label: isServer ? 'Headless Server (.rpm)' : 'Fedora / RHEL (.rpm)',
       arch,
       format: 'rpm',
       filename: name,
@@ -162,27 +297,42 @@ export function classifyAsset(asset) {
 }
 
 const PLATFORM_META = {
-  macos: {
-    name: 'macOS',
-    summary:
-      'Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools.',
-    signing: 'Apple Developer ID signed & notarized',
+  photos: {
+    macos: {
+      name: 'macOS',
+      summary:
+        'Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools.',
+    },
+    windows: {
+      name: 'Windows',
+      summary:
+        'Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools.',
+    },
+    linux: {
+      name: 'Linux',
+      summary:
+        'Desktop packages bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools, plus headless server packages.',
+    },
   },
-  windows: {
-    name: 'Windows',
-    summary:
-      'Desktop installer bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools.',
-    signing: 'Unsigned preview (click More info -> Run anyway)',
-  },
-  linux: {
-    name: 'Linux',
-    summary:
-      'Desktop packages bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools, plus headless server packages.',
-    signing: 'Verified via SHA256SUMS.txt',
+  node: {
+    macos: {
+      name: 'macOS',
+      summary: 'Standalone local AI and compute service without desktop apps.',
+    },
+    windows: {
+      name: 'Windows',
+      summary: 'Standalone local AI and compute service without desktop apps.',
+    },
+    linux: {
+      name: 'Linux',
+      summary: 'Standalone local AI and compute service without desktop apps.',
+    },
   },
 };
 
-export function parseReleasePayload(release, { repo = DEFAULT_REPO, existing = null } = {}) {
+export function parseReleasePayload(release, { app: explicitApp = '', repo = '', existing = null } = {}) {
+  const app = inferAppKind(repo, explicitApp);
+  const resolvedRepo = repo || APP_DEFAULTS[app].repo;
   const tag = String(release?.tag_name || '').trim();
   if (!tag) {
     throw new Error('Release payload is missing tag_name');
@@ -191,7 +341,7 @@ export function parseReleasePayload(release, { repo = DEFAULT_REPO, existing = n
   const version = tag.replace(/^v/i, '');
   const prerelease = Boolean(release?.prerelease);
   const channel = prerelease || /^0\./.test(version) ? 'beta' : 'stable';
-  const releaseUrl = release?.html_url || `https://github.com/${repo}/releases/tag/${tag}`;
+  const releaseUrl = release?.html_url || `https://github.com/${resolvedRepo}/releases/tag/${tag}`;
   const publishedAt = release?.published_at || release?.created_at || new Date().toISOString();
 
   const buckets = {
@@ -200,11 +350,11 @@ export function parseReleasePayload(release, { repo = DEFAULT_REPO, existing = n
     linux: { assets: [], serverAssets: [] },
   };
 
-  let checksumsUrl = `https://github.com/${repo}/releases/download/${tag}/SHA256SUMS.txt`;
+  let checksumsUrl = `https://github.com/${resolvedRepo}/releases/download/${tag}/SHA256SUMS.txt`;
   const lgplAssets = [];
 
   for (const rawAsset of release?.assets || []) {
-    const classified = classifyAsset(rawAsset);
+    const classified = classifyAsset(rawAsset, { app });
     if (!classified) continue;
 
     if (classified.kind === 'checksums') {
@@ -246,13 +396,13 @@ export function parseReleasePayload(release, { repo = DEFAULT_REPO, existing = n
         return clean;
       });
 
+  const metaByPlatform = PLATFORM_META[app];
   const platforms = ['macos', 'windows', 'linux'].map((id) => {
-    const meta = PLATFORM_META[id];
+    const meta = metaByPlatform[id];
     const entry = {
       id,
       name: meta.name,
       summary: meta.summary,
-      signing: meta.signing,
       assets: stripInternal(buckets[id].assets, true),
     };
     if (id === 'linux' && buckets.linux.serverAssets.length > 0) {
@@ -261,8 +411,9 @@ export function parseReleasePayload(release, { repo = DEFAULT_REPO, existing = n
     return entry;
   });
 
-  return {
-    repo,
+  const manifest = {
+    app,
+    repo: resolvedRepo,
     channel,
     version,
     tag,
@@ -270,37 +421,51 @@ export function parseReleasePayload(release, { repo = DEFAULT_REPO, existing = n
     prerelease,
     releaseUrl,
     checksumsUrl,
-    lgplSourcesUrl,
     syncedFrom: 'github-releases-api',
     platforms,
   };
+  if (app === 'photos') {
+    manifest.lgplSourcesUrl = lgplSourcesUrl;
+  }
+  return manifest;
 }
 
 function parseArgs(argv) {
-  const opts = {
-    repo: process.env.GITHUB_RELEASE_REPO || DEFAULT_REPO,
-    tag: process.env.RELEASE_TAG || '',
-    input: '',
-    out: DEFAULT_OUT,
-    dryRun: false,
-  };
+  let explicitApp = process.env.RELEASE_APP || '';
+  let explicitRepo = process.env.GITHUB_RELEASE_REPO || '';
+  let explicitOut = '';
+  let tag = process.env.RELEASE_TAG || '';
+  let input = '';
+  let dryRun = false;
+
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--repo' && argv[i + 1]) opts.repo = argv[++i];
-    else if (arg === '--tag' && argv[i + 1]) opts.tag = argv[++i];
-    else if (arg === '--input' && argv[i + 1]) opts.input = argv[++i];
-    else if (arg === '--out' && argv[i + 1]) opts.out = path.resolve(argv[++i]);
-    else if (arg === '--dry-run') opts.dryRun = true;
+    if (arg === '--app' && argv[i + 1]) explicitApp = argv[++i];
+    else if (arg === '--repo' && argv[i + 1]) explicitRepo = argv[++i];
+    else if (arg === '--tag' && argv[i + 1]) tag = argv[++i];
+    else if (arg === '--input' && argv[i + 1]) input = argv[++i];
+    else if (arg === '--out' && argv[i + 1]) explicitOut = path.resolve(argv[++i]);
+    else if (arg === '--dry-run') dryRun = true;
     else if (arg === '--help' || arg === '-h') {
       console.log(
-        'Usage: node scripts/sync-github-release.mjs [--repo ZarK/minnex.photos] [--tag v0.8.17] [--input fixture.json] [--out data/releases.json] [--dry-run]',
+        'Usage: node scripts/sync-github-release.mjs [--app photos|node] [--repo ZarK/minnex.photos] [--tag v0.9.1] [--input fixture.json] [--out data/releases.json] [--dry-run]',
       );
       process.exit(0);
     } else {
       throw new Error(`Unknown argument: ${arg}`);
     }
   }
-  return opts;
+
+  const app = inferAppKind(explicitRepo, explicitApp);
+  const defaults = APP_DEFAULTS[app];
+  return {
+    app,
+    repo: explicitRepo || defaults.repo,
+    tag,
+    input,
+    out: explicitOut || defaults.out,
+    dryRun,
+  };
 }
 
 async function fetchRelease(repo, tag) {
@@ -354,7 +519,7 @@ async function main() {
     ? JSON.parse(fs.readFileSync(path.resolve(opts.input), 'utf8'))
     : await fetchRelease(opts.repo, opts.tag);
 
-  const manifest = parseReleasePayload(rawPayload, { repo: opts.repo, existing });
+  const manifest = parseReleasePayload(rawPayload, { app: opts.app, repo: opts.repo, existing });
 
   if (opts.dryRun) {
     console.log(JSON.stringify(manifest, null, 2));

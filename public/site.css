@@ -2695,6 +2695,9 @@ td code { overflow-wrap: normal; word-break: normal; }
   color: var(--muted);
   line-height: 1.55;
 }
+section[id] {
+  scroll-margin-top: 84px;
+}
 
 /* ---------------- Guides, Breadcrumbs, Callouts & FAQs ---------------- */
 

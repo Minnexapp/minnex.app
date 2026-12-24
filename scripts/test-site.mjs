@@ -257,6 +257,16 @@ for (const rel of textOutputs) {
   }
 }
 
+// 8. Verify standalone minnex.node download section and links are rendered when data/releases-node.json exists
+const nodeReleasesPath = path.join(ROOT, 'data', 'releases-node.json');
+if (fs.existsSync(nodeReleasesPath)) {
+  const downloadHtml = fs.readFileSync(path.join(DIST, 'download', 'index.html'), 'utf8');
+  assert.ok(downloadHtml.includes('id="minnex-node"'), 'download/index.html missing #minnex-node standalone section');
+  assert.ok(downloadHtml.includes('ZarK/minnex.node/releases/download/'), 'download/index.html missing standalone minnex.node download links');
+  const nodeHtml = fs.readFileSync(path.join(DIST, 'node', 'index.html'), 'utf8');
+  assert.ok(nodeHtml.includes('/download/#minnex-node'), 'node/index.html missing link to /download/#minnex-node');
+}
+
 console.log(
   `PASS: site verification (${EXPECTED_CANONICAL_PATHS.length} canonical pages, ${EXPECTED_REDIRECT_PATHS.length} redirects, ${mdFiles.length} .md mirrors, ${checkedLinks} internal links, ${checkedJsonLd} JSON-LD blocks, sitemap/robots/llms/_headers/copy checks clean)`,
 );

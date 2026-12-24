@@ -1106,7 +1106,7 @@ sudo -u minnex MINNEX_HOME=/var/lib/minnex-photos minnex-photos add /srv/photos`
             type: 'ul',
             items: [
               '**Tailscale:** Install Tailscale on the Linux server so you can pair and browse privately from anywhere with zero port forwarding (see [Sharing & Tailscale](/photos/guides/sharing-and-remote/)).',
-              '**Remote GPU compute (`minnex.node`):** Low-power servers and NAS boxes are great at serving your library 24/7, but initial face and visual indexing on hundreds of thousands of photos can take a while on a small CPU. Pair your desktop workstation or GPU computer in **`Settings → Compute Pool`** so it accelerates indexing over encrypted thumbnail batches while every original file stays on your server (see [Compute Pool Guide](/node/guides/compute-pool/)).',
+              '**Remote GPU compute (`minnex.node`):** Low-power servers and NAS boxes are great at serving your library 24/7, but initial face and visual indexing on hundreds of thousands of photos can take a while on a small CPU. Install [standalone minnex.node](/download/#minnex-node) (or use {{photos}}) on your desktop workstation or GPU computer and pair it in **`Settings → Compute Pool`** so it accelerates indexing over encrypted thumbnail batches while every original file stays on your server (see [Compute Pool Guide](/node/guides/compute-pool/)).',
             ],
           },
         ],
@@ -1287,7 +1287,7 @@ minnex-photos mcp`,
     title: 'Sharing Local GPU & CPU Compute Across Computers (minnex.node)',
     pageTitle: 'Sharing Local GPU & CPU Compute with Compute Pool | Minnex Node Guides',
     description:
-      'How to pair a faster desktop or GPU computer via Settings → Compute Pool in minnex.node over your home network or Tailscale, sync AI models in one click, and pause or resume hardware usage anytime.',
+      'How to install standalone minnex.node or pair another computer via Settings → Compute Pool over your home network or Tailscale, sync AI models in one click, and pause or resume hardware usage anytime.',
     summary:
       'Pair a faster desktop or GPU over home Wi-Fi or Tailscale to speed up large imports using encrypted thumbnail batches—while originals stay on your library computer.',
     ogImage: 'og-node.png',
@@ -1318,11 +1318,47 @@ minnex-photos mcp`,
         heading: 'Step 1: Enable inbound compute on the faster computer',
         blocks: [
           {
+            type: 'p',
+            text: 'Choose whichever matches the computer whose GPU or desktop CPU you want to share: **Option A** installs lightweight standalone {{node}} without any desktop app, while **Option B** uses the {{node}} already bundled inside {{photos}}.',
+          },
+          {
+            type: 'h3',
+            text: 'Option A: Standalone minnex.node (dedicated GPU workstation or Linux server)',
+          },
+          {
+            type: 'steps',
+            items: [
+              {
+                title: 'Install standalone minnex.node',
+                text: 'Download the lightweight, Electron-free standalone installer for macOS, Windows, or Linux (`x64` or `arm64`) from [Download → Standalone minnex.node](/download/#minnex-node).',
+              },
+              {
+                title: 'Enable inbound compute and create a pairing code (macOS & Windows)',
+                text: 'Launch **Minnex Node** (or run `minnex-node open` in a terminal) to open its local browser dashboard. Turn on **`Allow paired computers to run AI jobs here`** under **Compute**, then generate a pairing code or invite link under **Network & Pairing**.',
+              },
+              {
+                title: 'Or pair directly over SSH (headless Linux)',
+                text: 'After installing the `.deb`, `.rpm`, Arch package, or standalone archive on Linux, start the user service and print a pairing URL, 8-character code, and ASCII QR directly in your terminal:',
+              },
+            ],
+          },
+          {
+            type: 'code',
+            lang: 'bash',
+            caption: 'Enable the Linux user service and create a compute pairing invite over SSH',
+            code: `systemctl --user enable --now minnex-node
+minnex-node pair --allow-compute --computer-name "Studio Workstation"`,
+          },
+          {
+            type: 'h3',
+            text: 'Option B: Using minnex.photos (already installed on that computer)',
+          },
+          {
             type: 'steps',
             items: [
               {
                 title: 'Open Settings → Compute Pool',
-                text: 'Install and open {{photos}} (which bundles {{node}}) on the desktop or GPU workstation whose hardware you want to share, then navigate to **`Settings → Compute Pool`**.',
+                text: 'Open {{photos}} (which already bundles {{node}}) on the faster computer and navigate to **`Settings → Compute Pool`**.',
               },
               {
                 title: 'Turn on inbound compute sharing',
@@ -1578,7 +1614,7 @@ export const FAQS = {
             question: 'Do I need a dedicated GPU to run minnex.photos?',
             paragraphs: [
               'No. Every desktop installer includes {{node}} configured to run smoothly on everyday laptop CPUs and Apple Silicon, and every local AI pack is optional—you can choose **Minimal (0 MB)** for pure fast file, timeline, and metadata browsing without any AI models.',
-              'If you do own a faster desktop or GPU computer on your home network or Tailscale, you can optionally pair it in **`Settings → Compute Pool`** to accelerate large initial imports using encrypted thumbnail batches while originals remain on your library machine. See the [Compute Pool Guide](/node/guides/compute-pool/).',
+              'If you do own a faster desktop, GPU workstation, or Linux server on your home network or Tailscale, you can install [standalone minnex.node](/download/#minnex-node) (without needing {{photos}} on that machine) or pair another computer running {{photos}} in **`Settings → Compute Pool`** to accelerate large initial imports using encrypted thumbnail batches while originals remain on your library machine. See the [Compute Pool Guide](/node/guides/compute-pool/).',
             ],
           },
           {

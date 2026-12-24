@@ -5,6 +5,7 @@ import {
   jsonLdOrganization,
   jsonLdWebSite,
   jsonLdSoftwareApp,
+  jsonLdNodeSoftwareApp,
   jsonLdBreadcrumbs,
 } from './seo.mjs';
 import {
@@ -467,23 +468,28 @@ export function pagePhotos(releases) {
 // ---------------------------------------------------------------------------
 // PAGE 3: /node/ (minnex.node & Local AI — Capability-Focused, Editorial Schematic)
 // ---------------------------------------------------------------------------
-export function pageNode() {
+export function pageNode(releases, nodeReleases = null) {
+  const nodeTag = nodeReleases?.tag ? esc(nodeReleases.tag) : '';
+  const nodeJsonLd = jsonLdNodeSoftwareApp(nodeReleases, '/node/');
   return layout({
     title: 'Minnex Node & Local AI | Minnex',
     description:
-      'Minnex Node runs local AI features and offline vector maps on your own computers, with optional encrypted home LAN acceleration.',
+      'Minnex Node runs local AI features and offline vector maps on your own computers, with optional encrypted home LAN acceleration and standalone installers for GPU workstations and Linux servers.',
     current: '/node/',
     canonicalPath: '/node/',
     ogTitle: 'minnex.node | Local AI, offline maps, and home network speed',
     ogDescription:
-      'Visual search, faces, age clues, OCR, and offline vector maps on your own hardware, with optional encrypted home LAN pairing.',
+      'Visual search, faces, age clues, OCR, and offline vector maps on your own hardware, with standalone installers for GPU workstations and Linux servers.',
     ogImage: 'og-node.png',
     ogImageAlt:
       'minnex.node card showing local AI and offline vector maps with an encrypted LAN diagram connecting a laptop and a home GPU or server.',
-    jsonLd: jsonLdBreadcrumbs([
-      { label: 'Overview', href: '/' },
-      { label: 'minnex.node', href: '/node/' },
-    ]),
+    jsonLd: [
+      ...(nodeJsonLd ? [nodeJsonLd] : []),
+      jsonLdBreadcrumbs([
+        { label: 'Overview', href: '/' },
+        { label: 'minnex.node', href: '/node/' },
+      ]),
+    ],
     body: `
 <section class="hero">
   <div class="pills">
@@ -492,7 +498,11 @@ export function pageNode() {
     <span class="pill"><span class="pill-dot" aria-hidden="true"></span>Optional LAN boost</span>
   </div>
   <h1>Local AI, offline maps, and home network speed.</h1>
-  <p class="lede">${B_NODE} is the local engine that runs visual search, face and pet grouping, age clues, text reading, and offline maps on your own hardware. It runs automatically on one computer and can optionally pair a faster desktop or GPU on your home network.</p>
+  <p class="lede">${B_NODE} is the local engine that runs visual search, face and pet grouping, age clues, text reading, and offline maps on your own hardware. It comes bundled inside ${B_PHOTOS} and is also available as a lightweight standalone service for dedicated GPU workstations or Linux servers.</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="/download/#minnex-node">Download standalone ${B_NODE}${nodeTag ? ` ${nodeTag}` : ''}</a>
+    <a class="btn btn-secondary" href="/node/guides/compute-pool/">Compute Pool guide</a>
+  </div>
 </section>
 
 <section class="section" id="how-node-works">
@@ -510,8 +520,9 @@ export function pageNode() {
     <div class="feature-copy">
       <h2>Automatic on one machine. Faster across your home LAN.</h2>
       <p>You never have to set up a server to use Minnex. Every desktop install of ${B_PHOTOS} includes a local ${B_NODE} runtime built to run smoothly on everyday laptop CPUs and Apple Silicon.</p>
-      <p>When importing decades of archives, you can optionally pair a second desktop or GPU workstation on your home network. ${B_NODE} sends only encrypted thumbnail batches over your LAN and stops immediately whenever you pause.</p>
+      <p>When importing decades of archives, you can optionally install standalone ${B_NODE} (without desktop apps) on a second desktop, GPU workstation, or Linux server, or pair another computer that already has ${B_PHOTOS}. ${B_NODE} sends only encrypted thumbnail batches over your LAN or Tailscale and stops immediately whenever you pause.</p>
       <div class="section-links" style="margin-top:16px;">
+        <a class="text-link" href="/download/#minnex-node">Download standalone ${B_NODE} &#8594;</a>
         <a class="text-link" href="/node/guides/compute-pool/">Compute Pool setup guide &#8594;</a>
         <a class="text-link" href="https://github.com/ZarK/minnex.node" rel="noopener">${B_NODE} on GitHub &#8594;</a>
         <a class="text-link" href="https://github.com/Minnexapp/model-packs" rel="noopener">Model &amp; map packs &#8594;</a>
@@ -558,7 +569,7 @@ export function pageNode() {
             <h3>Desktop GPU or home server</h3>
           </div>
         </div>
-        <p>Pairs over your home Wi-Fi or Ethernet to speed up big initial imports.</p>
+        <p>Run standalone ${B_NODE} (no desktop app required) or ${B_PHOTOS} over home Wi-Fi, Ethernet, or Tailscale to speed up large imports.</p>
         <ul class="schematic-list">
           <li>Receives resized preview batches only, never copies source folders</li>
           <li>Accelerates heavy visual, face, age, and text passes on GPU or desktop CPU</li>
@@ -820,13 +831,8 @@ export function pagePrivacy() {
 // ---------------------------------------------------------------------------
 // PAGE 5: /download/ (Auto-Updated GitHub Releases Download Page)
 // ---------------------------------------------------------------------------
-export function pageDownload(releases) {
-  const versionTag = esc(releases.tag);
-  const channelLabel = releases.prerelease || releases.channel === 'beta' ? 'Beta' : 'Stable';
-  const pubDate = esc(formatReleaseDate(releases.publishedAt));
-  const repoSlug = esc(releases.repo || 'ZarK/minnex.photos');
-
-  const platformCardsHtml = (releases.platforms || [])
+function renderPlatformCards(platforms, { showDetectedTag = true } = {}) {
+  return (platforms || [])
     .map((plat) => {
       const assetsHtml = (plat.assets || [])
         .map((a) => {
@@ -859,7 +865,7 @@ export function pageDownload(releases) {
       return `<article class="platform-card" data-platform="${esc(plat.id)}">
         <div class="platform-card-head">
           <h3>${esc(plat.name)}</h3>
-          <span class="detected-tag">This computer</span>
+          ${showDetectedTag ? '<span class="detected-tag">This computer</span>' : ''}
         </div>
         <p>${esc(plat.summary)}</p>
         <div class="asset-list">${assetsHtml}</div>
@@ -868,6 +874,52 @@ export function pageDownload(releases) {
       </article>`;
     })
     .join('');
+}
+
+export function pageDownload(releases, nodeReleases = null) {
+  const versionTag = esc(releases.tag);
+  const channelLabel = releases.prerelease || releases.channel === 'beta' ? 'Beta' : 'Stable';
+  const pubDate = esc(formatReleaseDate(releases.publishedAt));
+  const repoSlug = esc(releases.repo || 'ZarK/minnex.photos');
+
+  const platformCardsHtml = renderPlatformCards(releases.platforms, { showDetectedTag: true });
+
+  const nodeSectionHtml =
+    nodeReleases && Array.isArray(nodeReleases.platforms) && nodeReleases.platforms.length
+      ? (() => {
+          const nodeTag = esc(nodeReleases.tag);
+          const nodePubDate = esc(formatReleaseDate(nodeReleases.publishedAt));
+          const nodeRepoSlug = esc(nodeReleases.repo || 'ZarK/minnex.node');
+          const nodeCardsHtml = renderPlatformCards(nodeReleases.platforms, { showDetectedTag: false });
+          return `
+<section class="section" id="minnex-node">
+  <div class="section-head">
+    <div class="pills" style="margin-bottom:14px;">
+      <span class="pill"><span class="pill-dot" aria-hidden="true"></span>Optional &#183; ${nodeTag}</span>
+      <span class="pill"><span class="pill-dot" aria-hidden="true"></span>Standalone compute service</span>
+    </div>
+    <h2>Standalone ${B_NODE}</h2>
+    <p>${B_PHOTOS} already bundles ${B_NODE}&#8212;you do not need this on your main computer. Install standalone ${B_NODE} on a second desktop, GPU workstation, or Linux server that only needs to share local AI compute over your home network or Tailscale.</p>
+  </div>
+
+  <div class="platform-grid" id="node-platforms">
+    ${nodeCardsHtml}
+  </div>
+
+  <div class="download-quiet-meta">
+    <div class="download-quiet-links">
+      <span>${B_NODE} ${nodeTag} (${nodePubDate})</span>
+      <a href="${esc(nodeReleases.releaseUrl)}" rel="noopener">Release notes</a>
+      <a href="${esc(nodeReleases.checksumsUrl)}" rel="noopener">Checksums (SHA256SUMS.txt)</a>
+      <a href="https://github.com/${nodeRepoSlug}/releases" rel="noopener">GitHub Releases</a>
+      <a href="/node/guides/compute-pool/">Compute Pool guide</a>
+      <a href="/node/">About ${B_NODE}</a>
+    </div>
+    <p class="download-quiet-note">Lightweight local AI service with zero desktop UI dependencies. Coexists cleanly with ${B_PHOTOS} if installed later.</p>
+  </div>
+</section>`;
+        })()
+      : '';
 
   const detectPayload = JSON.stringify({
     tag: releases.tag,
@@ -891,7 +943,7 @@ export function pageDownload(releases) {
   else if (plat.indexOf('linux') !== -1 || ua.indexOf('linux') !== -1) os = 'linux';
 
   var match = data.platforms.find(function(p){ return p.id === os; });
-  var card = document.querySelector('.platform-card[data-platform="' + os + '"]');
+  var card = document.querySelector('#photos-platforms .platform-card[data-platform="' + os + '"]');
   if (card) card.classList.add('is-detected');
 
   var cta = document.getElementById('detected-download-cta');
@@ -907,10 +959,11 @@ export function pageDownload(releases) {
 </script>`;
 
   const firstPrimary = releases.platforms?.[0]?.assets?.[0];
+  const nodeJsonLd = jsonLdNodeSoftwareApp(nodeReleases, '/download/#minnex-node');
 
   return layout({
     title: `Download Minnex Photos ${versionTag} | Minnex`,
-    description: `Download Minnex Photos ${versionTag} (${channelLabel}) for macOS, Windows, and Linux directly from GitHub Releases.`,
+    description: `Download Minnex Photos ${versionTag} (${channelLabel}) and standalone Minnex Node for macOS, Windows, and Linux directly from GitHub Releases.`,
     current: '/download/',
     canonicalPath: '/download/',
     ogTitle: `Download minnex.photos ${versionTag} | macOS, Windows & Linux`,
@@ -920,6 +973,7 @@ export function pageDownload(releases) {
       'Download minnex.photos card for macOS, Windows, and Linux, free and open source, local-only.',
     jsonLd: [
       jsonLdSoftwareApp(releases, '/download/'),
+      ...(nodeJsonLd ? [nodeJsonLd] : []),
       jsonLdBreadcrumbs([
         { label: 'Overview', href: '/' },
         { label: 'Download', href: '/download/' },
@@ -952,7 +1006,7 @@ export function pageDownload(releases) {
     </div>
   </div>
 
-  <div class="platform-grid">
+  <div class="platform-grid" id="photos-platforms">
     ${platformCardsHtml}
   </div>
 
@@ -971,6 +1025,7 @@ export function pageDownload(releases) {
     <p class="download-quiet-note">Remove ${B_PHOTOS} anytime via your OS settings without touching your photo folders.</p>
   </div>
 </section>
+${nodeSectionHtml}
 `,
   });
 }

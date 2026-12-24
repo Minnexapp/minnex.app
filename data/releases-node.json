@@ -1,0 +1,175 @@
+{
+  "app": "node",
+  "repo": "ZarK/minnex.node",
+  "channel": "beta",
+  "version": "0.9.1",
+  "tag": "v0.9.1",
+  "publishedAt": "2026-12-24T11:23:49Z",
+  "prerelease": false,
+  "releaseUrl": "https://github.com/ZarK/minnex.node/releases/tag/v0.9.1",
+  "checksumsUrl": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/SHA256SUMS.txt",
+  "syncedFrom": "github-releases-api",
+  "platforms": [
+    {
+      "id": "macos",
+      "name": "macOS",
+      "summary": "Standalone local AI and compute service without desktop apps.",
+      "assets": [
+        {
+          "label": "Apple Silicon (.dmg)",
+          "arch": "arm64",
+          "format": "dmg",
+          "filename": "Minnex.Node-0.9.1-macos-arm64.dmg",
+          "sizeBytes": 77384919,
+          "sizeLabel": "74 MB",
+          "url": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/Minnex.Node-0.9.1-macos-arm64.dmg",
+          "primary": true
+        },
+        {
+          "label": "Intel (.dmg)",
+          "arch": "x64",
+          "format": "dmg",
+          "filename": "Minnex.Node-0.9.1-macos-x64.dmg",
+          "sizeBytes": 71963395,
+          "sizeLabel": "69 MB",
+          "url": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/Minnex.Node-0.9.1-macos-x64.dmg",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "windows",
+      "name": "Windows",
+      "summary": "Standalone local AI and compute service without desktop apps.",
+      "assets": [
+        {
+          "label": "Windows x64 (.exe)",
+          "arch": "x64",
+          "format": "exe",
+          "filename": "Minnex.Node-0.9.1-windows-x64.exe",
+          "sizeBytes": 53308893,
+          "sizeLabel": "51 MB",
+          "url": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/Minnex.Node-0.9.1-windows-x64.exe",
+          "primary": true
+        },
+        {
+          "label": "Windows ARM64 (.exe)",
+          "arch": "arm64",
+          "format": "exe",
+          "filename": "Minnex.Node-0.9.1-windows-arm64.exe",
+          "sizeBytes": 49002634,
+          "sizeLabel": "47 MB",
+          "url": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/Minnex.Node-0.9.1-windows-arm64.exe",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "summary": "Standalone local AI and compute service without desktop apps.",
+      "assets": [
+        {
+          "label": "Debian / Ubuntu (.deb)",
+          "arch": "x64",
+          "format": "deb",
+          "filename": "minnex-node_0.9.1_amd64.deb",
+          "sizeBytes": 57479982,
+          "sizeLabel": "55 MB",
+          "url": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/minnex-node_0.9.1_amd64.deb",
+          "primary": true
+        },
+        {
+          "label": "Debian / Ubuntu (.deb)",
+          "arch": "arm64",
+          "format": "deb",
+          "filename": "minnex-node_0.9.1_arm64.deb",
+          "sizeBytes": 53649294,
+          "sizeLabel": "51 MB",
+          "url": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/minnex-node_0.9.1_arm64.deb",
+          "primary": false
+        },
+        {
+          "label": "Fedora / RHEL (.rpm)",
+          "arch": "x64",
+          "format": "rpm",
+          "filename": "minnex-node-0.9.1-1.x86_64.rpm",
+          "sizeBytes": 71209772,
+          "sizeLabel": "68 MB",
+          "url": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/minnex-node-0.9.1-1.x86_64.rpm",
+          "primary": false
+        },
+        {
+          "label": "Fedora / RHEL (.rpm)",
+          "arch": "arm64",
+          "format": "rpm",
+          "filename": "minnex-node-0.9.1-1.aarch64.rpm",
+          "sizeBytes": 67358412,
+          "sizeLabel": "64 MB",
+          "url": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/minnex-node-0.9.1-1.aarch64.rpm",
+          "primary": false
+        },
+        {
+          "label": "Arch Linux (.pkg.tar.zst)",
+          "arch": "x64",
+          "format": "pkg.tar.zst",
+          "filename": "minnex-node-bin-0.9.1-1-x86_64.pkg.tar.zst",
+          "sizeBytes": 69586315,
+          "sizeLabel": "66 MB",
+          "url": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/minnex-node-bin-0.9.1-1-x86_64.pkg.tar.zst",
+          "primary": false
+        },
+        {
+          "label": "Arch Linux (.pkg.tar.zst)",
+          "arch": "arm64",
+          "format": "pkg.tar.zst",
+          "filename": "minnex-node-bin-0.9.1-1-aarch64.pkg.tar.zst",
+          "sizeBytes": 65609213,
+          "sizeLabel": "63 MB",
+          "url": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/minnex-node-bin-0.9.1-1-aarch64.pkg.tar.zst",
+          "primary": false
+        },
+        {
+          "label": "Arch Linux (PKGBUILD)",
+          "arch": "x64",
+          "format": "PKGBUILD",
+          "filename": "PKGBUILD-linux-x64",
+          "sizeBytes": 1152,
+          "sizeLabel": "1 KB",
+          "url": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/PKGBUILD-linux-x64",
+          "primary": false
+        },
+        {
+          "label": "Arch Linux (PKGBUILD)",
+          "arch": "arm64",
+          "format": "PKGBUILD",
+          "filename": "PKGBUILD-linux-arm64",
+          "sizeBytes": 1161,
+          "sizeLabel": "1 KB",
+          "url": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/PKGBUILD-linux-arm64",
+          "primary": false
+        },
+        {
+          "label": "Standalone archive (.tar.gz)",
+          "arch": "x64",
+          "format": "tar.gz",
+          "filename": "minnex-node-0.9.1-linux-x64-standalone.tar.gz",
+          "sizeBytes": 71570911,
+          "sizeLabel": "68 MB",
+          "url": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/minnex-node-0.9.1-linux-x64-standalone.tar.gz",
+          "primary": false
+        },
+        {
+          "label": "Standalone archive (.tar.gz)",
+          "arch": "arm64",
+          "format": "tar.gz",
+          "filename": "minnex-node-0.9.1-linux-arm64-standalone.tar.gz",
+          "sizeBytes": 67663398,
+          "sizeLabel": "65 MB",
+          "url": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/minnex-node-0.9.1-linux-arm64-standalone.tar.gz",
+          "primary": false
+        }
+      ]
+    }
+  ]
+}

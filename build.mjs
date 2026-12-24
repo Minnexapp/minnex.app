@@ -46,6 +46,7 @@ const DIST = path.join(HERE, 'dist');
 const PUBLIC = path.join(HERE, 'public');
 const SCHEMAS = path.join(HERE, 'schemas');
 const RELEASES_PATH = path.join(HERE, 'data', 'releases.json');
+const NODE_RELEASES_PATH = path.join(HERE, 'data', 'releases-node.json');
 const FORMATS_PATH = path.join(HERE, 'data', 'formats.json');
 
 function maybeSyncFormats(argv) {
@@ -138,8 +139,12 @@ function routeToHtmlFile(routePath) {
 maybeSyncFormats(process.argv.slice(2));
 
 const releases = loadJson(RELEASES_PATH);
+const nodeReleases = fs.existsSync(NODE_RELEASES_PATH) ? loadJson(NODE_RELEASES_PATH) : null;
 const formats = loadJson(FORMATS_PATH);
-const lastmod = releases.publishedAt || new Date().toISOString();
+const lastmod = [releases.publishedAt, nodeReleases?.publishedAt]
+  .filter(Boolean)
+  .sort()
+  .at(-1) || new Date().toISOString();
 
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
@@ -163,9 +168,9 @@ function emitCanonical({ path: routePath, html, markdownPath = null, markdown = 
 // 1. Existing core pages
 emitCanonical({ path: '/', html: pageHome(releases), changefreq: 'weekly', priority: '1.0' });
 emitCanonical({ path: '/photos/', html: pagePhotos(releases), changefreq: 'weekly', priority: '0.9' });
-emitCanonical({ path: '/node/', html: pageNode(releases), changefreq: 'monthly', priority: '0.8' });
+emitCanonical({ path: '/node/', html: pageNode(releases, nodeReleases), changefreq: 'monthly', priority: '0.8' });
 emitCanonical({ path: '/privacy/', html: pagePrivacy(releases), changefreq: 'monthly', priority: '0.8' });
-emitCanonical({ path: '/download/', html: pageDownload(releases), changefreq: 'weekly', priority: '0.9' });
+emitCanonical({ path: '/download/', html: pageDownload(releases, nodeReleases), changefreq: 'weekly', priority: '0.9' });
 emitCanonical({ path: '/formats/', html: pageFormats(formats.groups), changefreq: 'monthly', priority: '0.8' });
 emitCanonical({ path: '/notices/', html: pageNotices(releases), changefreq: 'monthly', priority: '0.5' });
 emitCanonical({ path: '/schemas/', html: pageSchemasIndex(listSchemaFiles(SCHEMAS)), changefreq: 'monthly', priority: '0.6' });
@@ -241,13 +246,14 @@ writeOut(
   'llms.txt',
   buildLlmsTxt({
     releases,
+    nodeReleases,
     formats,
     hubs: [HUBS.guides, HUBS.photosGuides],
     guidesByApp,
     faqs: [FAQS.general, FAQS.photos],
   }),
 );
-writeOut('llms-full.txt', buildLlmsFullTxt({ releases, formats, markdownDocs }));
+writeOut('llms-full.txt', buildLlmsFullTxt({ releases, nodeReleases, formats, markdownDocs }));
 writeOut(
   '_headers',
   buildCloudflareHeaders({
