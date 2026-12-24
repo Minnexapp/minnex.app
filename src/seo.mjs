@@ -249,33 +249,26 @@ export function buildCloudflareHeaders({ canonicalRoutes, redirectPaths, markdow
   blocks.push(`# Explicit MIME types for machine-readable docs and sitemap
 /llms.txt
   Content-Type: text/markdown; charset=utf-8
-  X-Robots-Tag: index, follow
 
 /llms-full.txt
   Content-Type: text/markdown; charset=utf-8
-  X-Robots-Tag: index, follow
 
 /sitemap.xml
   Content-Type: application/xml; charset=utf-8`);
 
   const mdBlocks = markdownPaths.map(
     (mdPath) => `${mdPath}
-  Content-Type: text/markdown; charset=utf-8
-  X-Robots-Tag: index, follow`,
+  Content-Type: text/markdown; charset=utf-8`,
   );
   if (mdBlocks.length) {
     blocks.push(`# Clean Markdown mirrors for guides, hubs, and FAQs\n${mdBlocks.join('\n\n')}`);
   }
 
-  const pageBlocks = canonicalRoutes.map((r) => {
-    const lines = [normalizePath(r.path), '  X-Robots-Tag: index, follow'];
-    if (r.markdownPath) {
-      lines.push(`  Link: <${r.markdownPath}>; rel="alternate"; type="text/markdown"`);
-    }
-    return lines.join('\n');
-  });
+  const pageBlocks = canonicalRoutes
+    .filter((r) => r.markdownPath)
+    .map((r) => `${normalizePath(r.path)}\n  Link: <${r.markdownPath}>; rel="alternate"; type="text/markdown"`);
   if (pageBlocks.length) {
-    blocks.push(`# Canonical HTML pages and per-page Markdown alternates\n${pageBlocks.join('\n\n')}`);
+    blocks.push(`# Per-page Markdown alternates for canonical HTML pages\n${pageBlocks.join('\n\n')}`);
   }
 
   const redirectBlocks = redirectPaths.map(
@@ -285,6 +278,10 @@ export function buildCloudflareHeaders({ canonicalRoutes, redirectPaths, markdow
   if (redirectBlocks.length) {
     blocks.push(`# Redirect aliases excluded from search indexing\n${redirectBlocks.join('\n\n')}`);
   }
+
+  blocks.push(`# Keep Cloudflare Pages preview subdomain out of search indexes
+https://minnex-app.pages.dev/*
+  X-Robots-Tag: noindex, nofollow`);
 
   return `${blocks.join('\n\n')}\n`;
 }
