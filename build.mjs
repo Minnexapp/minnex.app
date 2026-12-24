@@ -16,6 +16,29 @@ import {
   pageFormats,
   pageNotices,
 } from './src/pages.mjs';
+import {
+  HUBS,
+  GUIDES,
+  FAQS,
+  GUIDE_APPS,
+  getGuidesForApp,
+  pageGuidesHub,
+  renderGuidesHubMd,
+  pagePhotosGuidesHub,
+  renderPhotosGuidesHubMd,
+  pageGuide,
+  renderGuideMd,
+  pageFaq,
+  renderFaqMd,
+} from './src/guides-pages.mjs';
+import {
+  jsonLdBreadcrumbs,
+  buildSitemapXml,
+  buildRobotsTxt,
+  buildCloudflareHeaders,
+  buildLlmsTxt,
+  buildLlmsFullTxt,
+} from './src/seo.mjs';
 import { parseMediaFormatCatalog } from './scripts/sync-formats.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -41,10 +64,10 @@ function loadJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }
 
-function writeHtml(relPath, html) {
-  const full = path.join(DIST, relPath);
+function writeOut(relPath, content) {
+  const full = path.join(DIST, relPath.replace(/^\/+/, ''));
   fs.mkdirSync(path.dirname(full), { recursive: true });
-  fs.writeFileSync(full, html, 'utf8');
+  fs.writeFileSync(full, content, 'utf8');
 }
 
 function copyTree(src, dest) {
@@ -86,6 +109,11 @@ function pageSchemasIndex(files) {
     ogDescription: 'Published open JSON schemas governing Minnex local SQLite catalogs, user profiles, facts, and packs.',
     ogImage: 'og-privacy.png',
     ogImageAlt: 'Minnex privacy card stating Your files stay in place. Your data stays on your hardware. With pills for Read-only originals, Zero telemetry, and Open SQLite & JSON.',
+    jsonLd: jsonLdBreadcrumbs([
+      { label: 'Overview', href: '/' },
+      { label: 'Privacy & Data', href: '/privacy/' },
+      { label: 'Open JSON Schemas', href: '/schemas/' },
+    ]),
     body: `
 <section class="hero">
   <h1>Open JSON Schemas</h1>
@@ -102,10 +130,16 @@ function pageSchemasIndex(files) {
   });
 }
 
+function routeToHtmlFile(routePath) {
+  if (!routePath || routePath === '/') return 'index.html';
+  return `${routePath.replace(/^\/+|\/+$/g, '')}/index.html`;
+}
+
 maybeSyncFormats(process.argv.slice(2));
 
 const releases = loadJson(RELEASES_PATH);
 const formats = loadJson(FORMATS_PATH);
+const lastmod = releases.publishedAt || new Date().toISOString();
 
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
@@ -113,15 +147,116 @@ fs.mkdirSync(DIST, { recursive: true });
 copyTree(PUBLIC, DIST);
 copyTree(SCHEMAS, path.join(DIST, 'schemas'));
 
-writeHtml('index.html', pageHome(releases));
-writeHtml('photos/index.html', pagePhotos(releases));
-writeHtml('node/index.html', pageNode(releases));
-writeHtml('privacy/index.html', pagePrivacy(releases));
-writeHtml('download/index.html', pageDownload(releases));
-writeHtml('formats/index.html', pageFormats(formats.groups));
-writeHtml('notices/index.html', pageNotices(releases));
-writeHtml('schemas/index.html', pageSchemasIndex(listSchemaFiles(SCHEMAS)));
-writeHtml('apps/photos/index.html', redirectPage('/photos/', 'Minnex Photos'));
-writeHtml('data/index.html', redirectPage('/privacy/', 'Privacy & Your Data'));
+// Canonical HTML routes + machine-readable Markdown mirrors
+const canonicalRoutes = [];
+const markdownDocs = [];
 
-console.log(`Built minnex.app static site (${releases.tag}, ${formats.totalCount} formats) into ${DIST}`);
+function emitCanonical({ path: routePath, html, markdownPath = null, markdown = null, changefreq = 'monthly', priority = '0.7' }) {
+  writeOut(routeToHtmlFile(routePath), html);
+  canonicalRoutes.push({ path: routePath, markdownPath, lastmod, changefreq, priority });
+  if (markdownPath && markdown !== null) {
+    writeOut(markdownPath, markdown);
+    markdownDocs.push({ htmlPath: routePath, markdownPath, markdown });
+  }
+}
+
+// 1. Existing core pages
+emitCanonical({ path: '/', html: pageHome(releases), changefreq: 'weekly', priority: '1.0' });
+emitCanonical({ path: '/photos/', html: pagePhotos(releases), changefreq: 'weekly', priority: '0.9' });
+emitCanonical({ path: '/node/', html: pageNode(releases), changefreq: 'monthly', priority: '0.8' });
+emitCanonical({ path: '/privacy/', html: pagePrivacy(releases), changefreq: 'monthly', priority: '0.8' });
+emitCanonical({ path: '/download/', html: pageDownload(releases), changefreq: 'weekly', priority: '0.9' });
+emitCanonical({ path: '/formats/', html: pageFormats(formats.groups), changefreq: 'monthly', priority: '0.8' });
+emitCanonical({ path: '/notices/', html: pageNotices(releases), changefreq: 'monthly', priority: '0.5' });
+emitCanonical({ path: '/schemas/', html: pageSchemasIndex(listSchemaFiles(SCHEMAS)), changefreq: 'monthly', priority: '0.6' });
+
+// 2. Guides hubs
+emitCanonical({
+  path: HUBS.guides.path,
+  html: pageGuidesHub(),
+  markdownPath: HUBS.guides.markdownPath,
+  markdown: renderGuidesHubMd(),
+  changefreq: 'weekly',
+  priority: '0.9',
+});
+emitCanonical({
+  path: HUBS.photosGuides.path,
+  html: pagePhotosGuidesHub(),
+  markdownPath: HUBS.photosGuides.markdownPath,
+  markdown: renderPhotosGuidesHubMd(),
+  changefreq: 'weekly',
+  priority: '0.85',
+});
+
+// 3. Individual guides (all apps)
+for (const guide of GUIDES) {
+  emitCanonical({
+    path: guide.path,
+    html: pageGuide(guide, releases),
+    markdownPath: guide.markdownPath,
+    markdown: renderGuideMd(guide),
+    changefreq: 'monthly',
+    priority: '0.8',
+  });
+}
+
+// 4. FAQs
+emitCanonical({
+  path: FAQS.general.path,
+  html: pageFaq(FAQS.general),
+  markdownPath: FAQS.general.markdownPath,
+  markdown: renderFaqMd(FAQS.general),
+  changefreq: 'monthly',
+  priority: '0.85',
+});
+emitCanonical({
+  path: FAQS.photos.path,
+  html: pageFaq(FAQS.photos),
+  markdownPath: FAQS.photos.markdownPath,
+  markdown: renderFaqMd(FAQS.photos),
+  changefreq: 'monthly',
+  priority: '0.85',
+});
+
+// 5. Redirect stubs (excluded from sitemap, marked noindex, follow)
+const redirects = [
+  { from: '/apps/photos/', to: '/photos/', title: 'Minnex Photos' },
+  { from: '/data/', to: '/privacy/', title: 'Privacy & Your Data' },
+  { from: '/photos/formats/', to: '/formats/', title: 'Supported Media Formats' },
+];
+for (const r of redirects) {
+  writeOut(routeToHtmlFile(r.from), redirectPage(r.to, r.title));
+}
+
+// 6. Dynamic SEO & Ethical AI-Agent Discovery artifacts
+writeOut('sitemap.xml', buildSitemapXml(canonicalRoutes));
+writeOut('robots.txt', buildRobotsTxt());
+
+const guidesByApp = GUIDE_APPS.map((app) => ({
+  heading: app.heading,
+  guides: getGuidesForApp(app.id),
+}));
+
+writeOut(
+  'llms.txt',
+  buildLlmsTxt({
+    releases,
+    formats,
+    hubs: [HUBS.guides, HUBS.photosGuides],
+    guidesByApp,
+    faqs: [FAQS.general, FAQS.photos],
+  }),
+);
+writeOut('llms-full.txt', buildLlmsFullTxt({ releases, formats, markdownDocs }));
+writeOut(
+  '_headers',
+  buildCloudflareHeaders({
+    canonicalRoutes,
+    redirectPaths: redirects.map((r) => r.from),
+    markdownPaths: markdownDocs.map((d) => d.markdownPath),
+  }),
+);
+
+console.log(
+  `Built minnex.app static site (${releases.tag}, ${formats.totalCount} formats, ${canonicalRoutes.length} canonical pages, ${redirects.length} redirects, ${markdownDocs.length} .md mirrors) into ${DIST}`,
+);

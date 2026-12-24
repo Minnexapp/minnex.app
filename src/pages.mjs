@@ -1,6 +1,12 @@
 // Page generators for the hybrid Minnex website (minnex.app).
-// 7 static pages: /, /photos/, /node/, /privacy/, /download/, /formats/, /notices/.
+// Core static pages: /, /photos/, /node/, /privacy/, /download/, /formats/, /notices/.
 import { layout, esc, brandApp } from './layout.mjs';
+import {
+  jsonLdOrganization,
+  jsonLdWebSite,
+  jsonLdSoftwareApp,
+  jsonLdBreadcrumbs,
+} from './seo.mjs';
 import {
   minnexPhotosTile,
   siblingTilesHtml,
@@ -109,6 +115,7 @@ export function pageHome(releases) {
     ogImage: 'og-home.png',
     ogImageAlt:
       'Minnex wordmark and local app suite preview showing minnex.photos alongside upcoming private apps on warm parchment.',
+    jsonLd: [jsonLdOrganization(), jsonLdWebSite()],
     body: `
 <section class="hero hero-home">
   <h1>Minnex is your digital self.</h1>
@@ -286,6 +293,8 @@ export function pageHome(releases) {
   <div class="section-links">
     <a class="text-link" href="/photos/">Explore ${B_PHOTOS} &#8594;</a>
     <a class="text-link" href="/download/">Download ${versionTag} &#8594;</a>
+    <a class="text-link" href="/guides/">Guides &amp; workflows &#8594;</a>
+    <a class="text-link" href="/faq/">FAQ &#8594;</a>
     <a class="text-link" href="/privacy/">Privacy &amp; Data &#8594;</a>
   </div>
 </section>
@@ -312,6 +321,13 @@ export function pagePhotos(releases) {
     ogImage: 'og-photos.png',
     ogImageAlt:
       'minnex.photos card reading Every photo, place, and person. Organized locally. Beside framed vintage prints and Scottish travel photographs.',
+    jsonLd: [
+      jsonLdSoftwareApp(releases, '/photos/'),
+      jsonLdBreadcrumbs([
+        { label: 'Overview', href: '/' },
+        { label: 'minnex.photos', href: '/photos/' },
+      ]),
+    ],
     body: `
 <section class="hero">
   <div class="hero-app">
@@ -325,6 +341,8 @@ export function pagePhotos(releases) {
   <p class="lede">Point ${B_PHOTOS} at your drives, NAS shares, or exports. It brings decades of memories into one fast, private timeline on your own computer.</p>
   <div class="actions">
     <a class="btn btn-primary" href="/download/">Download ${versionTag}</a>
+    <a class="btn btn-secondary" href="/photos/guides/">Guides</a>
+    <a class="btn btn-secondary" href="/photos/faq/">FAQ</a>
   </div>
 </section>
 
@@ -421,10 +439,25 @@ export function pagePhotos(releases) {
         <p>Need to index a huge archive faster? Pair a desktop computer or GPU on your home Wi-Fi or Ethernet to process batches over encrypted local LAN and stop immediately when you click Pause.</p>
         <div class="section-links" style="margin-top:16px;">
           <a class="text-link" href="/node/">Explore ${B_NODE} &#8594;</a>
+          <a class="text-link" href="/node/guides/compute-pool/">Compute Pool guide &#8594;</a>
           <a class="text-link" href="/download/">Download ${versionTag} &#8594;</a>
         </div>
       </div>
     </article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="guide-future-band">
+    <div>
+      <h2>Practical guides &amp; common questions</h2>
+      <p>Sync iPhones and Android phones to your own drives, export Apple Photos with <code>osxphotos</code>, archive Strava or Garmin routes, share over Tailscale, or run headless on Linux.</p>
+    </div>
+    <div class="section-links" style="margin-top:0;">
+      <a class="text-link" href="/photos/guides/">${B_PHOTOS} guides &#8594;</a>
+      <a class="text-link" href="/photos/faq/">${B_PHOTOS} FAQ &#8594;</a>
+      <a class="text-link" href="/formats/">Supported formats &#8594;</a>
+    </div>
   </div>
 </section>
 `,
@@ -447,6 +480,10 @@ export function pageNode() {
     ogImage: 'og-node.png',
     ogImageAlt:
       'minnex.node card showing local AI and offline vector maps with an encrypted LAN diagram connecting a laptop and a home GPU or server.',
+    jsonLd: jsonLdBreadcrumbs([
+      { label: 'Overview', href: '/' },
+      { label: 'minnex.node', href: '/node/' },
+    ]),
     body: `
 <section class="hero">
   <div class="pills">
@@ -475,6 +512,7 @@ export function pageNode() {
       <p>You never have to set up a server to use Minnex. Every desktop install of ${B_PHOTOS} includes a local ${B_NODE} runtime built to run smoothly on everyday laptop CPUs and Apple Silicon.</p>
       <p>When importing decades of archives, you can optionally pair a second desktop or GPU workstation on your home network. ${B_NODE} sends only encrypted thumbnail batches over your LAN and stops immediately whenever you pause.</p>
       <div class="section-links" style="margin-top:16px;">
+        <a class="text-link" href="/node/guides/compute-pool/">Compute Pool setup guide &#8594;</a>
         <a class="text-link" href="https://github.com/ZarK/minnex.node" rel="noopener">${B_NODE} on GitHub &#8594;</a>
         <a class="text-link" href="https://github.com/Minnexapp/model-packs" rel="noopener">Model &amp; map packs &#8594;</a>
       </div>
@@ -604,6 +642,10 @@ export function pagePrivacy() {
     ogImage: 'og-privacy.png',
     ogImageAlt:
       'Minnex privacy card stating Your files stay in place. Your data stays on your hardware. With pills for Read-only originals, Zero telemetry, and Open SQLite & JSON.',
+    jsonLd: jsonLdBreadcrumbs([
+      { label: 'Overview', href: '/' },
+      { label: 'Privacy & Data', href: '/privacy/' },
+    ]),
     body: `
 <section class="hero">
   <div class="pills">
@@ -876,6 +918,13 @@ export function pageDownload(releases) {
     ogImage: 'og-download.png',
     ogImageAlt:
       'Download minnex.photos card for macOS, Windows, and Linux, free and open source, local-only.',
+    jsonLd: [
+      jsonLdSoftwareApp(releases, '/download/'),
+      jsonLdBreadcrumbs([
+        { label: 'Overview', href: '/' },
+        { label: 'Download', href: '/download/' },
+      ]),
+    ],
     extraScripts: detectScript,
     body: `
 <section class="hero">
@@ -914,6 +963,9 @@ export function pageDownload(releases) {
       <a href="${esc(releases.checksumsUrl)}" rel="noopener">Checksums (SHA256SUMS.txt)</a>
       <a href="https://github.com/${repoSlug}/releases" rel="noopener">GitHub Releases</a>
       <a href="${esc(releases.lgplSourcesUrl)}" rel="noopener">LGPL source</a>
+      <a href="/photos/guides/">Guides</a>
+      <a href="/photos/guides/headless-server/">Headless server guide</a>
+      <a href="/photos/faq/">FAQ</a>
       <a href="/privacy/#uninstalling">Uninstalling</a>
     </div>
     <p class="download-quiet-note">Remove ${B_PHOTOS} anytime via your OS settings without touching your photo folders.</p>
@@ -984,6 +1036,10 @@ export function pageFormats(formatGroups = []) {
     ogImage: 'og-formats.png',
     ogImageAlt:
       'minnex.photos supported formats card highlighting 144+ photo, RAW, and video formats including .cr3, .nef, .arw, .dng, .heic, .jxl, .avif, .psd, .mov, and .gpx.',
+    jsonLd: jsonLdBreadcrumbs([
+      { label: 'Overview', href: '/' },
+      { label: 'Supported Formats', href: '/formats/' },
+    ]),
     extraScripts: filterScript,
     body: `
 <section class="hero">
@@ -1028,6 +1084,10 @@ export function pageNotices(releases) {
     ogImage: 'og-home.png',
     ogImageAlt:
       'Minnex wordmark and local app suite preview showing minnex.photos alongside upcoming private apps on warm parchment.',
+    jsonLd: jsonLdBreadcrumbs([
+      { label: 'Overview', href: '/' },
+      { label: 'Open-Source Notices', href: '/notices/' },
+    ]),
     body: `
 <section class="hero">
   <div class="pills">

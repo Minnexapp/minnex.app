@@ -54,26 +54,8 @@ jobs:
       - name: Build static site into dist/
         run: node build.mjs
 
-      - name: Verify generated HTML & internal links
-        run: |
-          node -e "
-            const fs = require('node:fs');
-            const path = require('node:path');
-            const pages = ['index.html', 'photos/index.html', 'node/index.html', 'privacy/index.html', 'download/index.html', 'formats/index.html', 'notices/index.html', 'schemas/index.html'];
-            for (const p of pages) {
-              const full = path.join('dist', p);
-              if (!fs.existsSync(full)) throw new Error('Missing built page: ' + p);
-              const html = fs.readFileSync(full, 'utf8');
-              if (html.includes('memex-photos') || html.includes('memex-node')) {
-                throw new Error('Legacy branding leaked into ' + p);
-              }
-            }
-            const priv = fs.readFileSync('dist/privacy/index.html', 'utf8');
-            if (!priv.includes('licensing@minnex.app')) {
-              throw new Error('Privacy page missing licensing contact link');
-            }
-            console.log('Verified all 8 pages cleanly.');
-          "
+      - name: Verify generated HTML, internal links, sitemap, headers & Markdown mirrors
+        run: node scripts/test-site.mjs
 
       - name: Commit updated data/releases.json (optional)
         if: github.event_name == 'repository_dispatch' || (github.event_name == 'workflow_dispatch' && inputs.commit_manifest)

@@ -1,5 +1,6 @@
 // Shared page layout and redirect generator for Minnex (minnex.app).
 import { minnexMarkInline } from './icons.mjs';
+import { SITE_ORIGIN, normalizePath } from './seo.mjs';
 
 export const esc = (s) =>
   String(s)
@@ -17,16 +18,20 @@ const NAV_ITEMS = [
   { href: '/', label: 'Overview' },
   { href: '/photos/', label: 'Photos', badge: 'Beta' },
   { href: '/node/', label: 'Node & AI' },
+  { href: '/guides/', label: 'Guides' },
   { href: '/privacy/', label: 'Privacy & Data' },
   { href: '/download/', label: 'Download' },
 ];
 
-const SITE_ORIGIN = 'https://minnex.app';
-
-function normalizePath(p = '/') {
-  if (!p || p === '/') return '/';
-  const s = p.startsWith('/') ? p : `/${p}`;
-  return s.endsWith('/') ? s : `${s}/`;
+function serializeJsonLd(jsonLd) {
+  if (!jsonLd) return '';
+  const blocks = Array.isArray(jsonLd) ? jsonLd.filter(Boolean) : [jsonLd];
+  return blocks
+    .map(
+      (obj) =>
+        `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`,
+    )
+    .join('\n');
 }
 
 export function layout({
@@ -34,10 +39,13 @@ export function layout({
   description,
   current = '/',
   canonicalPath,
+  markdownPath = '',
+  ogType = 'website',
   ogTitle,
   ogDescription,
   ogImage = 'og-home.png',
   ogImageAlt = 'Minnex local software preview showing minnex.photos alongside upcoming private apps on warm parchment.',
+  jsonLd = null,
   body,
   extraScripts = '',
 }) {
@@ -54,6 +62,11 @@ export function layout({
   const socialImageUrl = ogImage.startsWith('http')
     ? ogImage
     : `${SITE_ORIGIN}/img/og/${ogImage.replace(/^\/+/, '')}`;
+  const markdownAlternateTag = markdownPath
+    ? `\n<link rel="alternate" type="text/markdown" href="${esc(`${SITE_ORIGIN}${markdownPath}`)}">`
+    : '';
+  const jsonLdHtml = serializeJsonLd(jsonLd);
+  const jsonLdBlock = jsonLdHtml ? `\n${jsonLdHtml}` : '';
 
   return `<!doctype html>
 <html lang="en">
@@ -63,12 +76,13 @@ export function layout({
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(canonicalUrl)}">
+<link rel="sitemap" type="application/xml" href="${SITE_ORIGIN}/sitemap.xml">${markdownAlternateTag}
 <link rel="icon" type="image/svg+xml" href="/img/brand/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/img/brand/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/img/brand/apple-touch-icon.png">
 <meta name="theme-color" content="#f2ebdb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15120f" media="(prefers-color-scheme: dark)">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${esc(ogType)}">
 <meta property="og:site_name" content="Minnex">
 <meta property="og:url" content="${esc(canonicalUrl)}">
 <meta property="og:title" content="${esc(socialTitle)}">
@@ -83,7 +97,7 @@ export function layout({
 <meta name="twitter:description" content="${esc(socialDesc)}">
 <meta name="twitter:image" content="${esc(socialImageUrl)}">
 <meta name="twitter:image:alt" content="${esc(ogImageAlt)}">
-<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/site.css">${jsonLdBlock}
 <script>
 (function(){try{var t=localStorage.getItem('minnex-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
 </script>
@@ -123,6 +137,8 @@ ${body}
       <a href="/">Overview</a>
       <a href="/photos/">${brandApp('photos')}</a>
       <a href="/node/">${brandApp('node')}</a>
+      <a href="/guides/">Guides</a>
+      <a href="/faq/">FAQ</a>
       <a href="/formats/">Formats</a>
       <a href="/privacy/">Privacy &amp; Data</a>
       <a href="/download/">Download</a>
@@ -169,6 +185,7 @@ export function redirectPage(targetPath, title) {
 <head>
 <meta charset="utf-8">
 <title>${esc(title)} | Minnex</title>
+<meta name="robots" content="noindex, follow">
 <meta http-equiv="refresh" content="0; url=${esc(targetPath)}">
 <link rel="canonical" href="${esc(`${SITE_ORIGIN}${normalizePath(targetPath)}`)}">
 <link rel="stylesheet" href="/site.css">
