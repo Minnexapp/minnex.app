@@ -1,6 +1,26 @@
 // Shared page layout and redirect generator for Minnex (minnex.app).
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { minnexMarkInline } from './icons.mjs';
 import { SITE_ORIGIN, normalizePath } from './seo.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SITE_CSS_PATH = path.resolve(HERE, '..', 'public', 'site.css');
+
+function siteCssHref() {
+  try {
+    const hash = crypto
+      .createHash('sha256')
+      .update(fs.readFileSync(SITE_CSS_PATH))
+      .digest('hex')
+      .slice(0, 10);
+    return `/site.css?v=${hash}`;
+  } catch {
+    return '/site.css';
+  }
+}
 
 export const esc = (s) =>
   String(s)
@@ -97,7 +117,7 @@ export function layout({
 <meta name="twitter:description" content="${esc(socialDesc)}">
 <meta name="twitter:image" content="${esc(socialImageUrl)}">
 <meta name="twitter:image:alt" content="${esc(ogImageAlt)}">
-<link rel="stylesheet" href="/site.css">${jsonLdBlock}
+<link rel="stylesheet" href="${siteCssHref()}">${jsonLdBlock}
 <script>
 (function(){try{var t=localStorage.getItem('minnex-theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
 </script>
@@ -188,7 +208,7 @@ export function redirectPage(targetPath, title) {
 <meta name="robots" content="noindex, follow">
 <meta http-equiv="refresh" content="0; url=${esc(targetPath)}">
 <link rel="canonical" href="${esc(`${SITE_ORIGIN}${normalizePath(targetPath)}`)}">
-<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="${siteCssHref()}">
 </head>
 <body>
 <main class="hero">
