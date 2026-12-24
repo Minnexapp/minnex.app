@@ -7,7 +7,7 @@
   "prerelease": false,
   "releaseUrl": "https://github.com/ZarK/minnex.photos/releases/tag/v0.9.0",
   "checksumsUrl": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/SHA256SUMS.txt",
-  "lgplSourcesUrl": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/libraw-lgpl-source-0.22.3.tar.gz",
+  "lgplSourcesUrl": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/lgpl-source-manifest.json",
   "syncedFrom": "github-releases-api",
   "platforms": [
     {
@@ -74,32 +74,22 @@
       "assets": [
         {
           "label": "Debian / Ubuntu (.deb)",
-          "arch": "arm64",
-          "format": "deb",
-          "filename": "Minnex.Photos-0.9.0-linux-arm64.deb",
-          "sizeBytes": 293305828,
-          "sizeLabel": "280 MB",
-          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos-0.9.0-linux-arm64.deb",
-          "primary": true
-        },
-        {
-          "label": "Debian / Ubuntu (.deb)",
           "arch": "x64",
           "format": "deb",
           "filename": "Minnex.Photos-0.9.0-linux-x64.deb",
           "sizeBytes": 318340020,
           "sizeLabel": "304 MB",
           "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos-0.9.0-linux-x64.deb",
-          "primary": false
+          "primary": true
         },
         {
-          "label": "Fedora / RHEL (.rpm)",
+          "label": "Debian / Ubuntu (.deb)",
           "arch": "arm64",
-          "format": "rpm",
-          "filename": "Minnex.Photos-0.9.0-linux-arm64.rpm",
-          "sizeBytes": 253076489,
-          "sizeLabel": "241 MB",
-          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos-0.9.0-linux-arm64.rpm",
+          "format": "deb",
+          "filename": "Minnex.Photos-0.9.0-linux-arm64.deb",
+          "sizeBytes": 293305828,
+          "sizeLabel": "280 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos-0.9.0-linux-arm64.deb",
           "primary": false
         },
         {
@@ -113,13 +103,13 @@
           "primary": false
         },
         {
-          "label": "AppImage (arm64)",
+          "label": "Fedora / RHEL (.rpm)",
           "arch": "arm64",
-          "format": "AppImage",
-          "filename": "Minnex.Photos-0.9.0-linux-arm64.AppImage",
-          "sizeBytes": 366979827,
-          "sizeLabel": "350 MB",
-          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos-0.9.0-linux-arm64.AppImage",
+          "format": "rpm",
+          "filename": "Minnex.Photos-0.9.0-linux-arm64.rpm",
+          "sizeBytes": 253076489,
+          "sizeLabel": "241 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos-0.9.0-linux-arm64.rpm",
           "primary": false
         },
         {
@@ -133,13 +123,23 @@
           "primary": false
         },
         {
-          "label": "Arch Linux (.PKGBUILD)",
+          "label": "AppImage (arm64)",
+          "arch": "arm64",
+          "format": "AppImage",
+          "filename": "Minnex.Photos-0.9.0-linux-arm64.AppImage",
+          "sizeBytes": 366979827,
+          "sizeLabel": "350 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos-0.9.0-linux-arm64.AppImage",
+          "primary": false
+        },
+        {
+          "label": "Arch Linux (.pkg.tar.zst)",
           "arch": "x64",
-          "format": "PKGBUILD",
-          "filename": "minnex-photos-bin.PKGBUILD",
-          "sizeBytes": 892,
-          "sizeLabel": "1 KB",
-          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/minnex-photos-bin.PKGBUILD",
+          "format": "pkg.tar.zst",
+          "filename": "Minnex.Photos-0.9.0-linux-x64.pkg.tar.zst",
+          "sizeBytes": 387117041,
+          "sizeLabel": "369 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos-0.9.0-linux-x64.pkg.tar.zst",
           "primary": false
         },
         {
@@ -153,26 +153,17 @@
           "primary": false
         },
         {
-          "label": "Arch Linux (.pkg.tar.zst)",
+          "label": "Arch Linux (.PKGBUILD)",
           "arch": "x64",
-          "format": "pkg.tar.zst",
-          "filename": "Minnex.Photos-0.9.0-linux-x64.pkg.tar.zst",
-          "sizeBytes": 387117041,
-          "sizeLabel": "369 MB",
-          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos-0.9.0-linux-x64.pkg.tar.zst",
+          "format": "PKGBUILD",
+          "filename": "minnex-photos-bin.PKGBUILD",
+          "sizeBytes": 892,
+          "sizeLabel": "1 KB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/minnex-photos-bin.PKGBUILD",
           "primary": false
         }
       ],
       "serverAssets": [
-        {
-          "label": "Headless Server (.deb)",
-          "arch": "arm64",
-          "format": "deb",
-          "filename": "Minnex.Photos.Server-0.9.0-linux-arm64.deb",
-          "sizeBytes": 123259960,
-          "sizeLabel": "118 MB",
-          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos.Server-0.9.0-linux-arm64.deb"
-        },
         {
           "label": "Headless Server (.deb)",
           "arch": "x64",
@@ -183,13 +174,13 @@
           "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos.Server-0.9.0-linux-x64.deb"
         },
         {
-          "label": "Headless Server (.rpm)",
+          "label": "Headless Server (.deb)",
           "arch": "arm64",
-          "format": "rpm",
-          "filename": "Minnex.Photos.Server-0.9.0-linux-arm64.rpm",
-          "sizeBytes": 151804293,
-          "sizeLabel": "145 MB",
-          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos.Server-0.9.0-linux-arm64.rpm"
+          "format": "deb",
+          "filename": "Minnex.Photos.Server-0.9.0-linux-arm64.deb",
+          "sizeBytes": 123259960,
+          "sizeLabel": "118 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos.Server-0.9.0-linux-arm64.deb"
         },
         {
           "label": "Headless Server (.rpm)",
@@ -201,13 +192,22 @@
           "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos.Server-0.9.0-linux-x64.rpm"
         },
         {
-          "label": "Headless Server (.PKGBUILD)",
+          "label": "Headless Server (.rpm)",
+          "arch": "arm64",
+          "format": "rpm",
+          "filename": "Minnex.Photos.Server-0.9.0-linux-arm64.rpm",
+          "sizeBytes": 151804293,
+          "sizeLabel": "145 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos.Server-0.9.0-linux-arm64.rpm"
+        },
+        {
+          "label": "Headless Server (.pkg.tar.zst)",
           "arch": "x64",
-          "format": "PKGBUILD",
-          "filename": "minnex-photos-server-bin.PKGBUILD",
-          "sizeBytes": 920,
-          "sizeLabel": "1 KB",
-          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/minnex-photos-server-bin.PKGBUILD"
+          "format": "pkg.tar.zst",
+          "filename": "Minnex.Photos.Server-0.9.0-linux-x64.pkg.tar.zst",
+          "sizeBytes": 158909619,
+          "sizeLabel": "152 MB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos.Server-0.9.0-linux-x64.pkg.tar.zst"
         },
         {
           "label": "Headless Server (.pkg.tar.zst)",
@@ -219,13 +219,13 @@
           "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos.Server-0.9.0-linux-arm64.pkg.tar.zst"
         },
         {
-          "label": "Headless Server (.pkg.tar.zst)",
+          "label": "Headless Server (.PKGBUILD)",
           "arch": "x64",
-          "format": "pkg.tar.zst",
-          "filename": "Minnex.Photos.Server-0.9.0-linux-x64.pkg.tar.zst",
-          "sizeBytes": 158909619,
-          "sizeLabel": "152 MB",
-          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos.Server-0.9.0-linux-x64.pkg.tar.zst"
+          "format": "PKGBUILD",
+          "filename": "minnex-photos-server-bin.PKGBUILD",
+          "sizeBytes": 920,
+          "sizeLabel": "1 KB",
+          "url": "https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/minnex-photos-server-bin.PKGBUILD"
         }
       ]
     }

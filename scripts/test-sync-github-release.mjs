@@ -42,6 +42,12 @@ const fixture = {
         'https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos-0.9.0-windows-arm64.exe',
     },
     {
+      name: 'Minnex.Photos-0.9.0-linux-arm64.deb',
+      size: 295_000_000,
+      browser_download_url:
+        'https://github.com/ZarK/minnex.photos/releases/download/v0.9.0/Minnex.Photos-0.9.0-linux-arm64.deb',
+    },
+    {
       name: 'Minnex.Photos-0.9.0-linux-x64.deb',
       size: 320_000_000,
       browser_download_url:
@@ -114,10 +120,14 @@ assert.equal(byId.macos.assets[0].arch, 'arm64');
 assert.equal(byId.macos.assets[0].primary, true);
 assert.equal(byId.windows.assets.length, 2);
 assert.equal(byId.windows.assets[0].arch, 'x64');
-assert.equal(byId.linux.assets.length, 4);
+assert.equal(byId.linux.assets.length, 5);
+assert.equal(byId.linux.assets[0].arch, 'x64');
+assert.equal(byId.linux.assets[0].primary, true);
+assert.equal(byId.linux.assets[1].arch, 'arm64');
+assert.equal(byId.linux.assets[1].primary, false);
 assert.deepEqual(
-  byId.linux.assets.map((a) => a.format),
-  ['deb', 'rpm', 'AppImage', 'pkg.tar.zst'],
+  byId.linux.assets.map((a) => `${a.format}:${a.arch}`),
+  ['deb:x64', 'deb:arm64', 'rpm:x64', 'AppImage:x64', 'pkg.tar.zst:x64'],
 );
 assert.equal(byId.linux.serverAssets.length, 2);
 

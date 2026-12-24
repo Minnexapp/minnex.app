@@ -108,7 +108,7 @@ export function classifyAsset(asset) {
       sizeBytes,
       sizeLabel: formatBytes(sizeBytes),
       url,
-      priority: 1,
+      priority: 1 + (arch === 'x64' ? 0 : 0.5),
     };
   }
 
@@ -123,7 +123,7 @@ export function classifyAsset(asset) {
       sizeBytes,
       sizeLabel: formatBytes(sizeBytes),
       url,
-      priority: 2,
+      priority: 2 + (arch === 'x64' ? 0 : 0.5),
     };
   }
 
@@ -138,7 +138,7 @@ export function classifyAsset(asset) {
       sizeBytes,
       sizeLabel: formatBytes(sizeBytes),
       url,
-      priority: 3,
+      priority: 3 + (arch === 'x64' ? 0 : 0.5),
     };
   }
 
@@ -154,7 +154,7 @@ export function classifyAsset(asset) {
       sizeBytes,
       sizeLabel: formatBytes(sizeBytes),
       url,
-      priority: 4,
+      priority: 4 + (fmt === 'PKGBUILD' ? 0.8 : arch === 'x64' ? 0 : 0.5),
     };
   }
 
@@ -201,7 +201,7 @@ export function parseReleasePayload(release, { repo = DEFAULT_REPO, existing = n
   };
 
   let checksumsUrl = `https://github.com/${repo}/releases/download/${tag}/SHA256SUMS.txt`;
-  let lgplSourcesUrl = releaseUrl;
+  const lgplAssets = [];
 
   for (const rawAsset of release?.assets || []) {
     const classified = classifyAsset(rawAsset);
@@ -212,7 +212,7 @@ export function parseReleasePayload(release, { repo = DEFAULT_REPO, existing = n
       continue;
     }
     if (classified.kind === 'lgpl') {
-      lgplSourcesUrl = classified.url;
+      lgplAssets.push(classified);
       continue;
     }
     if (classified.kind === 'desktop' && buckets[classified.platform]) {
@@ -221,6 +221,13 @@ export function parseReleasePayload(release, { repo = DEFAULT_REPO, existing = n
       buckets[classified.platform].serverAssets.push(classified);
     }
   }
+
+  const lgplManifest = lgplAssets.find((a) => a.filename.toLowerCase().endsWith('.json'));
+  const lgplSourcesUrl = lgplManifest
+    ? lgplManifest.url
+    : lgplAssets.length === 1
+      ? lgplAssets[0].url
+      : releaseUrl;
 
   const stripInternal = (items, markPrimary = false) =>
     items
