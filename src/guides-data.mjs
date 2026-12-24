@@ -1543,8 +1543,9 @@ export const FAQS = {
           {
             question: 'How does deduplication work across scattered drives and backups?',
             paragraphs: [
-              '{{photos}} identifies exact file matches, RAW+JPEG camera pairs, Live Photo motion clips, Picasa `.picasaoriginals` edited pairs, and smaller resized copies (such as photos saved back from chat apps) and collapses them into a single clean entry showing the sharpest version.',
-              'You can inspect every underlying copy and its conflicting metadata sources in the photo inspector, and nothing on disk is ever deleted.',
+              '{{photos}} separates **file deduplication** from **similarity stacking** so distinct shots are never aggressively merged:',
+              '**Copy deduplication (automatic, read-only):** Identifies copies of the *same* photo—exact file matches, RAW+JPEG camera pairs, Live Photo motion clips, Picasa `.picasaoriginals` edited pairs, and smaller resized copies saved back from chat apps—and displays the sharpest version while keeping every underlying file untouched on disk.',
+              '**Stack slider (live view control for distinct photos):** Camera bursts, near-simultaneous takes, look-alike reframes, and broader related scenes stay separate distinct photos. Use the live **Stack slider** (`Photos → Bursts → Moments → Look-alikes → Scenes`) anytime to choose how tightly they fold in your grid, with the sharpest open-eyed frame automatically picked as the cover.',
             ],
           },
           {

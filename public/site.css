@@ -962,6 +962,191 @@ main {
 }
 .dedup-action:hover { background: var(--btn-primary-hover); }
 
+/* Interactive 5-Step Similarity Stack Slider (.stack-stage) */
+.stack-stage {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.stack-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.stack-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stack-title-row strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+.stack-level-pill {
+  font: 600 11.5px/1.2 var(--mono);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+}
+.stack-tip {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.stack-slider-wrap {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.stack-track {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  margin: 4px 6px 2px;
+}
+.stack-track-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: #a9761b;
+  transition: width 0.14s ease;
+}
+.stack-track-thumb {
+  position: absolute;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #a9761b;
+  border: 2.5px solid var(--card);
+  box-shadow: 0 1px 4px rgba(24, 18, 12, 0.35);
+  transition: left 0.14s ease;
+}
+.stack-range {
+  position: absolute;
+  inset: -12px 0;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.stack-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.stack-steps button {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font: 500 12.5px/1.2 var(--sans);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.stack-steps button:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.stack-steps button.is-on {
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  font-weight: 600;
+}
+.stack-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.stack-tile {
+  margin: 0;
+  background: #fbf8ef;
+  color: #2a2118;
+  padding: 6px 6px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(42, 33, 24, 0.12);
+  box-shadow: 0 6px 16px -10px rgba(24, 18, 12, 0.25);
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+.stack-tile.is-stacked {
+  box-shadow: 4px 4px 0 -1px #f3ecdc, 4px 4px 0 0 rgba(42, 33, 24, 0.14), 8px 8px 0 -2px #eae1cc, 8px 8px 0 -1px rgba(42, 33, 24, 0.12), 0 10px 22px -12px rgba(24, 18, 12, 0.3);
+}
+.stack-img-wrap {
+  position: relative;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #e5dfd1;
+}
+.stack-img-wrap img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+.stack-tile.is-crop-a img { transform: scale(1.13) translateX(3%); filter: brightness(0.92); }
+.stack-tile.is-crop-b img { transform: scale(1.2) translate(-3%, -2%); filter: contrast(0.94); }
+.stack-tile.is-crop-c img { transform: scale(1.14) translate(4%, -2%); filter: saturate(0.92) brightness(0.95); }
+.stack-count-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #242019;
+  font: 700 11.5px/1 var(--mono);
+  box-shadow: 0 2px 6px rgba(20, 15, 10, 0.28);
+}
+.stack-tile figcaption {
+  padding: 7px 3px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.stack-tile figcaption strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #2a2118;
+  line-height: 1.25;
+}
+.stack-tile figcaption span {
+  font-size: 11.5px;
+  color: #6b5e4c;
+  line-height: 1.25;
+}
+.stack-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+  padding-top: 2px;
+}
+.stack-foot strong { color: var(--ink); font-weight: 600; }
+
 /* Paired Old Print + Synced Minnex Photos Rough Sort Inspector (Ingrid · 1958) */
 .prints-stage {
   display: grid;
@@ -3614,6 +3799,13 @@ section[id] {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
+  }
+  .stack-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stack-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   main { padding: 0 16px 68px; }
   .hero { padding-top: 38px; }

@@ -366,6 +366,226 @@ function duplicateDemoScript() {
 </script>`;
 }
 
+function renderStackSliderStage() {
+  const frames = [
+    {
+      id: 'castle-1',
+      src: '/img/scotland/02-edinburgh-castle.webp',
+      title: 'Edinburgh Castle',
+      time: '14:12:01',
+      minHideLevel: 99,
+      cls: '',
+      badges: { 1: 3, 2: 3, 3: 3, 4: 7 },
+      notes: { 0: 'Frame 1 of 3', 1: '3 in a burst', 2: '3 in a burst', 3: '3 in a burst', 4: '7 of one scene' },
+    },
+    {
+      id: 'castle-2',
+      src: '/img/scotland/02-edinburgh-castle.webp',
+      title: 'Castle (burst 2)',
+      time: '14:12:02',
+      minHideLevel: 1,
+      cls: 'is-crop-a',
+      badges: {},
+      notes: { 0: 'Frame 2 of 3' },
+    },
+    {
+      id: 'castle-3',
+      src: '/img/scotland/02-edinburgh-castle.webp',
+      title: 'Castle (burst 3)',
+      time: '14:12:03',
+      minHideLevel: 1,
+      cls: 'is-crop-b',
+      badges: {},
+      notes: { 0: 'Frame 3 of 3' },
+    },
+    {
+      id: 'couple-1',
+      src: '/img/scotland/02b-edinburgh-travelers.webp',
+      title: 'Jonas & Ida',
+      time: '14:34:10',
+      minHideLevel: 4,
+      cls: '',
+      badges: { 2: 2, 3: 2 },
+      notes: { 0: 'Take 1 · sharp', 1: 'Take 1 · sharp', 2: '2 in same moment', 3: '2 in same moment' },
+    },
+    {
+      id: 'couple-2',
+      src: '/img/scotland/02b-edinburgh-travelers.webp',
+      title: 'Jonas & Ida (take 2)',
+      time: '14:34:14',
+      minHideLevel: 2,
+      cls: 'is-crop-c',
+      badges: {},
+      notes: { 0: '4 sec later', 1: '4 sec later' },
+    },
+    {
+      id: 'mile-1',
+      src: '/img/scotland/03-royal-mile.webp',
+      title: 'Royal Mile',
+      time: '14:49:20',
+      minHideLevel: 4,
+      cls: '',
+      badges: { 3: 2 },
+      notes: { 0: 'Street view', 1: 'Street view', 2: 'Street view', 3: '2 look-alikes' },
+    },
+    {
+      id: 'mile-2',
+      src: '/img/scotland/12-edinburgh-park.webp',
+      title: 'Old Town angle',
+      time: '14:52:08',
+      minHideLevel: 3,
+      cls: '',
+      badges: {},
+      notes: { 0: 'Similar angle', 1: 'Similar angle', 2: 'Similar angle' },
+    },
+    {
+      id: 'dinner',
+      src: '/img/scotland/04-fish-chips.webp',
+      title: 'Fish & chips',
+      time: '18:15:40',
+      minHideLevel: 99,
+      cls: '',
+      badges: {},
+      notes: { 0: 'Separate scene', 1: 'Separate scene', 2: 'Separate scene', 3: 'Separate scene', 4: 'Separate scene' },
+    },
+  ];
+
+  const tilesHtml = frames
+    .map(
+      (f) => `<figure class="stack-tile ${f.cls}" data-stack-tile data-hide-at="${f.minHideLevel}" data-badges='${JSON.stringify(f.badges)}' data-notes='${JSON.stringify(f.notes)}'>
+        <div class="stack-img-wrap">
+          <img src="${f.src}" width="720" height="480" alt="" loading="lazy">
+          <span class="stack-count-badge" data-stack-badge hidden></span>
+        </div>
+        <figcaption>
+          <strong>${esc(f.title)}</strong>
+          <span data-stack-note>${esc(f.notes[2] || f.time)}</span>
+        </figcaption>
+      </figure>`,
+    )
+    .join('');
+
+  return `<div class="feature-visual stack-stage" data-stack-demo>
+  <div class="stack-head">
+    <div>
+      <div class="stack-title-row">
+        <strong>Stack slider</strong>
+        <span class="stack-level-pill" data-stack-pill>Moments &#183; Default</span>
+      </div>
+      <p class="stack-tip" data-stack-tip>Near-simultaneous frames of one moment shown as one tile.</p>
+    </div>
+    <span class="rs-try-pill" aria-hidden="true">Try it</span>
+  </div>
+
+  <div class="stack-slider-wrap">
+    <div class="stack-track">
+      <div class="stack-track-fill" data-stack-fill style="width:50%"></div>
+      <div class="stack-track-thumb" data-stack-thumb style="left:50%"></div>
+      <input class="stack-range" type="range" min="0" max="4" step="1" value="2" data-stack-range aria-label="Similarity stack level">
+    </div>
+    <div class="stack-steps" role="group" aria-label="Stack level steps">
+      <button type="button" data-stack-step="0" aria-pressed="false">Photos</button>
+      <button type="button" data-stack-step="1" aria-pressed="false">Bursts</button>
+      <button type="button" class="is-on" data-stack-step="2" aria-pressed="true">Moments</button>
+      <button type="button" data-stack-step="3" aria-pressed="false">Look-alikes</button>
+      <button type="button" data-stack-step="4" aria-pressed="false">Scenes</button>
+    </div>
+  </div>
+
+  <div class="stack-grid" data-stack-grid>
+    ${tilesHtml}
+  </div>
+
+  <div class="stack-foot">
+    <span data-stack-summary><strong>5 tiles</strong> shown for <strong>8 distinct photos</strong></span>
+    <span>Live view control &#183; 0 files merged or deleted</span>
+  </div>
+</div>`;
+}
+
+function stackSliderScript() {
+  return `<script>
+(function(){
+  var LEVELS = [
+    { label: 'Photos', pill: 'Photos · Unstacked', tip: 'Every photo shown on its own (unstacked).' },
+    { label: 'Bursts', pill: 'Bursts', tip: 'Camera bursts shown as one tile.' },
+    { label: 'Moments', pill: 'Moments · Default', tip: 'Near-simultaneous frames of one moment shown as one tile.' },
+    { label: 'Look-alikes', pill: 'Look-alikes', tip: 'Visually similar reframes and exposures shown as one tile.' },
+    { label: 'Scenes', pill: 'Scenes', tip: 'Broader related scenes shown as one tile.' }
+  ];
+
+  document.querySelectorAll('[data-stack-demo]').forEach(function(root){
+    var level = 2;
+    var range = root.querySelector('[data-stack-range]');
+    var fill = root.querySelector('[data-stack-fill]');
+    var thumb = root.querySelector('[data-stack-thumb]');
+    var pill = root.querySelector('[data-stack-pill]');
+    var tip = root.querySelector('[data-stack-tip]');
+    var summary = root.querySelector('[data-stack-summary]');
+    var stepBtns = root.querySelectorAll('[data-stack-step]');
+    var tiles = root.querySelectorAll('[data-stack-tile]');
+
+    function render(){
+      var meta = LEVELS[level] || LEVELS[2];
+      var pct = (level / 4) * 100;
+      range.value = String(level);
+      fill.style.width = pct + '%';
+      thumb.style.left = pct + '%';
+      pill.textContent = meta.pill;
+      tip.textContent = meta.tip;
+
+      stepBtns.forEach(function(b){
+        var idx = Number(b.getAttribute('data-stack-step'));
+        var on = idx === level;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+
+      var shown = 0;
+      tiles.forEach(function(tile){
+        var hideAt = Number(tile.getAttribute('data-hide-at'));
+        var hidden = level >= hideAt;
+        tile.hidden = hidden;
+        if(!hidden){
+          shown++;
+          var badges = JSON.parse(tile.getAttribute('data-badges') || '{}');
+          var notes = JSON.parse(tile.getAttribute('data-notes') || '{}');
+          var cnt = badges[String(level)] || 0;
+          var badgeEl = tile.querySelector('[data-stack-badge]');
+          var noteEl = tile.querySelector('[data-stack-note]');
+          if(cnt > 1){
+            badgeEl.textContent = '\\u00d7' + cnt;
+            badgeEl.hidden = false;
+            tile.classList.add('is-stacked');
+          }else{
+            badgeEl.hidden = true;
+            tile.classList.remove('is-stacked');
+          }
+          if(noteEl && notes[String(level)]){
+            noteEl.textContent = notes[String(level)];
+          }
+        }
+      });
+
+      summary.innerHTML = '<strong>' + shown + (shown === 1 ? ' tile' : ' tiles') + '</strong> shown for <strong>8 distinct photos</strong>';
+    }
+
+    range.addEventListener('input', function(){
+      level = Number(range.value);
+      render();
+    });
+    stepBtns.forEach(function(b){
+      b.addEventListener('click', function(){
+        level = Number(b.getAttribute('data-stack-step'));
+        render();
+      });
+    });
+    render();
+  });
+})();
+</script>`;
+}
+
 // ---------------------------------------------------------------------------
 // PAGE 1: / (Overview — Photo Story & Emotional Connection First)
 // ---------------------------------------------------------------------------
@@ -386,7 +606,7 @@ export function pageHome(releases) {
     ogImageAlt:
       'Minnex wordmark and local app suite preview showing minnex.photos alongside upcoming private apps on warm parchment.',
     jsonLd: [jsonLdOrganization(), jsonLdWebSite()],
-    extraScripts: `${roughSortScript()}${duplicateDemoScript()}`,
+    extraScripts: `${roughSortScript()}${duplicateDemoScript()}${stackSliderScript()}`,
     body: `
 <section class="hero hero-home">
   <div class="pills">
@@ -447,9 +667,17 @@ export function pageHome(releases) {
       ${renderDuplicateDemoStage()}
       <div class="feature-copy">
         <h3>One clean memory, not six scattered copies</h3>
-        <p>Minnex finds exact duplicates, companion RAW+JPEG pairs, Live Photo motion clips, cloud exports, and even small resized copies somebody sent in a chat, then collapses them into one entry showing the sharpest version.</p>
-        <p>Every original file stays right where it sits on disk and nothing gets deleted. Click <strong>Group 6 copies into 1 memory</strong> to see how it works.</p>
+        <p>First, copy deduplication handles <em>copies of the exact same photo</em>&#8212;exact duplicates, companion RAW+JPEG pairs, Live Photo clips, cloud exports, and resized chat copies&#8212;showing the sharpest file while keeping all originals untouched on disk.</p>
+        <p>Click <strong>Group 6 copies into 1 memory</strong> to see all six paths stay safe with zero files deleted.</p>
       </div>
+    </article>
+
+    <article class="feature-stacked" id="stack-slider-demo">
+      <div class="feature-copy" style="margin-bottom:22px;">
+        <h3>Distinct shots stay separate&#8212;unless you fold them with the Stack slider</h3>
+        <p>Similar photos, camera bursts, and multiple takes are <em>not</em> treated as duplicates. A live <strong>Stack slider</strong> lets you choose how tightly to fold your view&#8212;from every single photo on its own, to bursts, moments, look-alikes, or whole scenes&#8212;with the sharpest open-eyed frame automatically on top.</p>
+      </div>
+      ${renderStackSliderStage()}
     </article>
 
     <article class="feature-stacked">
