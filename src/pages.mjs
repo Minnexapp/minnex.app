@@ -37,9 +37,9 @@ function formatReleaseDate(iso) {
   return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
-// Balanced vintage print stack + synced Rough Sort UI card (matches "Around 1958" print).
+// Interactive vintage print stack + synced Rough Sort UI card (starts at Ingrid · 5 yrs · Around 1958).
 function renderRoughSort1958Stage() {
-  return `<div class="feature-visual prints-stage">
+  return `<div class="feature-visual prints-stage" data-rough-sort-demo>
   <div class="archival-print">
     <div class="archival-stack">
       <div class="archival-stack-back" aria-hidden="true"></div>
@@ -48,15 +48,15 @@ function renderRoughSort1958Stage() {
           src="/img/print.webp"
           width="560"
           height="660"
-          loading="lazy"
+          decoding="async"
           alt="Vintage black and white photograph of a young child in a knitted sweater labeled Around 1958"
         >
-        <figcaption>Around 1958</figcaption>
+        <figcaption data-rs-caption>Around 1958</figcaption>
       </figure>
     </div>
     <div class="archival-meta">Shoebox scan &#183; 1 of 14</div>
   </div>
-  <div class="rs-card" role="img" aria-label="Minnex Photos Rough sort age dating controls showing Ingrid (born 1953) set to 5 years old, saving Roughly 1958">
+  <div class="rs-card" role="region" aria-label="Interactive Minnex Photos Rough sort age dating demo for Ingrid, born 1953">
     <div class="rs-seg">
       <span class="rs-seg-item is-on">By person&#8217;s age</span>
       <span class="rs-seg-item">By date</span>
@@ -64,31 +64,155 @@ function renderRoughSort1958Stage() {
     <div class="rs-chips">
       <span class="rs-chip">Ingrid <span>(1953)</span></span>
       <span class="rs-add">+ Add person</span>
+      <span class="rs-try-pill" aria-hidden="true">Try it</span>
     </div>
     <div class="rs-box">
       <div class="rs-box-head">
         <span class="rs-lbl">Age in photo</span>
-        <span class="rs-mini-seg"><span>Baby (0&#8211;23 mo)</span><span class="is-on">Years (2+)</span></span>
+        <div class="rs-mini-seg" role="group" aria-label="Age scale">
+          <button type="button" data-rs-unit="months" aria-pressed="false">Baby (0&#8211;23 mo)</button>
+          <button type="button" class="is-on" data-rs-unit="years" aria-pressed="true">Years (2+)</button>
+        </div>
       </div>
       <div class="rs-slider-row">
-        <span class="rs-step">&#8722;</span>
-        <div class="rs-track"><div class="rs-track-fill"></div><div class="rs-track-thumb"></div></div>
-        <span class="rs-step">+</span>
-        <span class="rs-val">5 yrs</span>
+        <button type="button" class="rs-step" data-rs-step="-1" aria-label="Decrease age">&#8722;</button>
+        <div class="rs-track">
+          <div class="rs-track-fill" data-rs-fill style="width:16.7%"></div>
+          <div class="rs-track-thumb" data-rs-thumb style="left:16.7%"></div>
+          <input class="rs-range" type="range" min="2" max="20" value="5" data-rs-range aria-label="Ingrid's apparent age">
+        </div>
+        <button type="button" class="rs-step" data-rs-step="1" aria-label="Increase age">+</button>
+        <span class="rs-val" data-rs-val>5 yrs</span>
       </div>
-      <div class="rs-readout"><strong>Ingrid</strong> at 5 yrs &#8594; <strong>1958</strong></div>
+      <div class="rs-readout" data-rs-readout><strong>Ingrid</strong> at 5 yrs &#8594; <strong>1958</strong></div>
     </div>
     <div class="rs-lbl">How exact to save</div>
-    <div class="rs-exact-grid">
-      <span class="rs-exact-btn">1958</span>
-      <span class="rs-exact-btn is-on">Roughly 1958</span>
-      <span class="rs-exact-btn">Summer 1958</span>
-      <span class="rs-exact-btn">1957&#8211;1959</span>
+    <div class="rs-exact-grid" role="group" aria-label="Date precision">
+      <button type="button" class="rs-exact-btn" data-rs-exact="exact" aria-pressed="false">1958</button>
+      <button type="button" class="rs-exact-btn is-on" data-rs-exact="roughly" aria-pressed="true">Roughly 1958</button>
+      <button type="button" class="rs-exact-btn" data-rs-exact="summer" aria-pressed="false">Summer 1958</button>
+      <button type="button" class="rs-exact-btn" data-rs-exact="range" aria-pressed="false">1957&#8211;1959</button>
     </div>
-    <div class="rs-clue"><strong>Clue:</strong> Ingrid looks ~5 yrs (&#177;1 yr) &#8594; Roughly 1958</div>
-    <div class="rs-save">Save Roughly 1958</div>
+    <div class="rs-clue" data-rs-clue><strong>Clue:</strong> Ingrid looks ~5 yrs (&#177;1 yr) &#8594; Roughly 1958</div>
+    <button type="button" class="rs-save" data-rs-save>Save Roughly 1958</button>
   </div>
 </div>`;
+}
+
+function roughSortScript() {
+  return `<script>
+(function(){
+  document.querySelectorAll('[data-rough-sort-demo]').forEach(function(root){
+    var born = 1953;
+    var unit = 'years';
+    var yearsVal = 5;
+    var monthsVal = 9;
+    var exact = 'roughly';
+    var saved = false;
+
+    var caption = root.querySelector('[data-rs-caption]');
+    var fill = root.querySelector('[data-rs-fill]');
+    var thumb = root.querySelector('[data-rs-thumb]');
+    var range = root.querySelector('[data-rs-range]');
+    var valEl = root.querySelector('[data-rs-val]');
+    var readout = root.querySelector('[data-rs-readout]');
+    var clue = root.querySelector('[data-rs-clue]');
+    var saveBtn = root.querySelector('[data-rs-save]');
+    var unitBtns = root.querySelectorAll('[data-rs-unit]');
+    var exactBtns = root.querySelectorAll('[data-rs-exact]');
+
+    function computeLabels(yr){
+      return {
+        exact: String(yr),
+        roughly: 'Roughly ' + yr,
+        summer: 'Summer ' + yr,
+        range: (yr - 1) + '\\u2013' + (yr + 1)
+      };
+    }
+
+    function update(){
+      var min = unit === 'months' ? 0 : 2;
+      var max = unit === 'months' ? 23 : 20;
+      var cur = unit === 'months' ? monthsVal : yearsVal;
+      var pct = ((cur - min) / (max - min)) * 100;
+      var yr = unit === 'months' ? born + Math.floor(cur / 12) : born + cur;
+      var ageText = unit === 'months' ? (cur + ' mo') : (cur + ' yrs');
+      var labels = computeLabels(yr);
+      var chosen = labels[exact] || labels.roughly;
+
+      range.min = String(min);
+      range.max = String(max);
+      range.value = String(cur);
+      fill.style.width = pct.toFixed(1) + '%';
+      thumb.style.left = pct.toFixed(1) + '%';
+      valEl.textContent = ageText;
+      readout.innerHTML = '<strong>Ingrid</strong> at ' + ageText + ' \\u2192 <strong>' + yr + '</strong>';
+      clue.innerHTML = '<strong>Clue:</strong> Ingrid looks ~' + ageText + ' (' + (unit === 'months' ? '\\u00b12 mo' : '\\u00b11 yr') + ') \\u2192 ' + chosen;
+      caption.textContent = exact === 'roughly' ? ('Around ' + yr) : chosen;
+
+      exactBtns.forEach(function(b){
+        var k = b.getAttribute('data-rs-exact');
+        b.textContent = labels[k];
+        var on = k === exact;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      unitBtns.forEach(function(b){
+        var on = b.getAttribute('data-rs-unit') === unit;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if(saved){
+        saveBtn.textContent = 'Saved \\u00b7 ' + chosen + ' (click to reset)';
+        saveBtn.classList.add('is-saved');
+      }else{
+        saveBtn.textContent = 'Save ' + chosen;
+        saveBtn.classList.remove('is-saved');
+      }
+    }
+
+    root.querySelectorAll('[data-rs-step]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var delta = Number(btn.getAttribute('data-rs-step') || 0);
+        if(unit === 'months'){ monthsVal = Math.max(0, Math.min(23, monthsVal + delta)); }
+        else { yearsVal = Math.max(2, Math.min(20, yearsVal + delta)); }
+        saved = false;
+        update();
+      });
+    });
+    range.addEventListener('input', function(){
+      var v = Number(range.value);
+      if(unit === 'months') monthsVal = v;
+      else yearsVal = v;
+      saved = false;
+      update();
+    });
+    unitBtns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        unit = btn.getAttribute('data-rs-unit');
+        saved = false;
+        update();
+      });
+    });
+    exactBtns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        exact = btn.getAttribute('data-rs-exact');
+        saved = false;
+        update();
+      });
+    });
+    saveBtn.addEventListener('click', function(){
+      if(saved){
+        unit = 'years'; yearsVal = 5; monthsVal = 9; exact = 'roughly'; saved = false;
+      }else{
+        saved = true;
+      }
+      update();
+    });
+    update();
+  });
+})();
+</script>`;
 }
 
 // Minimal monochrome icons for editorial HTML/CSS schematics.
@@ -98,69 +222,47 @@ const ICON_LOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_SWITCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="3"/></svg>`;
 
 // ---------------------------------------------------------------------------
-// PAGE 1: / (Overview — "Minnex is your digital self")
+// PAGE 1: / (Overview — Photo Story & Emotional Connection First)
 // ---------------------------------------------------------------------------
 export function pageHome(releases) {
   const versionTag = esc(releases.tag);
   const channelLabel = releases.prerelease || releases.channel === 'beta' ? 'Beta' : 'Release';
 
   return layout({
-    title: 'Minnex is your digital self',
+    title: 'Minnex — A lifetime of photos, finally together',
     description:
-      'Your data is your memory. Minnex keeps track of where you were, who you were with, and what the day was like on your own computers.',
+      'Old hard drives, forgotten phones, cloud exports, and boxes of family prints. Minnex Photos brings them into one private timeline on your own computers without modifying a single original.',
     current: '/',
     canonicalPath: '/',
-    ogTitle: 'Minnex is your digital self',
+    ogTitle: 'Minnex — A lifetime of photos, finally together',
     ogDescription:
-      'Local software on your own machines. Zero cloud, zero accounts, zero tracking.',
+      'Old drives, forgotten phones, cloud exports, and boxes of family prints. Organized locally on your own computers without changing a single original file.',
     ogImage: 'og-home.png',
     ogImageAlt:
       'Minnex wordmark and local app suite preview showing minnex.photos alongside upcoming private apps on warm parchment.',
     jsonLd: [jsonLdOrganization(), jsonLdWebSite()],
+    extraScripts: roughSortScript(),
     body: `
 <section class="hero hero-home">
-  <h1>Minnex is your digital self.</h1>
-  <p class="lede">Your data is your memory. Minnex keeps track of where you were, who you were with, and what the day was like, learning from your own libraries on your own computers without ever modifying your original files.</p>
-</section>
-
-<section class="suite-showcase" aria-label="The Minnex Suite">
-  <svg class="suite-route-svg" viewBox="0 0 1160 36" preserveAspectRatio="none" aria-hidden="true">
-    <path class="suite-route-path" pathLength="1" d="M 48 26 C 240 6, 420 30, 580 18 C 740 6, 920 28, 1112 18"/>
-  </svg>
-  <div class="suite-grid">
-    <article class="suite-featured">
-      <div>
-        <div class="suite-featured-head">
-          ${minnexPhotosTile(72, 'app-tile-svg app-tile-lg')}
-          <div>
-            <h2>${B_PHOTOS}</h2>
-            <span class="pill pill-photos"><span class="pill-dot" aria-hidden="true"></span>${channelLabel} &#183; ${versionTag}</span>
-          </div>
-        </div>
-        <p class="suite-featured-copy">Our first app is built for personal photo and video libraries of any size, from ten thousand files to over a million, reading your drives right where they sit.</p>
-      </div>
-      <div class="suite-links">
-        <a class="text-link" href="/photos/">Explore ${B_PHOTOS} &#8594;</a>
-        <a class="text-link" href="/download/">Download ${versionTag} &#8594;</a>
-      </div>
-    </article>
-
-    <aside class="suite-companions">
-      <h2>More coming&#8230;</h2>
-      <div class="suite-dock" role="group" aria-label="Upcoming Minnex apps">
-        ${siblingTilesHtml()}
-      </div>
-      <p class="suite-caption">Every Minnex app works on its own. Install more than one on your computer and they share local context to improve search and suggestions, still completely private with zero cloud accounts.</p>
-    </aside>
+  <div class="pills">
+    <span class="pill pill-photos"><span class="pill-dot" aria-hidden="true"></span><span>${B_PHOTOS} &#183; ${channelLabel} ${versionTag}</span></span>
+    <span class="pill"><span class="pill-dot" aria-hidden="true"></span><span>macOS &#183; Windows &#183; Linux</span></span>
+  </div>
+  <h1>A lifetime of photos. Finally together.</h1>
+  <p class="lede">Old hard drives, forgotten phones, cloud exports, and a shoebox of prints from your parents. ${B_PHOTOS} brings them into one fast, private timeline on your own computers&#8212;without moving or changing a single original file.</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="/download/"><span>Download ${B_PHOTOS} ${versionTag}</span></a>
+    <a class="btn btn-secondary" href="/photos/"><span>Explore ${B_PHOTOS}</span></a>
   </div>
 </section>
 
-<section class="mess-band" aria-label="Why we built Minnex Photos">
+<section class="mess-band mess-band-lead" aria-label="Why we built Minnex Photos">
   <figure class="mess-band-photo">
     <img
       src="/img/prints.webp"
       width="1500"
       height="993"
+      decoding="async"
       alt="Two hands holding an old black and white print of a child above a table covered in family photographs"
     >
   </figure>
@@ -178,21 +280,21 @@ export function pageHome(releases) {
   </div>
 
   <div class="showcase-list">
+    <article class="feature-pair feature-pair-flip">
+      ${renderRoughSort1958Stage()}
+      <div class="feature-copy">
+        <h3>Old prints &amp; scans get a date</h3>
+        <p>Scan the box of paper prints or import undated family photos. In Rough sort, tell Minnex who is in the picture and roughly how old they look (in months for babies, or years for children and adults), and Minnex calculates the year from their birthday.</p>
+        <p>&#8220;Around 1958&#8221; is an honest date when that is all you know, and local age clues help catch wrong file dates automatically. Try adjusting Ingrid&#8217;s age right in the card.</p>
+      </div>
+    </article>
+
     <article class="feature-stacked">
       <div class="feature-copy" style="margin-bottom:22px;">
         <h3>Context beyond time and GPS</h3>
         <p>A camera only saves a timestamp and maybe a pin on a map. Minnex traces how you moved from place to place, links who was there, records the weather of the day, and turns scattered folders into chapters you remember.</p>
       </div>
       ${mockDayHops()}
-    </article>
-
-    <article class="feature-pair feature-pair-flip">
-      ${renderRoughSort1958Stage()}
-      <div class="feature-copy">
-        <h3>Old prints &amp; scans get a date</h3>
-        <p>Scan the box of paper prints or import undated family photos. In Rough sort, tell Minnex who is in the picture and roughly how old they look (in months for babies, or years for children and adults), and Minnex calculates the year from their birthday.</p>
-        <p>&#8220;Around 1958&#8221; is an honest date when that is all you know, and local age clues help verify wrong file dates automatically.</p>
-      </div>
     </article>
 
     <article class="feature-pair feature-pair-even">
@@ -223,40 +325,6 @@ export function pageHome(releases) {
       <div style="margin-top:18px;">
         ${mockSocialCircles()}
       </div>
-    </article>
-  </div>
-</section>
-
-<section class="section" id="name-and-lineage">
-  <div class="origin-card">
-    <div class="origin-visual">
-      ${annotatedMarkDiagram()}
-    </div>
-    <div>
-      <h2>Minnex <span class="pronounce">[&#712;m&#618;n.n&#603;ks]</span></h2>
-      <p><strong>Minnex</strong> joins Norwegian <strong><em lang="no">minne</em></strong> (memory, double <em>n</em>) with Vannevar Bush&#8217;s 1945 <strong><em>memex</em></strong>, his vision in <em>As We May Think</em> of a personal desk machine holding a lifetime of records linked by associative trails instead of folders.</p>
-      <p>That idea shapes the software and its mark: private tools on your own machines, tracing one line from a file through an associative loop as a memory.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="distance-and-node">
-  <div class="section-head">
-    <h2>Smart without the cloud</h2>
-    <p>Two local engines work together behind ${B_PHOTOS}, both running entirely on your own hardware.</p>
-  </div>
-  <div class="concept-split">
-    <article class="concept-panel">
-      <h3>Minnex Brain</h3>
-      <p>Most photo apps only compare pixels, so they miss the photo taken ten seconds later from across the table or on a friend&#8217;s phone. Minnex learns nearness across time, place, faces, weather, trips, and relationships.</p>
-      <p>Related photos group naturally, making face suggestions sharper, placing untagged photos accurately, and surfacing related moments from the same day.</p>
-      <a class="text-link" href="/photos/">See how ${B_PHOTOS} works &#8594;</a>
-    </article>
-    <article class="concept-panel">
-      <h3>${B_NODE}</h3>
-      <p>${B_NODE} is the local AI engine that powers face recognition, age clues, visual search, text reading (OCR), and meal tagging on your own machine with zero uploads and zero monthly fees.</p>
-      <p>It runs automatically inside ${B_PHOTOS} on a single laptop. When importing a large archive, you can optionally pair a faster desktop or GPU computer on your home network to finish indexing faster.</p>
-      <a class="text-link" href="/node/">Explore ${B_NODE} &amp; local AI &#8594;</a>
     </article>
   </div>
 </section>
@@ -299,6 +367,79 @@ export function pageHome(releases) {
     <a class="text-link" href="/privacy/">Privacy &amp; Data &#8594;</a>
   </div>
 </section>
+
+<section class="section" id="distance-and-node">
+  <div class="section-head">
+    <h2>Smart without the cloud</h2>
+    <p>Two local engines work together behind ${B_PHOTOS}, both running entirely on your own hardware.</p>
+  </div>
+  <div class="concept-split">
+    <article class="concept-panel">
+      <h3>Minnex Brain</h3>
+      <p>Most photo apps only compare pixels, so they miss the photo taken ten seconds later from across the table or on a friend&#8217;s phone. Minnex learns nearness across time, place, faces, weather, trips, and relationships.</p>
+      <p>Related photos group naturally, making face suggestions sharper, placing untagged photos accurately, and surfacing related moments from the same day.</p>
+      <a class="text-link" href="/photos/">See how ${B_PHOTOS} works &#8594;</a>
+    </article>
+    <article class="concept-panel">
+      <h3>${B_NODE}</h3>
+      <p>${B_NODE} is the local AI engine that powers face recognition, age clues, visual search, text reading (OCR), and meal tagging on your own machine with zero uploads and zero monthly fees.</p>
+      <p>It runs automatically inside ${B_PHOTOS} on a single laptop. When importing a large archive, you can optionally pair a faster desktop or GPU computer on your home network to finish indexing faster.</p>
+      <a class="text-link" href="/node/">Explore ${B_NODE} &amp; local AI &#8594;</a>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="the-minnex-suite">
+  <div class="section-head">
+    <h2>Minnex is your digital self</h2>
+    <p>${B_PHOTOS} is the first app in a growing suite of private, local-first tools built around your own files and open SQLite schemas.</p>
+  </div>
+
+  <div class="suite-showcase" aria-label="The Minnex Suite">
+    <svg class="suite-route-svg" viewBox="0 0 1160 36" preserveAspectRatio="none" aria-hidden="true">
+      <path class="suite-route-path" pathLength="1" d="M 48 26 C 240 6, 420 30, 580 18 C 740 6, 920 28, 1112 18"/>
+    </svg>
+    <div class="suite-grid">
+      <article class="suite-featured">
+        <div>
+          <div class="suite-featured-head">
+            ${minnexPhotosTile(72, 'app-tile-svg app-tile-lg')}
+            <div>
+              <h3>${B_PHOTOS}</h3>
+              <span class="pill pill-photos"><span class="pill-dot" aria-hidden="true"></span>${channelLabel} &#183; ${versionTag}</span>
+            </div>
+          </div>
+          <p class="suite-featured-copy">Available now for macOS, Windows, and Linux&#8212;built for personal photo and video libraries of any size, reading your drives right where they sit.</p>
+        </div>
+        <div class="suite-links">
+          <a class="text-link" href="/photos/">Explore ${B_PHOTOS} &#8594;</a>
+          <a class="text-link" href="/download/">Download ${versionTag} &#8594;</a>
+        </div>
+      </article>
+
+      <aside class="suite-companions">
+        <h3>More coming&#8230;</h3>
+        <div class="suite-dock" role="group" aria-label="Upcoming Minnex apps">
+          ${siblingTilesHtml()}
+        </div>
+        <p class="suite-caption">Every Minnex app works on its own. Install more than one on your computer and they share local context to improve search and suggestions, still completely private with zero cloud accounts.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="name-and-lineage">
+  <div class="origin-card">
+    <div class="origin-visual">
+      ${annotatedMarkDiagram()}
+    </div>
+    <div>
+      <h2>Minnex <span class="pronounce">[&#712;m&#618;n.n&#603;ks]</span></h2>
+      <p><strong>Minnex</strong> joins Norwegian <strong><em lang="no">minne</em></strong> (memory, double <em>n</em>) with Vannevar Bush&#8217;s 1945 <strong><em>memex</em></strong>, his vision in <em>As We May Think</em> of a personal desk machine holding a lifetime of records linked by associative trails instead of folders.</p>
+      <p>That idea shapes the software and its mark: private tools on your own machines, tracing one line from a file through an associative loop as a memory.</p>
+    </div>
+  </div>
+</section>
 `,
   });
 }
@@ -329,6 +470,7 @@ export function pagePhotos(releases) {
         { label: 'minnex.photos', href: '/photos/' },
       ]),
     ],
+    extraScripts: roughSortScript(),
     body: `
 <section class="hero">
   <div class="hero-app">
@@ -500,7 +642,7 @@ export function pageNode(releases, nodeReleases = null) {
   <h1>Local AI, offline maps, and home network speed.</h1>
   <p class="lede">${B_NODE} is the local engine that runs visual search, face and pet grouping, age clues, text reading, and offline maps on your own hardware. It comes bundled inside ${B_PHOTOS} and is also available as a lightweight standalone service for dedicated GPU workstations or Linux servers.</p>
   <div class="actions">
-    <a class="btn btn-primary" href="/download/#minnex-node">Download standalone ${B_NODE}${nodeTag ? ` ${nodeTag}` : ''}</a>
+    <a class="btn btn-primary" href="/download/#minnex-node"><span>Download standalone ${B_NODE}${nodeTag ? ` ${nodeTag}` : ''}</span></a>
     <a class="btn btn-secondary" href="/node/guides/compute-pool/">Compute Pool guide</a>
   </div>
 </section>
@@ -831,30 +973,42 @@ export function pagePrivacy() {
 // ---------------------------------------------------------------------------
 // PAGE 5: /download/ (Auto-Updated GitHub Releases Download Page)
 // ---------------------------------------------------------------------------
+function renderAssetButtons(items) {
+  return (items || [])
+    .map((a) => {
+      const cls = a.primary ? 'asset-btn asset-btn-primary' : 'asset-btn';
+      const meta = [a.arch, a.sizeLabel].filter(Boolean).join(' · ');
+      return `<a class="${cls}" href="${esc(a.url)}" rel="noopener"><span>${esc(a.label)}</span><span class="asset-meta">${esc(meta)}</span></a>`;
+    })
+    .join('');
+}
+
 function renderPlatformCards(platforms, { showDetectedTag = true } = {}) {
   return (platforms || [])
     .map((plat) => {
-      const assetsHtml = (plat.assets || [])
-        .map((a) => {
-          const cls = a.primary ? 'asset-btn asset-btn-primary' : 'asset-btn';
-          const meta = [a.arch, a.sizeLabel].filter(Boolean).join(' · ');
-          return `<a class="${cls}" href="${esc(a.url)}" rel="noopener"><span>${esc(a.label)}</span><span class="asset-meta">${esc(meta)}</span></a>`;
-        })
-        .join('');
+      const allAssets = plat.assets || [];
+      let visibleAssets = allAssets;
+      let extraAssets = [];
+      if (plat.id === 'linux' && allAssets.length > 4) {
+        visibleAssets = allAssets.slice(0, 4);
+        extraAssets = allAssets.slice(4);
+      }
+
+      const assetsHtml = renderAssetButtons(visibleAssets);
+      const extraFormatsHtml =
+        extraAssets.length > 0
+          ? `<details class="dl-disclosure">
+              <summary>More Linux formats (${extraAssets.length})</summary>
+              <div class="asset-list">${renderAssetButtons(extraAssets)}</div>
+            </details>`
+          : '';
 
       const serverHtml =
         plat.serverAssets && plat.serverAssets.length
-          ? `<div class="server-sublist">
-              <div class="server-sublist-title">Headless Server (NAS / Home Server)</div>
-              <div class="asset-list">
-                ${plat.serverAssets
-                  .map((s) => {
-                    const meta = [s.arch, s.sizeLabel].filter(Boolean).join(' · ');
-                    return `<a class="asset-btn" href="${esc(s.url)}" rel="noopener"><span>${esc(s.label)}</span><span class="asset-meta">${esc(meta)}</span></a>`;
-                  })
-                  .join('')}
-              </div>
-            </div>`
+          ? `<details class="dl-disclosure">
+              <summary>Headless Server / NAS (${plat.serverAssets.length})</summary>
+              <div class="asset-list">${renderAssetButtons(plat.serverAssets)}</div>
+            </details>`
           : '';
 
       const windowsNoteHtml =
@@ -870,6 +1024,7 @@ function renderPlatformCards(platforms, { showDetectedTag = true } = {}) {
         <p>${esc(plat.summary)}</p>
         <div class="asset-list">${assetsHtml}</div>
         ${windowsNoteHtml}
+        ${extraFormatsHtml}
         ${serverHtml}
       </article>`;
     })
@@ -1023,6 +1178,53 @@ export function pageDownload(releases, nodeReleases = null) {
       <a href="/privacy/#uninstalling">Uninstalling</a>
     </div>
     <p class="download-quiet-note">Remove ${B_PHOTOS} anytime via your OS settings without touching your photo folders.</p>
+  </div>
+
+  <details class="dl-disclosure dl-disclosure-panel" id="install-verify">
+    <summary>Linux install commands &amp; SHA-256 verification</summary>
+    <div class="dl-cmd-grid">
+      <div class="dl-cmd-card">
+        <h4>Install on Linux</h4>
+        <pre><code># Debian / Ubuntu
+sudo apt install ./Minnex.Photos-${esc(releases.version)}-linux-x64.deb
+
+# Fedora / RHEL
+sudo dnf install ./Minnex.Photos-${esc(releases.version)}-linux-x64.rpm</code></pre>
+      </div>
+      <div class="dl-cmd-card">
+        <h4>Verify download checksums</h4>
+        <pre><code># Linux (download SHA256SUMS.txt beside the installer)
+sha256sum -c SHA256SUMS.txt --ignore-missing
+
+# macOS
+shasum -a 256 -c SHA256SUMS.txt --ignore-missing</code></pre>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="section" id="system-requirements">
+  <div class="section-head">
+    <h2>System requirements &amp; storage planning</h2>
+    <p>Original photo folders stay untouched in place. Only your local SQLite catalog, preview thumbnails, and optional AI/map packs use space on the machine running ${B_PHOTOS}.</p>
+  </div>
+  <div class="sysreq-grid">
+    <article class="sysreq-card">
+      <h3>Operating system</h3>
+      <p><strong>macOS 13 (Ventura)</strong> or newer (Apple Silicon &amp; Intel), <strong>Windows 10/11</strong> (x64 &amp; ARM64), or <strong>64-bit Linux</strong> (x64 &amp; ARM64, Wayland or X11; headless server needs no desktop environment).</p>
+    </article>
+    <article class="sysreq-card">
+      <h3>Memory (RAM)</h3>
+      <p><strong>8 GB</strong> minimum for browsing and standard imports. <strong>16 GB or more</strong> is recommended for libraries above 100,000 items or running local AI indexing smoothly alongside other apps.</p>
+    </article>
+    <article class="sysreq-card">
+      <h3>Local catalog &amp; pack storage</h3>
+      <p>Plan roughly <strong>1&#8211;2 GB per 100,000 photos</strong> for the SQLite catalog and preview thumbnails, plus <strong>0 MB (Minimal)</strong> up to <strong>~4 GB (Full)</strong> for optional local AI models and regional offline maps.</p>
+    </article>
+    <article class="sysreq-card">
+      <h3>CPU &amp; optional GPU</h3>
+      <p>Runs reliably on any modern laptop CPU or Apple Silicon. Local AI indexing can optionally use Apple Silicon, Windows/Linux GPUs, or a paired desktop running standalone ${B_NODE}.</p>
+    </article>
   </div>
 </section>
 ${nodeSectionHtml}

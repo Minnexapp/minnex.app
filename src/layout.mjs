@@ -129,8 +129,7 @@ export function layout({
       ${minnexMarkInline(26)}
       <span class="brand-word">minnex<span class="brand-dot" aria-hidden="true"></span></span>
     </a>
-    <div class="top-right">
-      <nav aria-label="Main">${navHtml}</nav>
+    <div class="top-controls">
       <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle light and dark theme">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4.5"/>
@@ -138,6 +137,13 @@ export function layout({
         </svg>
         <span id="theme-label">Theme</span>
       </button>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <span>Menu</span>
+      </button>
+    </div>
+    <div class="top-right" id="site-nav">
+      <nav aria-label="Main">${navHtml}</nav>
     </div>
   </header>
 </div>
@@ -191,6 +197,26 @@ ${body}
   });
   if(mq.addEventListener){mq.addEventListener('change',render);}
   render();
+  var navBtn=document.getElementById('nav-toggle');
+  var navWrap=document.getElementById('site-nav');
+  if(navBtn&&navWrap){
+    function setNavOpen(open){
+      navWrap.classList.toggle('is-open',open);
+      navBtn.setAttribute('aria-expanded',open?'true':'false');
+    }
+    navBtn.addEventListener('click',function(){
+      setNavOpen(!navWrap.classList.contains('is-open'));
+    });
+    document.addEventListener('keydown',function(ev){
+      if(ev.key==='Escape'&&navWrap.classList.contains('is-open')){
+        setNavOpen(false);
+        navBtn.focus();
+      }
+    });
+    navWrap.addEventListener('click',function(ev){
+      if(ev.target&&ev.target.closest('a'))setNavOpen(false);
+    });
+  }
 })();
 </script>
 ${extraScripts}

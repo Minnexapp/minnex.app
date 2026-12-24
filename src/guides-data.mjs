@@ -1618,6 +1618,13 @@ export const FAQS = {
             ],
           },
           {
+            question: 'What are the system requirements (OS, RAM, and disk space)?',
+            paragraphs: [
+              '{{photos}} runs on **macOS 13 (Ventura) or newer** (`arm64` / `x64`), **Windows 10/11** (`x64` / `arm64`), and **64-bit Linux** (`x64` / `arm64`, desktop or headless). **8 GB RAM** is the minimum; **16 GB or more** is recommended for libraries above 100,000 items or running local AI passes alongside other work.',
+              'Your original photo files stay where they already are. On the machine running {{photos}}, plan roughly **1–2 GB per 100,000 photos** for the SQLite catalog and preview thumbnails, plus **0 MB (Minimal)** to **~4 GB (Full)** for optional local AI models and regional offline maps. See [System requirements on the Download page](/download/#system-requirements).',
+            ],
+          },
+          {
             question: 'Which photo, RAW, video, and GPS track formats are supported?',
             paragraphs: [
               '{{photos}} supports over 160 photo, RAW, video, animated, editor, vector, and sidecar extensions—including 1,200+ camera RAW models—plus GPS timelines (Rond, Arc, Google Maps Timeline, OwnTracks, GPSLogger) and workouts (`.gpx`, `.fit`, `.tcx`, `.sml`, including gzipped `.fit.gz`/`.gpx.gz`/`.tcx.gz`). Browse every media extension at [/formats/](/formats/) and track formats in the [GPS Timelines & Workouts Guide](/photos/guides/routes-and-workouts/).',

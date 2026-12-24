@@ -800,14 +800,14 @@ export function mockMetadataSources() {
     <span class="mk-serif-md">Metadata sources</span>
     <span class="mk-muted-xs">Taken</span>
   </div>
-  <div class="mk-meta-chosen-date">Fri 15 Jun 1958, 12:00</div>
+  <div class="mk-meta-chosen-date">Sun 15 Jun 1958, 12:00</div>
   <div class="mk-muted-sm" style="margin-bottom:12px;">Found 3 date candidates across copies, and not all of them agree.</div>
 
   <div class="mk-meta-rows">
     <div class="mk-meta-row is-chosen">
       <div class="mk-meta-main">
         <div class="mk-meta-top">
-          <strong>Fri 15 Jun 1958, 12:00</strong>
+          <strong>Sun 15 Jun 1958, 12:00</strong>
           <span class="mk-meta-pill-win">Chosen</span>
           <span class="mk-meta-pill-ok">Matches Ingrid&#8217;s age (~5 yrs)</span>
         </div>
@@ -818,7 +818,7 @@ export function mockMetadataSources() {
     <div class="mk-meta-row">
       <div class="mk-meta-main">
         <div class="mk-meta-top">
-          <strong>Sun 15 Jun 2024, 12:00</strong>
+          <strong>Sat 15 Jun 2024, 12:00</strong>
           <span class="mk-meta-pill-warn">Disagrees with Ingrid&#8217;s age (looks ~5, would be 71)</span>
         </div>
         <div class="mk-meta-sub">App metadata tag on resized copy &#183; <code>XMP-exif:DateTimeOriginal</code></div>
@@ -829,7 +829,7 @@ export function mockMetadataSources() {
     <div class="mk-meta-row">
       <div class="mk-meta-main">
         <div class="mk-meta-top">
-          <strong>Fri 11 Apr 2024, 20:26</strong>
+          <strong>Thu 11 Apr 2024, 20:26</strong>
           <span class="mk-meta-pill-warn">File date &#183; Disagrees with Ingrid&#8217;s age</span>
         </div>
         <div class="mk-meta-sub">File date on backup drive &#183; <code>filesystem:modified</code></div>
@@ -870,7 +870,7 @@ export function mockHomesTimeline() {
     <div class="mk-homes-row">
       <div class="mk-homes-place">
         <strong>Fjellveien 12</strong>
-        <span>Bergen &#183; Maren, Henrik, Ida</span>
+        <span>Bergen &#183; Maren, Henrik, Maria</span>
       </div>
       <div class="mk-homes-track">
         <div class="mk-homes-bar mk-hbar-terracotta" style="left:2%;width:39%;"><span>1981&#8211;99 &#183; 18y</span></div>
