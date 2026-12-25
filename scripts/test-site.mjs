@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DOWNLOAD_TARGETS } from '../functions/_downloads.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -66,6 +67,10 @@ function walkFiles(dir, base = '') {
 function resolveDistPath(urlPath) {
   const clean = decodeURIComponent(urlPath.split('#')[0].split('?')[0]);
   if (!clean.startsWith('/')) return null;
+  if (clean.startsWith('/dl/')) {
+    const key = clean.slice('/dl/'.length);
+    return DOWNLOAD_TARGETS[key] ? clean : null;
+  }
   const rel = clean.replace(/^\/+/, '');
   if (!rel) return path.join(DIST, 'index.html');
   const direct = path.join(DIST, rel);
@@ -259,12 +264,27 @@ for (const rel of textOutputs) {
   }
 }
 
-// 8. Verify standalone minnex.node download section and links are rendered when data/releases-node.json exists
+// 8. Verify Cloudflare Pages _routes.json excludes static assets
+const routesPath = path.join(DIST, '_routes.json');
+assert.ok(fs.existsSync(routesPath), 'Missing dist/_routes.json');
+const routesJson = JSON.parse(fs.readFileSync(routesPath, 'utf8'));
+assert.equal(routesJson.version, 1);
+assert.ok(Array.isArray(routesJson.include) && routesJson.include.includes('/*'), '_routes.json missing /* include');
+assert.ok(
+  Array.isArray(routesJson.exclude) && routesJson.exclude.includes('/img/*') && routesJson.exclude.includes('/fonts/*'),
+  '_routes.json must exclude static asset directories',
+);
+
+// 9. Verify standalone minnex.node download section and links are rendered when data/releases-node.json exists
 const nodeReleasesPath = path.join(ROOT, 'data', 'releases-node.json');
 if (fs.existsSync(nodeReleasesPath)) {
   const downloadHtml = fs.readFileSync(path.join(DIST, 'download', 'index.html'), 'utf8');
   assert.ok(downloadHtml.includes('id="minnex-node"'), 'download/index.html missing #minnex-node standalone section');
-  assert.ok(downloadHtml.includes('ZarK/minnex.node/releases/download/'), 'download/index.html missing standalone minnex.node download links');
+  assert.ok(downloadHtml.includes('/dl/node/'), 'download/index.html missing standalone minnex.node /dl/node/ download links');
+  assert.ok(
+    Object.values(DOWNLOAD_TARGETS).some((u) => u.includes('ZarK/minnex.node/releases/download/')),
+    'DOWNLOAD_TARGETS missing standalone minnex.node GitHub Release URLs',
+  );
   const nodeHtml = fs.readFileSync(path.join(DIST, 'node', 'index.html'), 'utf8');
   assert.ok(nodeHtml.includes('/download/#minnex-node'), 'node/index.html missing link to /download/#minnex-node');
 }

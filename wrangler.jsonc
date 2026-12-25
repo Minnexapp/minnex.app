@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "minnex-app",
+  "compatibility_date": "2026-12-25",
+  "pages_build_output_dir": "dist",
+  "analytics_engine_datasets": [
+    {
+      "binding": "ANALYTICS",
+      "dataset": "minnex_app_events"
+    }
+  ]
+}

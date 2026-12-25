@@ -12,7 +12,8 @@
   "scripts": {
     "build": "node build.mjs",
     "preview": "node preview-server.mjs",
-    "test": "node scripts/test-sync-github-release.mjs && node build.mjs && node scripts/test-site.mjs",
+    "test": "node scripts/test-sync-github-release.mjs && node build.mjs && node scripts/test-site.mjs && node --test scripts/test-analytics.mjs",
+    "stats": "node scripts/stats.mjs",
     "sync:release": "node scripts/sync-github-release.mjs --repo ZarK/minnex.photos",
     "sync:formats": "node scripts/sync-formats.mjs",
     "generate:og": "node scripts/generate-og-cards.mjs"

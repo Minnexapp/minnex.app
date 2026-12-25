@@ -809,7 +809,7 @@ export function pagePrivacy() {
     <span class="pill"><span class="pill-dot" aria-hidden="true"></span>Untouched originals</span>
   </div>
   <h1>Your files stay in place. Your data stays on your hardware.</h1>
-  <p class="lede">Minnex has no user accounts, no cloud servers, no telemetry, and no analytics. Even this website serves self-hosted fonts and zero tracking scripts.</p>
+  <p class="lede">Minnex has no user accounts, no cloud servers, no telemetry, and no analytics.</p>
 </section>
 
 <section class="section" id="guarantees">
@@ -975,17 +975,21 @@ export function pagePrivacy() {
 // ---------------------------------------------------------------------------
 // PAGE 5: /download/ (Auto-Updated GitHub Releases Download Page)
 // ---------------------------------------------------------------------------
-function renderAssetButtons(items) {
+function assetHref(appId, asset) {
+  return asset?.filename ? `/dl/${appId}/${encodeURIComponent(asset.filename)}` : asset?.url || '#';
+}
+
+function renderAssetButtons(items, appId) {
   return (items || [])
     .map((a) => {
       const cls = a.primary ? 'asset-btn asset-btn-primary' : 'asset-btn';
       const meta = [a.arch, a.sizeLabel].filter(Boolean).join(' · ');
-      return `<a class="${cls}" href="${esc(a.url)}" rel="noopener"><span>${esc(a.label)}</span><span class="asset-meta">${esc(meta)}</span></a>`;
+      return `<a class="${cls}" href="${esc(assetHref(appId, a))}"><span>${esc(a.label)}</span><span class="asset-meta">${esc(meta)}</span></a>`;
     })
     .join('');
 }
 
-function renderPlatformCards(platforms, { showDetectedTag = true } = {}) {
+function renderPlatformCards(platforms, { showDetectedTag = true, appId = 'photos' } = {}) {
   return (platforms || [])
     .map((plat) => {
       const allAssets = plat.assets || [];
@@ -996,12 +1000,12 @@ function renderPlatformCards(platforms, { showDetectedTag = true } = {}) {
         extraAssets = allAssets.slice(4);
       }
 
-      const assetsHtml = renderAssetButtons(visibleAssets);
+      const assetsHtml = renderAssetButtons(visibleAssets, appId);
       const extraFormatsHtml =
         extraAssets.length > 0
           ? `<details class="dl-disclosure">
               <summary>More Linux formats (${extraAssets.length})</summary>
-              <div class="asset-list">${renderAssetButtons(extraAssets)}</div>
+              <div class="asset-list">${renderAssetButtons(extraAssets, appId)}</div>
             </details>`
           : '';
 
@@ -1009,7 +1013,7 @@ function renderPlatformCards(platforms, { showDetectedTag = true } = {}) {
         plat.serverAssets && plat.serverAssets.length
           ? `<details class="dl-disclosure">
               <summary>Headless Server / NAS (${plat.serverAssets.length})</summary>
-              <div class="asset-list">${renderAssetButtons(plat.serverAssets)}</div>
+              <div class="asset-list">${renderAssetButtons(plat.serverAssets, appId)}</div>
             </details>`
           : '';
 
@@ -1039,7 +1043,7 @@ export function pageDownload(releases, nodeReleases = null) {
   const pubDate = esc(formatReleaseDate(releases.publishedAt));
   const repoSlug = esc(releases.repo || 'ZarK/minnex.photos');
 
-  const platformCardsHtml = renderPlatformCards(releases.platforms, { showDetectedTag: true });
+  const platformCardsHtml = renderPlatformCards(releases.platforms, { showDetectedTag: true, appId: 'photos' });
 
   const nodeSectionHtml =
     nodeReleases && Array.isArray(nodeReleases.platforms) && nodeReleases.platforms.length
@@ -1047,7 +1051,7 @@ export function pageDownload(releases, nodeReleases = null) {
           const nodeTag = esc(nodeReleases.tag);
           const nodePubDate = esc(formatReleaseDate(nodeReleases.publishedAt));
           const nodeRepoSlug = esc(nodeReleases.repo || 'ZarK/minnex.node');
-          const nodeCardsHtml = renderPlatformCards(nodeReleases.platforms, { showDetectedTag: false });
+          const nodeCardsHtml = renderPlatformCards(nodeReleases.platforms, { showDetectedTag: false, appId: 'node' });
           return `
 <section class="section" id="minnex-node">
   <div class="section-head">
@@ -1080,11 +1084,14 @@ export function pageDownload(releases, nodeReleases = null) {
 
   const detectPayload = JSON.stringify({
     tag: releases.tag,
-    platforms: (releases.platforms || []).map((p) => ({
-      id: p.id,
-      name: p.name,
-      primary: (p.assets || []).find((a) => a.primary) || (p.assets || [])[0] || null,
-    })),
+    platforms: (releases.platforms || []).map((p) => {
+      const primary = (p.assets || []).find((a) => a.primary) || (p.assets || [])[0] || null;
+      return {
+        id: p.id,
+        name: p.name,
+        primary: primary ? { ...primary, dlUrl: assetHref('photos', primary) } : null,
+      };
+    }),
   }).replace(/</g, '\\u003c');
 
   const detectScript = `<script>
@@ -1109,7 +1116,7 @@ export function pageDownload(releases, nodeReleases = null) {
   if (match && match.primary && cta && heading && sub) {
     heading.textContent = 'Recommended for ' + match.name + ' (' + data.tag + ')';
     sub.textContent = match.primary.filename + (match.primary.sizeLabel ? ' · ' + match.primary.sizeLabel : '') + '. Bundles Minnex Photos, Minnex Node, and Minnex User.';
-    cta.href = match.primary.url;
+    cta.href = match.primary.dlUrl || match.primary.url;
     cta.textContent = 'Download ' + match.primary.label;
   }
 })();
@@ -1157,7 +1164,7 @@ export function pageDownload(releases, nodeReleases = null) {
     <div class="actions" style="margin-top:0;">
       ${
         firstPrimary
-          ? `<a class="btn btn-primary" id="detected-download-cta" href="${esc(firstPrimary.url)}" rel="noopener">Download ${esc(firstPrimary.label)}</a>`
+          ? `<a class="btn btn-primary" id="detected-download-cta" href="${esc(assetHref('photos', firstPrimary))}">Download ${esc(firstPrimary.label)}</a>`
           : ''
       }
       <a class="btn btn-secondary" href="${esc(releases.releaseUrl)}" rel="noopener">Release notes</a>
@@ -1433,7 +1440,7 @@ export function pageNotices(releases) {
         <tr>
           <td><strong>Literata &amp; Inter Variable Fonts</strong></td>
           <td><code>OFL-1.1</code></td>
-          <td>Self-hosted locally in Minnex apps and on this website with zero third-party font requests. License texts: <a href="/fonts/Literata-OFL.txt">Literata-OFL.txt</a> and <a href="/fonts/Inter-OFL.txt">Inter-OFL.txt</a>.</td>
+          <td>Bundled locally in Minnex apps. License texts: <a href="/fonts/Literata-OFL.txt">Literata-OFL.txt</a> and <a href="/fonts/Inter-OFL.txt">Inter-OFL.txt</a>.</td>
         </tr>
       </tbody>
     </table>
