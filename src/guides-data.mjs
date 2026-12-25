@@ -614,6 +614,25 @@ osxphotos version`,
         ],
       },
       {
+        id: 'cloud-synced-folders',
+        heading: 'Cloud-synced folders & online-only files (Dropbox, OneDrive, iCloud Drive, Jottacloud, Proton Drive)',
+        blocks: [
+          {
+            type: 'p',
+            text: 'You can point {{photos}} read-only at photo folders synced by Dropbox, OneDrive, iCloud Drive, Google Drive, Proton Drive, or Jottacloud—with two important behaviors to know:',
+          },
+          {
+            type: 'ul',
+            items: [
+              '**Online-only placeholders are never fetched automatically:** On macOS (`SF_DATALESS` / Apple File Provider) and Windows (Files On-Demand / Smart Sync attributes), {{photos}} detects cloud-only placeholders without opening or reading their bytes. Files already stored locally on disk import right away; online-only files are marked **In the cloud** and listed in **Activity** so scanning never silently fills your drive.',
+              '**Opt-in download when you are ready:** Open **Activity → Folders** and select a cloud-synced folder to see how many online-only files it contains and how much disk space downloading them requires. {{photos}} checks free space first and downloads those files through the OS sync client only after you confirm. Alternatively, mark the folder **Keep Downloaded** / **Always keep on this device** in Finder or File Explorer and let the next scan import them automatically.',
+              '**Cloud-only archives (such as Jottacloud Archive/Backup):** Because {{photos}} has no cloud-API logins, photos that exist only in a cloud archive (outside a local synced folder) are not visible until you sync or export them to disk—for example using the Jottacloud desktop sync folder or [`rclone`](https://rclone.org/) to mirror an archive to a local drive or NAS.',
+              '**Keep the Minnex catalog off cloud sync:** Only your *source photo folders* should live inside Dropbox, OneDrive, iCloud Drive, or Jottacloud. Keep your `~/Minnex` catalog folder itself on regular local storage so sync clients cannot cause SQLite database conflicts.',
+            ],
+          },
+        ],
+      },
+      {
         id: 'undated-scans-rough-sort',
         heading: 'Dating old prints, scans & social media saves',
         blocks: [
@@ -1552,6 +1571,13 @@ export const FAQS = {
             question: 'What happens when I unplug an external hard drive or disconnect from my NAS?',
             paragraphs: [
               'Your library stays browsable offline. Cached thumbnails, dates, places, offline maps, people, trips, albums, and search results remain available even while the drive is unplugged. Viewing full-resolution originals or exporting files from that drive simply resumes once you plug it back in or reconnect to your NAS.',
+            ],
+          },
+          {
+            question: 'How does minnex.photos handle cloud-synced folders (Dropbox, OneDrive, iCloud Drive, Google Drive, Proton Drive, Jottacloud)?',
+            paragraphs: [
+              'Locally synced files inside those folders import and index normally, strictly read-only. Online-only placeholder files (macOS File Provider dataless files and Windows Files On-Demand / Smart Sync placeholders) are **never downloaded automatically** during a scan—{{photos}} inspects their OS placeholder attributes without reading file bytes, badges them **In the cloud**, and notes the count in **Activity** so a scan never unexpectedly fills your disk.',
+              'When you want those online-only photos indexed, either open **Activity → Folders** (which shows the exact file count and required disk space and downloads them only after you confirm) or mark the folder **Keep Downloaded** / **Always keep on this device** in Finder or File Explorer so they import automatically on the next scan. For cloud-only archives that are not mirrored locally (such as Jottacloud Archive/Backup), sync or copy them to a local folder or NAS first (for example via Jottacloud sync or `rclone`). Keep the `~/Minnex` catalog folder itself outside cloud-synced folders to avoid SQLite sync conflicts. See [Gathering Existing Photo Folders & Archives](/photos/guides/imports-and-archives/#cloud-synced-folders).',
             ],
           },
         ],
