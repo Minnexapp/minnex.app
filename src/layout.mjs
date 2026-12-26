@@ -8,6 +8,7 @@ import { SITE_ORIGIN, normalizePath } from './seo.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE_CSS_PATH = path.resolve(HERE, '..', 'public', 'site.css');
+const OG_DIR = path.resolve(HERE, '..', 'public', 'img', 'og');
 
 function siteCssHref() {
   try {
@@ -19,6 +20,21 @@ function siteCssHref() {
     return `/site.css?v=${hash}`;
   } catch {
     return '/site.css';
+  }
+}
+
+function ogImageHref(ogImage) {
+  if (ogImage.startsWith('http')) return ogImage;
+  const file = ogImage.replace(/^\/+/, '');
+  try {
+    const hash = crypto
+      .createHash('sha256')
+      .update(fs.readFileSync(path.join(OG_DIR, file)))
+      .digest('hex')
+      .slice(0, 10);
+    return `${SITE_ORIGIN}/img/og/${file}?v=${hash}`;
+  } catch {
+    return `${SITE_ORIGIN}/img/og/${file}`;
   }
 }
 
@@ -64,7 +80,7 @@ export function layout({
   ogTitle,
   ogDescription,
   ogImage = 'og-home.png',
-  ogImageAlt = 'Minnex local software preview showing minnex.photos alongside upcoming private apps on warm parchment.',
+  ogImageAlt = 'Minnex card reading A lifetime of photos. Finally together. Beside framed family prints, laughing friends, and Scottish Highland photographs on warm parchment.',
   jsonLd = null,
   body,
   extraScripts = '',
@@ -79,9 +95,7 @@ export function layout({
   const canonicalUrl = `${SITE_ORIGIN}${pagePath}`;
   const socialTitle = ogTitle || title;
   const socialDesc = ogDescription || description;
-  const socialImageUrl = ogImage.startsWith('http')
-    ? ogImage
-    : `${SITE_ORIGIN}/img/og/${ogImage.replace(/^\/+/, '')}`;
+  const socialImageUrl = ogImageHref(ogImage);
   const markdownAlternateTag = markdownPath
     ? `\n<link rel="alternate" type="text/markdown" href="${esc(`${SITE_ORIGIN}${markdownPath}`)}">`
     : '';

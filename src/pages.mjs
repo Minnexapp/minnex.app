@@ -239,7 +239,7 @@ export function pageHome(releases) {
       'Old drives, forgotten phones, cloud exports, and boxes of family prints. Organized locally on your own computers without changing a single original file.',
     ogImage: 'og-home.png',
     ogImageAlt:
-      'Minnex wordmark and local app suite preview showing minnex.photos alongside upcoming private apps on warm parchment.',
+      'Minnex card reading A lifetime of photos. Finally together. Beside framed family prints, laughing friends, and Scottish Highland photographs on warm parchment.',
     jsonLd: [jsonLdOrganization(), jsonLdWebSite()],
     extraScripts: roughSortScript(),
     body: `
@@ -1302,7 +1302,7 @@ export function pageFormats(formatGroups = []) {
     ogDescription: `Supports ${totalCount}+ file extensions and 1,200+ camera RAW models locally, including .cr3, .nef, .arw, .dng, .heic, .jxl, .avif, .psd, .mov, and .gpx.`,
     ogImage: 'og-formats.png',
     ogImageAlt:
-      'minnex.photos supported formats card highlighting 144+ photo, RAW, and video formats including .cr3, .nef, .arw, .dng, .heic, .jxl, .avif, .psd, .mov, and .gpx.',
+      `minnex.photos supported formats card highlighting ${totalCount}+ photo, RAW, and video formats including .cr3, .nef, .arw, .dng, .heic, .jxl, .avif, .psd, .mov, and .gpx.`,
     jsonLd: jsonLdBreadcrumbs([
       { label: 'Overview', href: '/' },
       { label: 'Supported Formats', href: '/formats/' },
@@ -1350,7 +1350,7 @@ export function pageNotices(releases) {
       'Open-source software licenses, AI model weight notices, offline map dataset attributions, and photography credits for Minnex.',
     ogImage: 'og-home.png',
     ogImageAlt:
-      'Minnex wordmark and local app suite preview showing minnex.photos alongside upcoming private apps on warm parchment.',
+      'Minnex card reading A lifetime of photos. Finally together. Beside framed family prints, laughing friends, and Scottish Highland photographs on warm parchment.',
     jsonLd: jsonLdBreadcrumbs([
       { label: 'Overview', href: '/' },
       { label: 'Open-Source Notices', href: '/notices/' },

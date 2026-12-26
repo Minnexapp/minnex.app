@@ -72,7 +72,7 @@ export const HUBS = {
       'Every guide here is written as a standalone reference for keeping personal files in durable open formats on drives you control. {{photos}} and {{node}} read those ordinary folders read-only without locking your archive into a cloud service.',
     ogImage: 'og-home.png',
     ogImageAlt:
-      'Minnex wordmark and local app suite preview showing minnex.photos alongside upcoming private apps on warm parchment.',
+      'Minnex card reading A lifetime of photos. Finally together. Beside framed family prints, laughing friends, and Scottish Highland photographs on warm parchment.',
   },
   photosGuides: {
     path: '/photos/guides/',

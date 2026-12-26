@@ -14,7 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
-import { minnexMarkInline, minnexPhotosTile, siblingTilesHtml } from '../src/icons.mjs';
+import { minnexMarkInline, minnexPhotosTile } from '../src/icons.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -27,11 +27,11 @@ const FORMATS_PATH = path.join(ROOT, 'data', 'formats.json');
 const releases = JSON.parse(fs.readFileSync(RELEASES_PATH, 'utf8'));
 const formats = fs.existsSync(FORMATS_PATH)
   ? JSON.parse(fs.readFileSync(FORMATS_PATH, 'utf8'))
-  : { totalCount: 144 };
+  : { totalCount: 168 };
 
-const VERSION_TAG = releases.tag || 'v0.8.18';
+const VERSION_TAG = releases.tag || 'v0.9.5';
 const CHANNEL_LABEL = releases.prerelease || releases.channel === 'beta' ? 'Beta' : 'Release';
-const FORMAT_COUNT = formats.totalCount || 144;
+const FORMAT_COUNT = formats.totalCount || 168;
 
 const MIME_TYPES = {
   '.woff2': 'font/woff2',
@@ -223,7 +223,7 @@ html, body {
   gap: 42px;
   align-items: stretch;
 }
-.split-home { grid-template-columns: 1.22fr 0.98fr; }
+.split-home { grid-template-columns: 1.09fr 1.01fr; gap: 42px; }
 .split-photos { grid-template-columns: 1.14fr 0.96fr; gap: 38px; }
 .split-node { grid-template-columns: 1.10fr 1.00fr; gap: 40px; }
 .split-formats { grid-template-columns: 1.06fr 1.04fr; gap: 40px; }
@@ -308,6 +308,7 @@ h1 {
   font-optical-sizing: auto;
 }
 .h1-xl { font-size: 78px; line-height: 1.03; }
+.h1-home { font-size: 56px; line-height: 1.07; letter-spacing: -0.028em; }
 .h1-lg { font-size: 64px; line-height: 1.06; }
 .h1-privacy { font-size: 52px; line-height: 1.10; letter-spacing: -0.024em; }
 .h1-md { font-size: 56px; line-height: 1.08; }
@@ -320,6 +321,11 @@ h1 {
   color: var(--text);
   font-weight: 400;
   max-width: 34ch;
+}
+.subline-home {
+  font-size: 22px;
+  line-height: 1.46;
+  max-width: 39ch;
 }
 .subline-wide { max-width: 48ch; }
 
@@ -368,7 +374,183 @@ h1 {
   filter: drop-shadow(0 2px 4px rgba(42, 33, 24, 0.10)) drop-shadow(0 6px 14px rgba(42, 33, 24, 0.08));
 }
 
-/* ---------- Card 1: Home Suite Panel ---------- */
+/* ---------- Card 1: Home Personal Archival Photo Stage ---------- */
+.home-lockup-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: nowrap;
+}
+.home-lockup-row .lockup {
+  gap: 11px;
+}
+.home-lockup-row .wordmark {
+  font-size: 34px;
+}
+.home-lockup-row .dot {
+  width: 9px;
+  height: 9px;
+}
+.home-beta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--photos-soft);
+  border: 1px solid rgba(169, 118, 27, 0.30);
+  color: var(--photos-ink);
+  font: 600 15px/1 var(--sans);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transform: translateY(1px);
+}
+.home-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.home-stage-glow {
+  position: absolute;
+  inset: -12px -18px;
+  border-radius: 36px;
+  background: radial-gradient(
+    ellipse 82% 76% at 50% 52%,
+    rgba(222, 208, 180, 0.76) 0%,
+    rgba(234, 226, 208, 0.30) 62%,
+    rgba(242, 235, 219, 0) 100%
+  );
+  pointer-events: none;
+}
+.home-stage-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.home-print {
+  position: absolute;
+  background: #fbf8ef;
+  padding: 8px 8px 0;
+  border-radius: 7px;
+  border: 1px solid rgba(42, 33, 24, 0.14);
+  box-shadow: 0 16px 34px -14px rgba(28, 20, 12, 0.34), 0 3px 8px rgba(28, 20, 12, 0.12);
+}
+.home-print img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+}
+.home-print figcaption {
+  padding: 7px 4px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 500 13.5px/1.15 var(--sans);
+  color: var(--text);
+}
+.home-print figcaption .cap-tag {
+  font: 500 11.5px/1 var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.home-print figcaption .cap-tag-accent {
+  color: var(--accent);
+  font-weight: 600;
+}
+.hp-friends-wrap {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 252px;
+  transform: rotate(-2.5deg);
+  z-index: 2;
+  isolation: isolate;
+}
+.hp-friends-wrap::before,
+.hp-friends-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: #f6f0e2;
+  border: 1px solid rgba(42, 33, 24, 0.13);
+  pointer-events: none;
+}
+.hp-friends-wrap::before {
+  transform: translate(-5px, 4px) rotate(-3.4deg);
+  z-index: -2;
+  box-shadow: 0 8px 18px -10px rgba(28, 20, 12, 0.22);
+}
+.hp-friends-wrap::after {
+  transform: translate(5px, 3px) rotate(2.8deg);
+  z-index: -1;
+  box-shadow: 0 10px 22px -12px rgba(28, 20, 12, 0.24);
+}
+.hp-friends {
+  position: relative;
+  width: 100%;
+}
+.hp-friends img {
+  height: 156px;
+  object-position: 56% 24%;
+}
+.hp-cairngorms {
+  top: 14px;
+  right: 0px;
+  width: 234px;
+  transform: rotate(2.3deg);
+  z-index: 1;
+}
+.hp-cairngorms img {
+  height: 148px;
+  object-position: 62% 45%;
+}
+.hp-prints {
+  left: 12px;
+  right: 10px;
+  bottom: 2px;
+  padding: 10px 10px 0;
+  border-radius: 8px;
+  transform: rotate(-0.85deg);
+  z-index: 3;
+  box-shadow: 0 22px 44px -14px rgba(28, 20, 12, 0.38), 0 4px 10px rgba(28, 20, 12, 0.14);
+}
+.hp-prints img {
+  height: 250px;
+  object-position: 52% 44%;
+}
+.hp-prints figcaption {
+  padding: 9px 6px 11px;
+}
+.hp-prints .cap-serif {
+  font: italic 500 17px/1.1 var(--serif);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.hp-prints .cap-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font: 600 11.5px/1 var(--mono);
+  color: var(--muted);
+}
+.hp-prints .cap-dot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ---------- Shared Panel Styles (Node & Formats) ---------- */
 .panel {
   background: var(--card);
   border: 1px solid var(--line-strong);
@@ -385,58 +567,6 @@ h1 {
   background-color: var(--card);
   background-image: radial-gradient(rgba(42, 33, 24, 0.075) 1px, transparent 1px);
   background-size: 18px 18px;
-}
-.suite-top {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 18px 20px;
-  box-shadow: 0 2px 8px -4px rgba(42, 33, 24, 0.12);
-}
-.suite-top-title {
-  font: 500 29px/1.1 var(--serif);
-  color: var(--ink);
-  margin-bottom: 8px;
-}
-.suite-divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-  font: 600 13px/1 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-.suite-divider::before,
-.suite-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
-.suite-dock {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-  padding: 2px 0;
-}
-.suite-dock .app-tile-slot {
-  width: 88px;
-  height: 88px;
-  border-radius: 19px;
-  background: rgba(234, 226, 208, 0.58);
-  border: 1px dashed rgba(42, 33, 24, 0.18);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.suite-dock .app-tile-svg {
-  width: 68px;
-  height: 68px;
 }
 .panel-foot {
   text-align: center;
@@ -801,30 +931,45 @@ const CARDS = {
     wrapCardHtml(`
     <div class="split split-home">
       <div class="col-copy">
-        ${lockupMinnex(44)}
+        <div class="home-lockup-row">
+          ${lockupMinnex(38)}
+          <span class="home-beta-badge"><span class="pill-dot pill-dot-photos"></span>minnex.photos · ${esc(CHANNEL_LABEL)} · ${esc(VERSION_TAG)}</span>
+        </div>
         <div class="copy-center">
-          <h1 class="h1-xl">Your digital self.</h1>
-          <p class="subline">Local software on your own machines. Zero cloud, zero accounts, zero tracking.</p>
+          <h1 class="h1-home">A lifetime of&nbsp;photos.<br>Finally together.</h1>
+          <p class="subline subline-home">Old drives, forgotten phones, cloud exports, and boxes of family prints &#8212; organized locally without touching a single original.</p>
         </div>
         <div class="foot-row">
           <span class="url-pill"><span class="pill-dot pill-dot-terracotta"></span>minnex.app</span>
-          <span class="meta-pill">Local-first · Built in Norway</span>
+          <span class="meta-pill">Free &amp; open source · Local-only</span>
         </div>
       </div>
 
-      <div class="panel panel-dotted">
-        <div class="suite-top">
-          ${minnexPhotosTile(78, 'app-tile-svg')}
-          <div>
-            <div class="suite-top-title">${brandInlineWord('photos')}</div>
-            <span class="beta-pill"><span class="pill-dot pill-dot-photos"></span>${esc(CHANNEL_LABEL)} · ${esc(VERSION_TAG)}</span>
-          </div>
+      <div class="home-stage">
+        <div class="home-stage-glow"></div>
+        <svg class="home-stage-trail" viewBox="0 0 514 530" fill="none" aria-hidden="true">
+          <path d="M 10 222 C 118 202, 224 222, 316 212 C 392 204, 448 188, 504 206" stroke="#95421d" stroke-opacity="0.24" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+        </svg>
+
+        <div class="hp-friends-wrap">
+          <figure class="home-print hp-friends">
+            <img src="/img/friends-1100.webp" alt="">
+            <figcaption><span>Friends</span><span class="cap-tag cap-tag-accent">4 copies &#8594; 1 memory</span></figcaption>
+          </figure>
         </div>
-        <div class="suite-divider">The Minnex Suite</div>
-        <div class="suite-dock">
-          ${siblingTilesHtml()}
-        </div>
-        <div class="panel-foot">Shared local context · Zero cloud accounts</div>
+
+        <figure class="home-print hp-cairngorms">
+          <img src="/img/scotland/06-nethy-bridge.webp" alt="">
+          <figcaption><span>Cairngorms</span><span class="cap-tag">Aug 2024</span></figcaption>
+        </figure>
+
+        <figure class="home-print hp-prints">
+          <img src="/img/prints.webp" alt="">
+          <figcaption>
+            <span class="cap-serif">Around 1958</span>
+            <span class="cap-tag-pill"><span class="cap-dot"></span>Read-only originals</span>
+          </figcaption>
+        </figure>
       </div>
     </div>
   `),
