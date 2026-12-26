@@ -29,7 +29,6 @@ const formats = fs.existsSync(FORMATS_PATH)
   ? JSON.parse(fs.readFileSync(FORMATS_PATH, 'utf8'))
   : { totalCount: 168 };
 
-const VERSION_TAG = releases.tag || 'v0.9.5';
 const CHANNEL_LABEL = releases.prerelease || releases.channel === 'beta' ? 'Beta' : 'Release';
 const FORMAT_COUNT = formats.totalCount || 168;
 
@@ -933,7 +932,7 @@ const CARDS = {
       <div class="col-copy">
         <div class="home-lockup-row">
           ${lockupMinnex(38)}
-          <span class="home-beta-badge"><span class="pill-dot pill-dot-photos"></span>minnex.photos · ${esc(CHANNEL_LABEL)} · ${esc(VERSION_TAG)}</span>
+          <span class="home-beta-badge"><span class="pill-dot pill-dot-photos"></span>minnex.photos · ${esc(CHANNEL_LABEL)}</span>
         </div>
         <div class="copy-center">
           <h1 class="h1-home">A lifetime of&nbsp;photos.<br>Finally together.</h1>
@@ -988,7 +987,7 @@ const CARDS = {
         </div>
         <div class="foot-row">
           <span class="url-pill"><span class="pill-dot pill-dot-photos"></span>minnex.app/photos</span>
-          <span class="meta-pill">${esc(VERSION_TAG)} · Desktop &amp; Server</span>
+          <span class="meta-pill">macOS · Windows · Linux &amp; Server</span>
         </div>
       </div>
 
@@ -1103,7 +1102,7 @@ const CARDS = {
       <div class="download-head">
         ${lockupMinnexApp('photos', {
           tileHtml: minnexPhotosTile(62, 'app-tile-svg'),
-          badge: `${CHANNEL_LABEL} · ${VERSION_TAG}`,
+          badge: CHANNEL_LABEL,
         })}
         <span class="eyebrow-tag">GitHub Releases</span>
       </div>
