@@ -893,6 +893,12 @@ osxphotos version`,
           },
           {
             type: 'note',
+            tone: 'tip',
+            title: 'Firewall or Local Network prompt (or clicked Cancel by mistake?)',
+            text: 'Windows and macOS ask once before letting devices on your home Wi-Fi connect. Click **Allow** (*Tillat* in Norwegian on Windows)—not **Cancel** (*Avbryt*). See the illustrated per-OS walkthrough and recovery steps in [Pairing a phone or tablet (Firewall & Network permissions)](/guides/#pairing).',
+          },
+          {
+            type: 'note',
             tone: 'info',
             title: 'Shared or untrusted Wi-Fi',
             text: 'Under **`Settings → Library Sharing → Advanced…`**, you can turn on **Require HTTPS on local network** if you use shared Wi-Fi, or set a fixed **Gateway port** and **Bind address** when your firewall requires explicit rules.',
@@ -1481,6 +1487,13 @@ export const FAQS = {
             ],
           },
           {
+            question: 'Why does Windows or macOS show a firewall or Local Network prompt when pairing a phone—and what if I clicked Cancel?',
+            paragraphs: [
+              'Out of the box, Minnex only listens on your own computer. When you turn on **Library Sharing** or **Compute Pool**, Windows (**Windows Security Alert**) or macOS (**Local Network**) asks once before letting phones, tablets, or other devices on your home Wi-Fi connect. Click **Allow** (*Tillat* in Norwegian) on the left on Windows—not **Cancel** (*Avbryt*)—or **Allow** on macOS.',
+              'If you clicked **Cancel** or **Don’t Allow** by mistake, or if your phone cannot load `.local` (for example due to a *Public* Wi-Fi profile or router AP / Client isolation), follow the illustrated recovery steps for Windows, macOS, and Linux in [Pairing a phone or tablet (Firewall & Network permissions)](/guides/#pairing).',
+            ],
+          },
+          {
             question: 'What happens to my files if I uninstall Minnex?',
             paragraphs: [
               'Your original folders and files are completely untouched because Minnex never modified or moved them. You can uninstall the application via your operating system’s standard uninstall method anytime, and optionally keep or delete your `~/Minnex` catalog folder independently.',
@@ -1614,6 +1627,13 @@ export const FAQS = {
             ],
           },
           {
+            question: 'My phone cannot connect when pairing, or I clicked Cancel on the firewall prompt—how do I fix it?',
+            paragraphs: [
+              'On Windows, click **Allow** (*Tillat* in Norwegian) on the left of the **Windows Security Alert**—not **Cancel** (*Avbryt*). If you clicked Cancel by mistake, open **Start → Windows Security → Firewall & network protection → Allow an app through firewall**, click **Change settings**, check **Private** for **Minnex Photos** (and `minnex-node` if listed), and confirm your home Wi-Fi is set to **Private network**.',
+              'On macOS, re-enable **Minnex Photos** under **System Settings → Privacy & Security → Local Network**. If `.local` still does not load, try the **Wi-Fi IP (`192.168.x.x`)** tab in Settings, or use Tailscale if your router enables AP / Client isolation. See the illustrated per-OS walkthrough in [Pairing a phone or tablet (Firewall & Network permissions)](/guides/#pairing).',
+            ],
+          },
+          {
             question: 'Can family members browse the same library, and can I revoke a device?',
             paragraphs: [
               'Yes. Pair each household phone, tablet, or laptop separately and give each one a clear name under **Authorized phones & browsers** (for example *Emma’s iPhone*). You can rename or click **Revoke access** on any individual device anytime without affecting anyone else.',
@@ -1666,7 +1686,7 @@ export const FAQS = {
           {
             question: 'Windows showed “Windows protected your PC” during installation—what should I do?',
             paragraphs: [
-              'Click **More info → Run anyway** on the Windows prompt to continue installing {{photos}}. Every release also publishes `SHA256SUMS.txt` on GitHub Releases so you can verify your downloaded installer checksum before running it.',
+              'Click the underlined **More info** link on the left, then click **Run anyway** once it appears. {{photos}} is a free open-source beta without a paid Windows signing certificate yet, and every release publishes `SHA256SUMS.txt` on GitHub Releases so you can verify your downloaded installer checksum before running it.',
             ],
           },
           {

@@ -17,6 +17,7 @@ import {
   getGuidesForApp,
   getGuideBySlug,
 } from './guides-data.mjs';
+import { renderPairingSectionHtml, renderPairingSectionMd } from './pairing-guide.mjs';
 
 const BRAND_MAP = {
   photos: 'minnex.photos',
@@ -430,6 +431,7 @@ export function pageGuidesHub() {
   <p class="lede">${renderInlineHtml(hub.lede)}</p>
   <div class="section-links">
     <a class="text-link" href="/photos/guides/">${brandApp('photos')} guides &#8594;</a>
+    <a class="text-link" href="#pairing">Pairing &amp; firewall guide &#8594;</a>
     <a class="text-link" href="/faq/">General FAQ &#8594;</a>
     <a class="text-link" href="/photos/faq/">${brandApp('photos')} FAQ &#8594;</a>
   </div>
@@ -438,6 +440,8 @@ export function pageGuidesHub() {
 ${renderWorkflowStripHtml()}
 
 ${appSectionsHtml}
+
+${renderPairingSectionHtml()}
 
 <section class="section">
   <div class="guide-future-band">
@@ -478,6 +482,7 @@ export function renderGuidesHubMd() {
   }
 
   lines.push(
+    renderPairingSectionMd(),
     '## Frequently Asked Questions',
     '',
     `- [Minnex General FAQ](${SITE_ORIGIN}/faq/) ([Markdown](${SITE_ORIGIN}/faq.md))`,

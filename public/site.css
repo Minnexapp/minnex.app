@@ -2715,18 +2715,6 @@ td code { overflow-wrap: normal; word-break: normal; }
   opacity: 0.78;
   white-space: nowrap;
 }
-.platform-card-note {
-  margin: 10px 0 0;
-  padding-top: 12px;
-  border-top: 1px dashed var(--line-strong);
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-.platform-card-note strong {
-  color: var(--ink);
-  font-weight: 600;
-}
 .server-sublist {
   margin-top: 10px;
   padding-top: 12px;
@@ -3269,6 +3257,692 @@ section[id] {
   margin-bottom: 0;
 }
 
+/* ---------------- Windows Pre-Download SmartScreen Modal ---------------- */
+
+.win-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(21, 18, 15, 0.58);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  overflow-y: auto;
+}
+.win-modal-backdrop[hidden] {
+  display: none;
+}
+.win-modal {
+  position: relative;
+  width: 100%;
+  max-width: 740px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: 26px 28px 24px;
+  box-shadow: 0 24px 64px -16px rgba(15, 12, 8, 0.48), 0 4px 16px rgba(15, 12, 8, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.win-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.win-modal-eyebrow {
+  font: 600 11.5px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--photos-ink);
+  margin-bottom: 6px;
+}
+.win-modal-head h2 {
+  font-size: clamp(22px, 2.4vw, 27px);
+  margin: 0;
+  line-height: 1.18;
+}
+.win-modal-close {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.win-modal-close:hover {
+  background: var(--bar);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.win-modal-lead {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+  margin: 0;
+  max-width: none;
+}
+
+.win-ss-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.win-ss-step {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.win-ss-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.win-step-num {
+  flex-shrink: 0;
+  font: 600 11px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--photos-soft);
+  color: var(--photos-ink);
+  border: 1px solid color-mix(in oklab, var(--photos) 28%, transparent);
+}
+.win-ss-box {
+  background: linear-gradient(180deg, #0067b8 0%, #00579d 100%);
+  color: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 42, 82, 0.35);
+  box-shadow: 0 8px 20px -10px rgba(0, 45, 92, 0.55);
+  display: flex;
+  flex-direction: column;
+  min-height: 176px;
+  font-family: 'Segoe UI', var(--sans);
+}
+.win-ss-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.14);
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.88);
+}
+.win-ss-bar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.win-ss-x {
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.72;
+}
+.win-ss-body {
+  padding: 12px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+.win-ss-h {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #ffffff;
+}
+.win-ss-p {
+  font-size: 11px;
+  line-height: 1.42;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+  max-width: none;
+}
+.win-ss-more-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  flex-wrap: wrap;
+}
+.win-ss-link {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: 2px 5px;
+  display: inline-block;
+}
+.win-ss-spotlight {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 5px;
+  outline: 2px solid #f5be4f;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(245, 190, 79, 0.24);
+}
+.win-ss-pill {
+  font: 600 10px/1 var(--sans);
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: #f5be4f;
+  color: #1f170c;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+.win-ss-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 1.38;
+  color: rgba(255, 255, 255, 0.92);
+  margin-top: 2px;
+}
+.win-ss-meta span {
+  opacity: 0.78;
+}
+.win-ss-meta strong {
+  color: #ffffff;
+  font-weight: 600;
+  word-break: break-all;
+}
+.win-ss-foot {
+  padding: 8px 14px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.win-ss-foot-two {
+  justify-content: space-between;
+}
+.win-ss-btn-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.win-ss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 11px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.win-ss-btn-run {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1.5px solid #ffffff;
+  color: #ffffff;
+}
+.win-ss-btn-muted {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.62);
+}
+.win-ss-caption {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 0;
+  max-width: none;
+}
+.win-ss-caption strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.win-modal-note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0;
+  max-width: none;
+  padding: 10px 13px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.win-modal-note a {
+  color: var(--ink);
+}
+.win-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.win-modal-file {
+  font: 500 12px/1.3 var(--mono);
+  color: var(--muted);
+  word-break: break-all;
+}
+.win-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* ---------------- Illustrated Pairing & Firewall Guide (/guides/#pairing) ---------------- */
+
+.pairing-os-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.pairing-os-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  scroll-margin-top: 88px;
+}
+.pairing-os-head h3 {
+  font-size: clamp(20px, 2vw, 25px);
+  margin: 8px 0 0;
+  line-height: 1.24;
+}
+.pairing-os-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 600 11.5px/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.pairing-os-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.08fr);
+  gap: 28px;
+  align-items: start;
+}
+.pairing-os-split-mac {
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+}
+.pairing-mockup-fig {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pairing-mockup-fig figcaption {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.pairing-mockup-fig figcaption strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Windows Security Alert Firewall Dialog Mockup */
+.win-fw-stage {
+  padding: 18px;
+  border-radius: 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.win-fw-dialog {
+  background: #ffffff;
+  color: #1f1f1f;
+  border: 1px solid rgba(31, 31, 31, 0.18);
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px -14px rgba(18, 15, 11, 0.34), 0 2px 6px rgba(18, 15, 11, 0.1);
+  font-family: 'Segoe UI', var(--sans);
+  font-size: 12.5px;
+  line-height: 1.42;
+}
+.win-fw-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #f3f5f8;
+  border-bottom: 1px solid #e2e6ec;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #2b2b2b;
+}
+.win-fw-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.win-fw-close {
+  color: #666;
+  font-size: 15px;
+  line-height: 1;
+}
+.win-fw-body {
+  padding: 15px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.win-fw-lead-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.win-fw-shield {
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+.win-fw-heading {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0b4a8c;
+  line-height: 1.28;
+  margin-bottom: 4px;
+}
+.win-fw-copy {
+  font-size: 12px;
+  color: #3a3a3a;
+  margin: 0;
+  max-width: none;
+}
+.win-fw-details {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f7f8fa;
+  border: 1px solid #e7eaef;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.5px;
+}
+.win-fw-details > div {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 6px;
+}
+.win-fw-details dt {
+  color: #5f6670;
+  font-weight: 500;
+}
+.win-fw-details dd {
+  margin: 0;
+  color: #1f1f1f;
+  font-weight: 500;
+  word-break: break-all;
+}
+.win-fw-details code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #343a40;
+  font-size: 11px;
+}
+.win-fw-prompt {
+  font-size: 12px;
+  font-weight: 500;
+  color: #2b2b2b;
+}
+.win-fw-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.win-fw-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: #555;
+}
+.win-fw-check.is-checked {
+  color: #1f1f1f;
+}
+.win-fw-box {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border-radius: 3px;
+  border: 1.5px solid #9aa2ad;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+.win-fw-check.is-checked .win-fw-box {
+  background: #0067c0;
+  border-color: #0067c0;
+  color: #ffffff;
+}
+.win-fw-foot {
+  padding: 12px 16px 14px;
+  background: #f5f6f8;
+  border-top: 1px solid #e2e6ec;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.win-fw-btn-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.win-fw-callout {
+  font: 600 10.5px/1 var(--sans);
+  padding: 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.win-fw-callout-go {
+  background: #1d6b47;
+  color: #ffffff;
+}
+.win-fw-callout-stop {
+  background: rgba(168, 56, 38, 0.13);
+  color: #8f2d1d;
+  border: 1px solid rgba(168, 56, 38, 0.25);
+}
+.win-fw-btn {
+  width: 100%;
+  text-align: center;
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.win-fw-btn-allow {
+  background: #ffffff;
+  color: #164f35;
+  border: 2px solid #1d6b47;
+  box-shadow: 0 0 0 3px rgba(29, 107, 71, 0.18);
+}
+.win-fw-btn-cancel {
+  background: #f0f1f3;
+  color: #7c828a;
+  border: 1px dashed rgba(143, 45, 29, 0.38);
+  text-decoration: line-through;
+  text-decoration-color: rgba(143, 45, 29, 0.55);
+}
+
+/* macOS Local Network Sheet Mockup */
+.mac-ln-stage {
+  padding: 22px 18px;
+  border-radius: 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  justify-content: center;
+}
+.mac-ln-dialog {
+  width: 100%;
+  max-width: 288px;
+  background: #fbfaf8;
+  color: #1e1e1e;
+  border: 1px solid rgba(30, 30, 30, 0.14);
+  border-radius: 15px;
+  padding: 20px 18px 18px;
+  box-shadow: 0 14px 34px -14px rgba(18, 15, 11, 0.3), 0 2px 6px rgba(18, 15, 11, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  font-family: -apple-system, BlinkMacSystemFont, var(--sans);
+}
+.mac-ln-icon {
+  display: block;
+  width: 54px;
+  height: 54px;
+  filter: drop-shadow(0 3px 8px rgba(42, 33, 24, 0.16));
+}
+.mac-ln-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.32;
+  color: #1c1c1e;
+}
+.mac-ln-copy {
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: #5c5c60;
+  margin: 0;
+  max-width: none;
+}
+.mac-ln-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+  align-items: start;
+}
+.mac-ln-btn-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.mac-ln-btn {
+  width: 100%;
+  text-align: center;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.mac-ln-btn-deny {
+  background: #ececef;
+  color: #6b6b70;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+.mac-ln-btn-allow {
+  background: #007aff;
+  color: #ffffff;
+  border: 1px solid #006ae0;
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.24);
+}
+.mac-ln-callout {
+  font: 600 10.5px/1 var(--sans);
+  padding: 3.5px 8px;
+  border-radius: 999px;
+  background: #007aff;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+/* Recovery steps inside pairing cards */
+.pairing-recovery h4 {
+  font-size: 19px;
+  margin: 0 0 8px;
+  line-height: 1.25;
+}
+.pairing-recovery-intro {
+  font-size: 14.5px;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+.pairing-steps {
+  margin: 0;
+  gap: 10px;
+  max-width: none;
+}
+.pairing-steps li {
+  padding: 12px 14px;
+  background: var(--surface);
+}
+.pairing-steps .guide-step-num {
+  background: var(--card);
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+.pairing-steps .guide-step-body strong {
+  font-size: 14.5px;
+  margin-bottom: 2px;
+}
+.pairing-steps .guide-step-body p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.pairing-steps li code {
+  background: var(--card);
+}
+.pairing-linux-intro {
+  font-size: 15px;
+  color: var(--text);
+  margin: 0;
+  max-width: 74ch;
+}
+.pairing-linux-note {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+  max-width: 74ch;
+}
+
 /* ---------------- Footer ---------------- */
 
 .foot {
@@ -3322,7 +3996,9 @@ section[id] {
   .mk-why-split,
   .mk-fn-grid,
   .guide-layout,
-  .guide-grid-related {
+  .guide-grid-related,
+  .pairing-os-split,
+  .pairing-os-split-mac {
     grid-template-columns: 1fr;
   }
   .guide-toc-wrap { position: static; }
@@ -3370,8 +4046,32 @@ section[id] {
     border: 1px solid var(--line);
   }
   .dl-cmd-grid,
-  .sysreq-grid {
+  .sysreq-grid,
+  .win-ss-grid {
     grid-template-columns: 1fr;
+  }
+  .win-modal-backdrop {
+    padding: 12px;
+    align-items: flex-start;
+  }
+  .win-modal {
+    padding: 20px 18px 18px;
+    max-height: calc(100vh - 24px);
+  }
+  .win-modal-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .win-modal-actions {
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+  .pairing-os-card {
+    padding: 20px 18px;
+  }
+  .win-fw-stage,
+  .mac-ln-stage {
+    padding: 12px;
   }
   main { padding: 0 16px 68px; }
   .hero { padding-top: 38px; }

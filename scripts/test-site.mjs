@@ -289,6 +289,36 @@ if (fs.existsSync(nodeReleasesPath)) {
   assert.ok(nodeHtml.includes('/download/#minnex-node'), 'node/index.html missing link to /download/#minnex-node');
 }
 
+// 10. Verify Windows SmartScreen pre-download modal (zero clutter on /download/) and /guides/#pairing + /faq/ links
+const homeHtml = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+const dlHtml = fs.readFileSync(path.join(DIST, 'download', 'index.html'), 'utf8');
+for (const [label, html] of [
+  ['index.html', homeHtml],
+  ['download/index.html', dlHtml],
+]) {
+  assert.ok(html.includes('id="win-dl-modal"'), `${label} missing #win-dl-modal dialog`);
+  assert.ok(html.includes('role="dialog"') && html.includes('aria-modal="true"'), `${label} modal missing dialog ARIA attributes`);
+  assert.ok(html.includes('More info') && html.includes('Run anyway'), `${label} modal missing SmartScreen steps`);
+  assert.ok(html.includes('OK, start download'), `${label} modal missing primary download confirmation button`);
+}
+assert.ok(homeHtml.includes('id="home-download-cta"'), 'index.html missing #home-download-cta');
+assert.ok(!dlHtml.includes('platform-card-note'), 'download/index.html should stay uncluttered without inline Windows card notes');
+
+const guidesHtml = fs.readFileSync(path.join(DIST, 'guides', 'index.html'), 'utf8');
+const guidesMd = fs.readFileSync(path.join(DIST, 'guides.md'), 'utf8');
+const faqHtml = fs.readFileSync(path.join(DIST, 'faq', 'index.html'), 'utf8');
+const faqMd = fs.readFileSync(path.join(DIST, 'faq.md'), 'utf8');
+const photosFaqHtml = fs.readFileSync(path.join(DIST, 'photos', 'faq', 'index.html'), 'utf8');
+
+assert.ok(guidesHtml.includes('id="pairing"'), 'guides/index.html missing #pairing anchor');
+assert.ok(guidesHtml.includes('Windows Security Alert') && guidesHtml.includes('Tillat') && guidesHtml.includes('Avbryt'), 'guides/index.html missing Windows firewall mockup details');
+assert.ok(guidesHtml.includes('Local Network') && guidesHtml.includes('Privacy &amp; Security'), 'guides/index.html missing macOS Local Network guidance');
+assert.ok(guidesHtml.includes('ufw') && guidesHtml.includes('firewalld'), 'guides/index.html missing Linux firewall commands');
+assert.ok(guidesMd.includes('Allow an app through firewall') && guidesMd.includes('Local Network') && guidesMd.includes('firewalld'), 'guides.md missing pairing & firewall mirror');
+assert.ok(faqHtml.includes('href="/guides/#pairing"'), 'faq/index.html missing link to /guides/#pairing');
+assert.ok(faqMd.includes('https://minnex.app/guides/#pairing'), 'faq.md missing link to /guides/#pairing');
+assert.ok(photosFaqHtml.includes('href="/guides/#pairing"'), 'photos/faq/index.html missing link to /guides/#pairing');
+
 console.log(
   `PASS: site verification (${EXPECTED_CANONICAL_PATHS.length} canonical pages, ${EXPECTED_REDIRECT_PATHS.length} redirects, ${mdFiles.length} .md mirrors, ${checkedLinks} internal links, ${checkedJsonLd} JSON-LD blocks, sitemap/robots/llms/_headers/copy checks clean)`,
 );

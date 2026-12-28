@@ -24,6 +24,10 @@ import {
   mockHomesTimeline,
   mockFaceNaming,
 } from './showcases.mjs';
+import {
+  renderWindowsDownloadModal,
+  windowsDownloadModalScript,
+} from './windows-modal.mjs';
 
 const B_PHOTOS = brandApp('photos');
 const B_NODE = brandApp('node');
@@ -241,7 +245,7 @@ export function pageHome(releases) {
     ogImageAlt:
       'Minnex card reading A lifetime of photos. Finally together. Beside framed family prints, laughing friends, and Scottish Highland photographs on warm parchment.',
     jsonLd: [jsonLdOrganization(), jsonLdWebSite()],
-    extraScripts: roughSortScript(),
+    extraScripts: `${roughSortScript()}\n${windowsDownloadModalScript(releases, { enhanceHomeCta: true })}`,
     body: `
 <section class="hero hero-home">
   <div class="pills">
@@ -251,7 +255,7 @@ export function pageHome(releases) {
   <h1>A lifetime of photos. Finally together.</h1>
   <p class="lede">Old hard drives, forgotten phones, cloud exports, and a shoebox of prints from your parents. ${B_PHOTOS} brings them into one fast, private timeline on your own computers&#8212;without moving or changing a single original file.</p>
   <div class="actions">
-    <a class="btn btn-primary" href="/download/"><span>Download ${B_PHOTOS} ${versionTag}</span></a>
+    <a class="btn btn-primary" id="home-download-cta" href="/download/"><span>Download ${B_PHOTOS} ${versionTag}</span></a>
     <a class="btn btn-secondary" href="/photos/"><span>Explore ${B_PHOTOS}</span></a>
   </div>
   <p class="hero-trust-line">Free &amp; open source &#183; No account required &#183; No subscriptions &#183; No tracking</p>
@@ -441,6 +445,7 @@ export function pageHome(releases) {
     </div>
   </div>
 </section>
+${renderWindowsDownloadModal(releases)}
 `,
   });
 }
@@ -1017,11 +1022,6 @@ function renderPlatformCards(platforms, { showDetectedTag = true, appId = 'photo
             </details>`
           : '';
 
-      const windowsNoteHtml =
-        plat.id === 'windows'
-          ? `<p class="platform-card-note"><strong>First install on Windows:</strong> Windows may show &ldquo;Windows protected your PC.&rdquo; Click <strong>More info &rarr; Run anyway</strong> to install.</p>`
-          : '';
-
       return `<article class="platform-card" data-platform="${esc(plat.id)}">
         <div class="platform-card-head">
           <h3>${esc(plat.name)}</h3>
@@ -1029,7 +1029,6 @@ function renderPlatformCards(platforms, { showDetectedTag = true, appId = 'photo
         </div>
         <p>${esc(plat.summary)}</p>
         <div class="asset-list">${assetsHtml}</div>
-        ${windowsNoteHtml}
         ${extraFormatsHtml}
         ${serverHtml}
       </article>`;
@@ -1086,10 +1085,12 @@ export function pageDownload(releases, nodeReleases = null) {
     tag: releases.tag,
     platforms: (releases.platforms || []).map((p) => {
       const primary = (p.assets || []).find((a) => a.primary) || (p.assets || [])[0] || null;
+      const arm64 = p.id === 'windows' ? (p.assets || []).find((a) => a.arch === 'arm64' && a.format === 'exe') || null : null;
       return {
         id: p.id,
         name: p.name,
         primary: primary ? { ...primary, dlUrl: assetHref('photos', primary) } : null,
+        arm64: arm64 ? { ...arm64, dlUrl: assetHref('photos', arm64) } : null,
       };
     }),
   }).replace(/</g, '\\u003c');
@@ -1113,11 +1114,24 @@ export function pageDownload(releases, nodeReleases = null) {
   var cta = document.getElementById('detected-download-cta');
   var heading = document.getElementById('detected-os-heading');
   var sub = document.getElementById('detected-os-sub');
-  if (match && match.primary && cta && heading && sub) {
+  function applyAsset(asset) {
+    if (!match || !asset || !cta || !heading || !sub) return;
     heading.textContent = 'Recommended for ' + match.name + ' (' + data.tag + ')';
-    sub.textContent = match.primary.filename + (match.primary.sizeLabel ? ' · ' + match.primary.sizeLabel : '') + '. Bundles Minnex Photos, Minnex Node, and Minnex User.';
-    cta.href = match.primary.dlUrl || match.primary.url;
-    cta.textContent = 'Download ' + match.primary.label;
+    sub.textContent = asset.filename + (asset.sizeLabel ? ' · ' + asset.sizeLabel : '') + '. Bundles Minnex Photos, Minnex Node, and Minnex User.';
+    cta.href = asset.dlUrl || asset.url;
+    cta.textContent = 'Download ' + asset.label;
+  }
+  if (match && match.primary) {
+    applyAsset(match.primary);
+    if (os === 'windows' && match.arm64 && navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === 'function') {
+      try {
+        navigator.userAgentData.getHighEntropyValues(['architecture']).then(function(vals){
+          if (vals && String(vals.architecture || '').toLowerCase() === 'arm') {
+            applyAsset(match.arm64);
+          }
+        }).catch(function(){});
+      } catch (e) {}
+    }
   }
 })();
 </script>`;
@@ -1143,7 +1157,7 @@ export function pageDownload(releases, nodeReleases = null) {
         { label: 'Download', href: '/download/' },
       ]),
     ],
-    extraScripts: detectScript,
+    extraScripts: `${detectScript}\n${windowsDownloadModalScript(releases, { enhanceHomeCta: false })}`,
     body: `
 <section class="hero">
   <div class="pills">
@@ -1238,6 +1252,7 @@ shasum -a 256 -c SHA256SUMS.txt --ignore-missing</code></pre>
   </div>
 </section>
 ${nodeSectionHtml}
+${renderWindowsDownloadModal(releases)}
 `,
   });
 }
