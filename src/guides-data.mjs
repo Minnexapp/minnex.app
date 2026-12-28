@@ -1359,7 +1359,7 @@ minnex-photos mcp`,
               },
               {
                 title: 'Enable inbound compute and create a pairing code (macOS & Windows)',
-                text: 'Launch **Minnex Node** (or run `minnex-node open` in a terminal) to open its local browser dashboard. Turn on **`Allow paired computers to run AI jobs here`** under **Compute**, then generate a pairing code or invite link under **Network & Pairing**.',
+                text: 'Launch **Minnex Node** (or run `minnex-node open` in a terminal) to open its local browser dashboard. Turn on **`Allow paired computers to run AI jobs here`** under **Compute**, then generate a pairing code or invite link under **Network & Pairing**. When Windows or macOS asks for local network / firewall permission, click **Allow** (*Tillat* in Norwegian) — see the [Pairing & firewall guide](/guides/#pairing) if the other computer cannot reach it.',
               },
               {
                 title: 'Or pair directly over SSH (headless Linux)',

@@ -1,4 +1,4 @@
-// Clean, accessible Windows SmartScreen pre-download modal for Minnex Photos (.exe installers only).
+// Clean, accessible Windows SmartScreen pre-download modal for Minnex Photos and Minnex Node (.exe installers).
 // Progressive enhancement: without JS, download links behave as ordinary links.
 import { esc } from './layout.mjs';
 
@@ -6,19 +6,26 @@ function assetHref(appId, asset) {
   return asset?.filename ? `/dl/${appId}/${encodeURIComponent(asset.filename)}` : asset?.url || '#';
 }
 
-export function getWindowsPhotosAssets(releases) {
+function getWindowsExeAssets(releases, appId, productName) {
   const winPlat = (releases?.platforms || []).find((p) => p.id === 'windows');
   const assets = (winPlat?.assets || []).filter((a) => a.format === 'exe');
   const x64 = assets.find((a) => a.arch === 'x64') || assets[0] || null;
   const arm64 = assets.find((a) => a.arch === 'arm64') || null;
+  const fallbackRepo = appId === 'node' ? 'ZarK/minnex.node' : 'ZarK/minnex.photos';
+  const checksumsUrl = releases?.checksumsUrl || `https://github.com/${fallbackRepo}/releases`;
+  const releaseUrl = releases?.releaseUrl || `https://github.com/${fallbackRepo}/releases`;
   const toEntry = (a) =>
     a
       ? {
+          appId,
+          productName,
           arch: a.arch,
           label: a.label,
           filename: a.filename,
           sizeLabel: a.sizeLabel || '',
-          dlUrl: assetHref('photos', a),
+          dlUrl: assetHref(appId, a),
+          checksumsUrl,
+          releaseUrl,
         }
       : null;
   return {
@@ -28,6 +35,14 @@ export function getWindowsPhotosAssets(releases) {
   };
 }
 
+export function getWindowsPhotosAssets(releases) {
+  return getWindowsExeAssets(releases, 'photos', 'Minnex Photos');
+}
+
+export function getWindowsNodeAssets(nodeReleases) {
+  return getWindowsExeAssets(nodeReleases, 'node', 'Minnex Node');
+}
+
 const WIN_SHIELD_SVG = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.2 2.4 3.4v4.3c0 3.4 2.3 6.2 5.6 7.1 3.3-.9 5.6-3.7 5.6-7.1V3.4L8 1.2z" fill="currentColor" opacity="0.22"/><path d="M8 1.8 3 3.8v3.9c0 3.1 2.1 5.6 5 6.4 2.9-.8 5-3.3 5-6.4V3.8L8 1.8z" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M8 1.8v12.3M3 7.6h10" stroke="currentColor" stroke-width="1" opacity="0.65"/></svg>`;
 
 export function renderWindowsDownloadModal(releases) {
@@ -35,8 +50,8 @@ export function renderWindowsDownloadModal(releases) {
   const primary = win.x64 || win.arm64;
   if (!primary) return '';
 
-  const checksumsUrl = releases?.checksumsUrl || 'https://github.com/ZarK/minnex.photos/releases';
-  const releaseUrl = releases?.releaseUrl || 'https://github.com/ZarK/minnex.photos/releases';
+  const checksumsUrl = primary.checksumsUrl;
+  const releaseUrl = primary.releaseUrl;
   const defaultMeta = [primary.filename, primary.sizeLabel].filter(Boolean).join(' · ');
 
   return `
@@ -109,11 +124,11 @@ export function renderWindowsDownloadModal(releases) {
             </div>
           </div>
         </div>
-        <p class="win-ss-caption">Click <strong>Run anyway</strong> to open the Minnex Photos installer.</p>
+        <p class="win-ss-caption">Click <strong>Run anyway</strong> to open the <span data-win-modal-product>Minnex Photos</span> installer.</p>
       </div>
     </div>
 
-    <p class="win-modal-note">Minnex Photos is a free open-source beta without a paid Windows signing certificate yet. Verify downloads anytime via <a href="${esc(checksumsUrl)}" rel="noopener">SHA-256 checksums</a> on <a href="${esc(releaseUrl)}" rel="noopener">GitHub</a>.</p>
+    <p class="win-modal-note"><span data-win-modal-product>Minnex Photos</span> is a free open-source beta without a paid Windows signing certificate yet. Verify downloads anytime via <a href="${esc(checksumsUrl)}" data-win-modal-checksums rel="noopener">SHA-256 checksums</a> on <a href="${esc(releaseUrl)}" data-win-modal-release rel="noopener">GitHub</a>.</p>
 
     <div class="win-modal-foot">
       <span class="win-modal-file" id="win-dl-file-meta">${esc(defaultMeta)}</span>
@@ -126,15 +141,20 @@ export function renderWindowsDownloadModal(releases) {
 </div>`;
 }
 
-export function windowsDownloadModalScript(releases, { enhanceHomeCta = false } = {}) {
+export function windowsDownloadModalScript(releases, { enhanceHomeCta = false, nodeReleases = null } = {}) {
   const win = getWindowsPhotosAssets(releases);
-  if (!win.x64 && !win.arm64) return '';
+  const nodeWin = nodeReleases ? getWindowsNodeAssets(nodeReleases) : { all: [] };
+  if (!win.x64 && !win.arm64 && !nodeWin.all.length) return '';
+
+  const byFile = Object.fromEntries(
+    [...win.all, ...nodeWin.all].map((a) => [`${a.appId}/${a.filename}`, a]),
+  );
 
   const payload = JSON.stringify({
     enhanceHomeCta: Boolean(enhanceHomeCta),
     x64: win.x64,
     arm64: win.arm64,
-    byFile: Object.fromEntries(win.all.map((a) => [a.filename, a])),
+    byFile,
   }).replace(/</g, '\\u003c');
 
   return `<script>
@@ -146,6 +166,9 @@ export function windowsDownloadModalScript(releases, { enhanceHomeCta = false } 
   var confirmBtn = document.getElementById('win-dl-confirm');
   var fileMetaEl = document.getElementById('win-dl-file-meta');
   var appNameEl = backdrop.querySelector('[data-win-modal-appname]');
+  var productEls = Array.prototype.slice.call(backdrop.querySelectorAll('[data-win-modal-product]'));
+  var checksumsEl = backdrop.querySelector('[data-win-modal-checksums]');
+  var releaseEl = backdrop.querySelector('[data-win-modal-release]');
   if (!dialog || !confirmBtn) return;
 
   var lastFocused = null;
@@ -188,16 +211,18 @@ export function windowsDownloadModalScript(releases, { enhanceHomeCta = false } 
     lastFocused = null;
   }
 
-  function openModal(url, triggerEl) {
-    var pathname = '';
-    try { pathname = decodeURIComponent(new URL(url, window.location.origin).pathname); } catch (e) {}
-    var filename = pathname.split('/').pop() || (cfg.x64 && cfg.x64.filename) || 'Minnex.Photos-windows.exe';
-    var info = cfg.byFile && cfg.byFile[filename];
-    var metaText = info && info.sizeLabel ? (filename + ' · ' + info.sizeLabel) : filename;
+  function openModal(url, triggerEl, appId, filename) {
+    var info = (cfg.byFile && cfg.byFile[appId + '/' + filename]) || null;
+    var productName = (info && info.productName) || (appId === 'node' ? 'Minnex Node' : 'Minnex Photos');
+    var displayFile = (info && info.filename) || filename || (appId === 'node' ? 'Minnex.Node-windows.exe' : 'Minnex.Photos-windows.exe');
+    var metaText = info && info.sizeLabel ? (displayFile + ' · ' + info.sizeLabel) : displayFile;
 
     confirmBtn.href = url;
     if (fileMetaEl) fileMetaEl.textContent = metaText;
-    if (appNameEl) appNameEl.textContent = filename;
+    if (appNameEl) appNameEl.textContent = displayFile;
+    for (var i = 0; i < productEls.length; i++) productEls[i].textContent = productName;
+    if (checksumsEl && info && info.checksumsUrl) checksumsEl.href = info.checksumsUrl;
+    if (releaseEl && info && info.releaseUrl) releaseEl.href = info.releaseUrl;
 
     lastFocused = triggerEl || document.activeElement;
     prevOverflow = document.body.style.overflow;
@@ -211,7 +236,6 @@ export function windowsDownloadModalScript(releases, { enhanceHomeCta = false } 
     var link = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
     if (!link) return;
     if (link.hasAttribute('data-win-dl-direct')) return;
-    if (link.closest('#minnex-node')) return;
 
     var pathname = '';
     try {
@@ -222,9 +246,10 @@ export function windowsDownloadModalScript(releases, { enhanceHomeCta = false } 
       return;
     }
 
-    if (!/^\\/dl\\/photos\\/[^/]+\\.exe$/i.test(pathname)) return;
+    var match = pathname.match(/^\\/dl\\/(photos|node)\\/([^/]+\\.exe)$/i);
+    if (!match) return;
     ev.preventDefault();
-    openModal(link.href, link);
+    openModal(link.href, link, match[1].toLowerCase(), match[2]);
   });
 
   backdrop.addEventListener('click', function(ev){

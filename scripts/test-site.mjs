@@ -303,6 +303,9 @@ for (const [label, html] of [
 }
 assert.ok(homeHtml.includes('id="home-download-cta"'), 'index.html missing #home-download-cta');
 assert.ok(!dlHtml.includes('platform-card-note'), 'download/index.html should stay uncluttered without inline Windows card notes');
+assert.ok(dlHtml.includes('node/Minnex.Node-') && dlHtml.includes('photos/Minnex.Photos-'), 'download/index.html modal script missing both Minnex Photos and Minnex Node Windows .exe entries');
+const computeGuideHtml = fs.readFileSync(path.join(DIST, 'node', 'guides', 'compute-pool', 'index.html'), 'utf8');
+assert.ok(computeGuideHtml.includes('href="/guides/#pairing"'), 'node/guides/compute-pool/index.html missing link to /guides/#pairing');
 
 const guidesHtml = fs.readFileSync(path.join(DIST, 'guides', 'index.html'), 'utf8');
 const guidesMd = fs.readFileSync(path.join(DIST, 'guides.md'), 'utf8');

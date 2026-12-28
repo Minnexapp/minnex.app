@@ -1157,7 +1157,7 @@ export function pageDownload(releases, nodeReleases = null) {
         { label: 'Download', href: '/download/' },
       ]),
     ],
-    extraScripts: `${detectScript}\n${windowsDownloadModalScript(releases, { enhanceHomeCta: false })}`,
+    extraScripts: `${detectScript}\n${windowsDownloadModalScript(releases, { enhanceHomeCta: false, nodeReleases })}`,
     body: `
 <section class="hero">
   <div class="pills">
