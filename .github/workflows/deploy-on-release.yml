@@ -2,17 +2,18 @@ name: Sync Release & Verify Website
 
 on:
   repository_dispatch:
-    types: [photos-release-published, node-release-published]
+    types: [photos-release-published, study-release-published, node-release-published]
   workflow_dispatch:
     inputs:
       app:
-        description: 'Which app manifest to sync (photos, node, or all)'
+        description: 'Which app manifest to sync (photos, study, node, or all)'
         required: false
         default: 'all'
         type: choice
         options:
           - all
           - photos
+          - study
           - node
       tag:
         description: 'Optional release tag override (e.g. v0.9.1). Leave empty for latest.'
@@ -63,13 +64,18 @@ jobs:
           }
           if [ "$EVENT_ACTION" = "photos-release-published" ]; then
             sync_app photos
+          elif [ "$EVENT_ACTION" = "study-release-published" ]; then
+            sync_app study
           elif [ "$EVENT_ACTION" = "node-release-published" ]; then
             sync_app node
-          elif [ "$INPUT_APP" = "photos" ] || [ "$INPUT_APP" = "node" ]; then
+          elif [ "$INPUT_APP" = "photos" ] || [ "$INPUT_APP" = "study" ] || [ "$INPUT_APP" = "node" ]; then
             sync_app "$INPUT_APP"
           else
             sync_app photos
             sync_app node
+            if [ -f data/releases-study.json ]; then
+              sync_app study
+            fi
           fi
 
       - name: Run release sync unit tests
@@ -86,10 +92,16 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet data/releases.json data/releases-node.json; then
+          if ! git diff --quiet data/releases.json data/releases-node.json || [ -n "$(git status --porcelain data/releases-study.json)" ]; then
             PHOTOS_TAG=$(node -e "console.log(require('./data/releases.json').tag)")
             NODE_TAG=$(node -e "console.log(require('./data/releases-node.json').tag)")
+            STUDY_SUFFIX=""
             git add data/releases.json data/releases-node.json
-            git commit -m "chore(releases): sync minnex.photos ${PHOTOS_TAG} / minnex.node ${NODE_TAG}"
+            if [ -f data/releases-study.json ]; then
+              STUDY_TAG=$(node -e "console.log(require('./data/releases-study.json').tag)")
+              STUDY_SUFFIX=" / minnex.study ${STUDY_TAG}"
+              git add data/releases-study.json
+            fi
+            git commit -m "chore(releases): sync minnex.photos ${PHOTOS_TAG} / minnex.node ${NODE_TAG}${STUDY_SUFFIX}"
             git push
           fi

@@ -6,10 +6,12 @@ import {
   jsonLdWebSite,
   jsonLdSoftwareApp,
   jsonLdNodeSoftwareApp,
+  jsonLdStudySoftwareApp,
   jsonLdBreadcrumbs,
 } from './seo.mjs';
 import {
   minnexPhotosTile,
+  minnexStudyTile,
   siblingTilesHtml,
   annotatedMarkDiagram,
 } from './icons.mjs';
@@ -30,6 +32,7 @@ import {
 } from './windows-modal.mjs';
 
 const B_PHOTOS = brandApp('photos');
+const B_STUDY = brandApp('study');
 const B_NODE = brandApp('node');
 const B_USER = brandApp('user');
 const B_CORE = brandApp('core');
@@ -228,9 +231,15 @@ const ICON_SWITCH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 // ---------------------------------------------------------------------------
 // PAGE 1: / (Overview — Photo Story & Emotional Connection First)
 // ---------------------------------------------------------------------------
-export function pageHome(releases) {
+export function pageHome(releases, studyReleases = null) {
   const versionTag = esc(releases.tag);
   const channelLabel = releases.prerelease || releases.channel === 'beta' ? 'Beta' : 'Release';
+  const studyTag = studyReleases?.tag ? esc(studyReleases.tag) : '';
+  const studyChannel =
+    studyReleases && !studyReleases.prerelease && studyReleases.channel === 'stable'
+      ? 'Release'
+      : 'Beta';
+  const studyPillText = studyTag ? `${studyChannel} &#183; ${studyTag}` : studyChannel;
 
   return layout({
     title: 'Minnex — A lifetime of photos, finally together',
@@ -415,6 +424,7 @@ export function pageHome(releases) {
             </div>
           </div>
           <p class="suite-featured-copy">Available now for macOS, Windows, and Linux&#8212;built for personal photo and video libraries of any size, reading your drives right where they sit.</p>
+          <p class="suite-featured-sub">Bundles ${B_NODE} for local AI and offline maps, plus ${B_USER} for shared people and home timelines.</p>
         </div>
         <div class="suite-links">
           <a class="text-link" href="/photos/">Explore ${B_PHOTOS} &#8594;</a>
@@ -423,9 +433,22 @@ export function pageHome(releases) {
       </article>
 
       <aside class="suite-companions">
-        <h3>More coming&#8230;</h3>
-        <div class="suite-dock" role="group" aria-label="Upcoming Minnex apps">
-          ${siblingTilesHtml()}
+        <div class="suite-companion-card">
+          ${minnexStudyTile(46, 'app-tile-svg app-tile-sm')}
+          <div class="suite-companion-body">
+            <div class="suite-companion-title">
+              <h3>${B_STUDY}</h3>
+              <span class="pill pill-study pill-sm"><span class="pill-dot" aria-hidden="true"></span>${studyPillText}</span>
+            </div>
+            <p class="suite-companion-copy">12,000-year historical atlas, rulers &amp; lineages, and parallel reading.</p>
+          </div>
+          <a class="text-link suite-companion-link" href="/study/">Explore &#8594;</a>
+        </div>
+        <div class="suite-more-block">
+          <span class="suite-more-head">More coming&#8230;</span>
+          <div class="suite-dock" role="group" aria-label="Upcoming Minnex apps">
+            ${siblingTilesHtml()}
+          </div>
         </div>
         <p class="suite-caption">Every Minnex app works on its own. Install more than one on your computer and they share local context to improve search and suggestions, still completely private with zero cloud accounts.</p>
       </aside>
@@ -1036,13 +1059,70 @@ function renderPlatformCards(platforms, { showDetectedTag = true, appId = 'photo
     .join('');
 }
 
-export function pageDownload(releases, nodeReleases = null) {
+export function pageDownload(releases, nodeReleases = null, studyReleases = null) {
   const versionTag = esc(releases.tag);
   const channelLabel = releases.prerelease || releases.channel === 'beta' ? 'Beta' : 'Stable';
   const pubDate = esc(formatReleaseDate(releases.publishedAt));
   const repoSlug = esc(releases.repo || 'ZarK/minnex.photos');
 
   const platformCardsHtml = renderPlatformCards(releases.platforms, { showDetectedTag: true, appId: 'photos' });
+
+  const studySectionHtml =
+    studyReleases && Array.isArray(studyReleases.platforms) && studyReleases.platforms.length
+      ? (() => {
+          const studyTag = esc(studyReleases.tag);
+          const studyChannel = studyReleases.prerelease || studyReleases.channel === 'beta' ? 'Beta' : 'Stable';
+          const studyPubDate = esc(formatReleaseDate(studyReleases.publishedAt));
+          const studyRepoSlug = esc(studyReleases.repo || 'ZarK/minnex.study');
+          const studyCardsHtml = renderPlatformCards(studyReleases.platforms, { showDetectedTag: false, appId: 'study' });
+          return `
+<section class="section" id="minnex-study">
+  <div class="section-head">
+    <div class="pills" style="margin-bottom:14px;">
+      <span class="pill pill-study"><span class="pill-dot" aria-hidden="true"></span>${studyChannel} &#183; ${studyTag}</span>
+      <span class="pill"><span class="pill-dot" aria-hidden="true"></span>macOS &#183; Windows &#183; Linux</span>
+    </div>
+    <h2>${B_STUDY}</h2>
+    <p>12,000-year offline historical world atlas, multi-realm reigns and royal lineage graphs, parallel reading across scripts, and plain local Markdown notes in <code>~/Minnex/Study</code>.</p>
+  </div>
+
+  <div class="platform-grid" id="study-platforms">
+    ${studyCardsHtml}
+  </div>
+
+  <div class="download-quiet-meta">
+    <div class="download-quiet-links">
+      <span>${B_STUDY} ${studyTag} (${studyPubDate})</span>
+      <a href="${esc(studyReleases.releaseUrl)}" rel="noopener">Release notes</a>
+      <a href="${esc(studyReleases.checksumsUrl)}" rel="noopener">Checksums (SHA256SUMS.txt)</a>
+      <a href="https://github.com/${studyRepoSlug}/releases" rel="noopener">GitHub Releases</a>
+      <a href="/study/guides/">Study guides</a>
+      <a href="/study/faq/">Study FAQ</a>
+      <a href="/study/">About ${B_STUDY}</a>
+    </div>
+    <p class="download-quiet-note">Install only the public-domain texts and historical atlas layers you want; uninstalling never removes your local notes in <code>~/Minnex/Study</code>.</p>
+  </div>
+</section>`;
+        })()
+      : `
+<section class="section" id="minnex-study">
+  <div class="guide-future-band">
+    <div>
+      <div class="pills" style="margin-bottom:12px;">
+        <span class="pill pill-study"><span class="pill-dot" aria-hidden="true"></span>${B_STUDY} &#183; Beta</span>
+        <span class="pill"><span class="pill-dot" aria-hidden="true"></span>macOS &#183; Windows &#183; Linux</span>
+      </div>
+      <h2>${B_STUDY}</h2>
+      <p>12,000-year offline historical world atlas, rulers and royal lineages, parallel reading across scripts, and plain local notes. Desktop installers (<code>.dmg</code>, <code>.exe</code>, <code>.deb</code>, <code>.rpm</code>, <code>.AppImage</code>, Arch) publish via GitHub Releases with <code>SHA256SUMS.txt</code> checksums alongside each Beta release.</p>
+    </div>
+    <div class="section-links" style="margin-top:0;">
+      <a class="text-link" href="/study/">Explore ${B_STUDY} &#8594;</a>
+      <a class="text-link" href="/study/guides/">${B_STUDY} guides &#8594;</a>
+      <a class="text-link" href="/study/faq/">${B_STUDY} FAQ &#8594;</a>
+      <a class="text-link" href="https://github.com/ZarK" rel="noopener">GitHub Releases &#8594;</a>
+    </div>
+  </div>
+</section>`;
 
   const nodeSectionHtml =
     nodeReleases && Array.isArray(nodeReleases.platforms) && nodeReleases.platforms.length
@@ -1138,10 +1218,11 @@ export function pageDownload(releases, nodeReleases = null) {
 
   const firstPrimary = releases.platforms?.[0]?.assets?.[0];
   const nodeJsonLd = jsonLdNodeSoftwareApp(nodeReleases, '/download/#minnex-node');
+  const studyJsonLd = studyReleases ? jsonLdStudySoftwareApp(studyReleases, '/download/#minnex-study') : null;
 
   return layout({
     title: `Download Minnex Photos ${versionTag} | Minnex`,
-    description: `Download Minnex Photos ${versionTag} (${channelLabel}) and standalone Minnex Node for macOS, Windows, and Linux directly from GitHub Releases.`,
+    description: `Download Minnex Photos ${versionTag} (${channelLabel}), Minnex Study (Beta), and standalone Minnex Node for macOS, Windows, and Linux directly from GitHub Releases.`,
     current: '/download/',
     canonicalPath: '/download/',
     ogTitle: `Download minnex.photos ${versionTag} | macOS, Windows & Linux`,
@@ -1151,13 +1232,14 @@ export function pageDownload(releases, nodeReleases = null) {
       'Download minnex.photos card for macOS, Windows, and Linux, free and open source, local-only.',
     jsonLd: [
       jsonLdSoftwareApp(releases, '/download/'),
+      ...(studyJsonLd ? [studyJsonLd] : []),
       ...(nodeJsonLd ? [nodeJsonLd] : []),
       jsonLdBreadcrumbs([
         { label: 'Overview', href: '/' },
         { label: 'Download', href: '/download/' },
       ]),
     ],
-    extraScripts: `${detectScript}\n${windowsDownloadModalScript(releases, { enhanceHomeCta: false, nodeReleases })}`,
+    extraScripts: `${detectScript}\n${windowsDownloadModalScript(releases, { enhanceHomeCta: false, nodeReleases, studyReleases })}`,
     body: `
 <section class="hero">
   <div class="pills">
@@ -1252,6 +1334,7 @@ shasum -a 256 -c SHA256SUMS.txt --ignore-missing</code></pre>
   </div>
 </section>
 ${nodeSectionHtml}
+${studySectionHtml}
 ${renderWindowsDownloadModal(releases)}
 `,
   });
@@ -1540,6 +1623,11 @@ export function pageNotices(releases) {
           <td><strong>${B_PHOTOS} application views &amp; synthetic companion photos</strong> (<code>app-map.webp</code>, <code>app-ai-models.png</code>, fictional travelers &amp; Scottish inn scenes)</td>
           <td>Minnex project synthetic sample assets</td>
           <td>Project assets</td>
+        </tr>
+        <tr>
+          <td><strong>${B_STUDY} application screenshots</strong> (<code>journey-alexander.webp</code>, <code>atlas-roman-globe.webp</code>, <code>reign-non-europe.webp</code>, <code>lineage-rulers.webp</code>, <code>reading-odyssey-light.webp</code>)</td>
+          <td>Minnex Study captures using public-domain texts (Perseus/Murray Odyssey, Arrian) and open map/historical packs (Natural Earth, Cliopatria, Mapterhorn, Pleiades, Reba et al., Wikidata)</td>
+          <td>Project assets &amp; upstream open-data licenses</td>
         </tr>
       </tbody>
     </table>

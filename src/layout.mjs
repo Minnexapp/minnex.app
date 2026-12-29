@@ -53,6 +53,7 @@ export function brandApp(app) {
 const NAV_ITEMS = [
   { href: '/', label: 'Overview' },
   { href: '/photos/', label: 'Photos', badge: 'Beta' },
+  { href: '/study/', label: 'Study', badge: 'Beta', badgeTone: 'study' },
   { href: '/node/', label: 'Node & AI' },
   { href: '/guides/', label: 'Guides' },
   { href: '/privacy/', label: 'Privacy & Data' },
@@ -87,7 +88,8 @@ export function layout({
 }) {
   const navHtml = NAV_ITEMS.map((item) => {
     const cur = current === item.href ? ' aria-current="page"' : '';
-    const badge = item.badge ? `<span class="nav-badge">${item.badge}</span>` : '';
+    const badgeCls = item.badgeTone ? `nav-badge nav-badge-${item.badgeTone}` : 'nav-badge';
+    const badge = item.badge ? `<span class="${badgeCls}">${item.badge}</span>` : '';
     return `<a href="${item.href}"${cur}><span>${item.label}</span>${badge}</a>`;
   }).join('');
 
@@ -176,6 +178,7 @@ ${body}
     <nav aria-label="Footer">
       <a href="/">Overview</a>
       <a href="/photos/">${brandApp('photos')}</a>
+      <a href="/study/">${brandApp('study')}</a>
       <a href="/node/">${brandApp('node')}</a>
       <a href="/guides/">Guides</a>
       <a href="/faq/">FAQ</a>

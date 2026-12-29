@@ -85,7 +85,19 @@ export function minnexPhotosTile(size = 72, cls = 'app-tile-svg app-tile-lg') {
 </svg>`;
 }
 
-// Seven upcoming companion tiles drawn in the canonical W1.27 thin-line optical family
+// Canonical Minnex Study rounded-square tile (terracotta #95421d open book mark).
+export function minnexStudyTile(size = 72, cls = 'app-tile-svg app-tile-lg') {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="${size}" height="${size}" class="${cls}" role="img" aria-label="Minnex Study app icon">
+  <rect width="512" height="512" rx="116" fill="var(--tile-bg)"/>
+  <rect x="6" y="6" width="500" height="500" rx="112" fill="none" stroke="var(--tile-stroke)" stroke-width="2"/>
+  <g transform="translate(88 88) scale(14)">
+    <path d="M12.13 4.31 V19.28 M12.13 4.31 C13.7 2.9 16.6 2.2 19.2 2.3 C21.3 2.4 23 2.8 23.3 3.6 V15.2 M12.13 4.31 C10.6 2.9 7.6 2.2 5.2 2.3 C2.9 2.4 1 3 0.5 3.9 V17.68 C4.6 17.3 9.6 17.8 12.13 19.28 C14.5 20.2 14.4 22.7 12.13 22.7 C9.9 22.7 9.8 20.2 12.13 19.28 C14.4 17.8 18.2 17.4 20.38 17.81" fill="none" stroke="var(--ink)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="23.03" cy="18.34" r="1.4" fill="#95421d"/>
+  </g>
+</svg>`;
+}
+
+// Six upcoming companion tiles drawn in the canonical W1.27 thin-line optical family
 // (matching minnexPhotosTile's 512x512 grid, translate(88 88) scale(14), stroke-width 1.25, and r=1.4 pigment dot).
 // Zero future app names appear anywhere in code, markup, attributes, or comments.
 const SIBLING_GLYPHS = [
@@ -95,12 +107,6 @@ const SIBLING_GLYPHS = [
     <circle cx="2" cy="16" r="0.62" fill="var(--ink)"/>
     <path d="M2 16 H5 L6.6 13.4 L8.4 18.6 L11 14.6 C12.6 12.4 15.4 10.2 15.4 7.8 C15.4 6 14.2 5 12.9 5 C11.9 5 11.2 5.6 11 6.6 C10.8 5.6 10.1 5 9.1 5 C7.8 5 6.6 6 6.6 7.8 C6.6 10.2 9.4 12.4 11 14.6 L13.4 18.4 L14.8 16 H17.58" fill="none" stroke="var(--ink)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="20.28" cy="16" r="1.4" fill="#a53f5b"/>`,
-  },
-  {
-    // Confirmed W1.27 glyph 2 (#95421d)
-    markup: `
-    <path d="M12.13 4.31 V19.28 M12.13 4.31 C13.7 2.9 16.6 2.2 19.2 2.3 C21.3 2.4 23 2.8 23.3 3.6 V15.2 M12.13 4.31 C10.6 2.9 7.6 2.2 5.2 2.3 C2.9 2.4 1 3 0.5 3.9 V17.68 C4.6 17.3 9.6 17.8 12.13 19.28 C14.5 20.2 14.4 22.7 12.13 22.7 C9.9 22.7 9.8 20.2 12.13 19.28 C14.4 17.8 18.2 17.4 20.38 17.81" fill="none" stroke="var(--ink)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="23.03" cy="18.34" r="1.4" fill="#95421d"/>`,
   },
   {
     // Confirmed W1.27 glyph 3 (#1f5b73)

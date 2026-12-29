@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Sync latest GitHub Release metadata for Minnex.Photos (data/releases.json)
-// or standalone Minnex.Node (data/releases-node.json).
+// Sync latest GitHub Release metadata for Minnex.Photos (data/releases.json),
+// Minnex.Study (data/releases-study.json), or standalone Minnex.Node (data/releases-node.json).
 // Zero external dependencies (Node 20+ built-in fetch).
 //
 // Usage:
-//   node scripts/sync-github-release.mjs [--app photos|node] [--repo ZarK/minnex.photos] [--tag v0.9.1] [--out data/releases.json] [--dry-run]
+//   node scripts/sync-github-release.mjs [--app photos|study|node] [--repo ZarK/minnex.photos] [--tag v0.9.1] [--out data/releases.json] [--dry-run]
+//   node scripts/sync-github-release.mjs --app study --repo ZarK/minnex.study --out data/releases-study.json
 //   node scripts/sync-github-release.mjs --app node --repo ZarK/minnex.node --out data/releases-node.json
 //   node scripts/sync-github-release.mjs --input fixtures/release.json --dry-run
 
@@ -17,6 +18,10 @@ const APP_DEFAULTS = {
   photos: {
     repo: 'ZarK/minnex.photos',
     out: path.resolve(HERE, '..', 'data', 'releases.json'),
+  },
+  study: {
+    repo: 'ZarK/minnex.study',
+    out: path.resolve(HERE, '..', 'data', 'releases-study.json'),
   },
   node: {
     repo: 'ZarK/minnex.node',
@@ -46,8 +51,10 @@ function detectArch(filename) {
 }
 
 export function inferAppKind(repo = '', explicitApp = '') {
-  if (explicitApp === 'node' || explicitApp === 'photos') return explicitApp;
-  if (String(repo).toLowerCase().endsWith('/minnex.node')) return 'node';
+  if (explicitApp === 'node' || explicitApp === 'photos' || explicitApp === 'study') return explicitApp;
+  const lower = String(repo).toLowerCase();
+  if (lower.endsWith('/minnex.node')) return 'node';
+  if (lower.endsWith('/minnex.study')) return 'study';
   return 'photos';
 }
 
@@ -277,8 +284,12 @@ export function classifyAsset(asset, { app = 'photos' } = {}) {
     };
   }
 
-  if (lower.endsWith('.pkg.tar.zst') || lower.endsWith('pkgbuild')) {
-    const fmt = lower.endsWith('pkgbuild') ? 'PKGBUILD' : 'pkg.tar.zst';
+  if (
+    lower.endsWith('.pkg.tar.zst') ||
+    lower.endsWith('pkgbuild') ||
+    lower.startsWith('pkgbuild-')
+  ) {
+    const fmt = lower.endsWith('.pkg.tar.zst') ? 'pkg.tar.zst' : 'PKGBUILD';
     return {
       kind: isServer ? 'server' : 'desktop',
       platform: 'linux',
@@ -312,6 +323,23 @@ const PLATFORM_META = {
       name: 'Linux',
       summary:
         'Desktop packages bundling Minnex Photos, Minnex Node, Minnex User, and self-contained media tools, plus headless server packages.',
+    },
+  },
+  study: {
+    macos: {
+      name: 'macOS',
+      summary:
+        'Desktop installer for Minnex Study with offline historical world atlas, rulers, royal lineages, parallel reading, and plain local notes.',
+    },
+    windows: {
+      name: 'Windows',
+      summary:
+        'Desktop installer for Minnex Study with offline historical world atlas, rulers, royal lineages, parallel reading, and plain local notes.',
+    },
+    linux: {
+      name: 'Linux',
+      summary:
+        'Desktop packages for Minnex Study with offline historical world atlas, rulers, royal lineages, parallel reading, and plain local notes.',
     },
   },
   node: {
@@ -448,7 +476,7 @@ function parseArgs(argv) {
     else if (arg === '--dry-run') dryRun = true;
     else if (arg === '--help' || arg === '-h') {
       console.log(
-        'Usage: node scripts/sync-github-release.mjs [--app photos|node] [--repo ZarK/minnex.photos] [--tag v0.9.1] [--input fixture.json] [--out data/releases.json] [--dry-run]',
+        'Usage: node scripts/sync-github-release.mjs [--app photos|study|node] [--repo ZarK/minnex.photos] [--tag v0.9.1] [--input fixture.json] [--out data/releases.json] [--dry-run]',
       );
       process.exit(0);
     } else {

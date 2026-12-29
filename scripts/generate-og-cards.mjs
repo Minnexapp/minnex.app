@@ -14,7 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
-import { minnexMarkInline, minnexPhotosTile } from '../src/icons.mjs';
+import { minnexMarkInline, minnexPhotosTile, minnexStudyTile } from '../src/icons.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -100,8 +100,10 @@ function lockupMinnexApp(app, { tileHtml = '', markSize = 40, badge = '' } = {})
         ? 'dot-user'
         : 'dot-terracotta';
   const leftMark = tileHtml || minnexMarkInline(markSize);
+  const badgeCls = key === 'study' ? 'beta-pill beta-pill-study' : 'beta-pill';
+  const pillDotCls = key === 'study' ? 'pill-dot pill-dot-terracotta' : 'pill-dot pill-dot-photos';
   const badgeHtml = badge
-    ? `<span class="beta-pill"><span class="pill-dot pill-dot-photos"></span>${esc(badge)}</span>`
+    ? `<span class="${badgeCls}"><span class="${pillDotCls}"></span>${esc(badge)}</span>`
     : '';
   return `<div class="lockup">
     ${leftMark}
@@ -297,6 +299,11 @@ html, body {
   color: var(--photos-ink);
   font: 600 17px/1 var(--sans);
   letter-spacing: 0.01em;
+}
+.beta-pill-study {
+  background: var(--accent-soft);
+  border-color: rgba(149, 66, 29, 0.32);
+  color: #7a3313;
 }
 
 h1 {
@@ -641,6 +648,32 @@ h1 {
   z-index: 3;
 }
 .pc-prints img { height: 232px; object-position: 54% 46%; }
+
+/* ---------- Card 2b: Study Collage ---------- */
+.sc-lineage {
+  top: 20px;
+  left: 18px;
+  width: 234px;
+  transform: rotate(-2.5deg);
+  z-index: 1;
+}
+.sc-lineage img { height: 152px; object-position: 40% 58%; }
+.sc-odyssey {
+  top: 26px;
+  right: 18px;
+  width: 234px;
+  transform: rotate(2.4deg);
+  z-index: 2;
+}
+.sc-odyssey img { height: 152px; object-position: 44% 16%; }
+.sc-atlas {
+  left: 22px;
+  right: 22px;
+  bottom: 20px;
+  transform: rotate(-0.85deg);
+  z-index: 3;
+}
+.sc-atlas img { height: 236px; object-position: 50% 16%; }
 
 /* ---------- Card 3: Node Architecture Schematic ---------- */
 .node-panel {
@@ -1003,6 +1036,41 @@ const CARDS = {
         <figure class="photo-card pc-prints">
           <img src="/img/prints.webp" alt="">
           <figcaption><span>Family archive scans</span><span class="cap-tag">Read-only originals</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  `),
+
+  'og-study': () =>
+    wrapCardHtml(`
+    <div class="split split-photos">
+      <div class="col-copy">
+        ${lockupMinnexApp('study', {
+          tileHtml: minnexStudyTile(60, 'app-tile-svg'),
+          badge: 'Beta',
+        })}
+        <div class="copy-center">
+          <h1 class="h1-sm">12,000 years of<br>empires, rulers,<br>and classic works.</h1>
+          <p class="subline">Offline historical world atlas, royal lineages, parallel reading across scripts, and local study notes.</p>
+        </div>
+        <div class="foot-row">
+          <span class="url-pill"><span class="pill-dot pill-dot-terracotta"></span>minnex.app/study</span>
+          <span class="meta-pill">macOS · Windows · Linux · Offline</span>
+        </div>
+      </div>
+
+      <div class="collage-stage">
+        <figure class="photo-card sc-lineage">
+          <img src="/img/study/lineage-rulers.webp" alt="">
+          <figcaption><span>Royal Lineages</span></figcaption>
+        </figure>
+        <figure class="photo-card sc-odyssey">
+          <img src="/img/study/reading-odyssey-light.webp" alt="">
+          <figcaption><span>Odyssey</span><span class="cap-tag">Greek &amp; EN</span></figcaption>
+        </figure>
+        <figure class="photo-card sc-atlas">
+          <img src="/img/study/journey-alexander.webp" alt="">
+          <figcaption><span>Alexander&#8217;s Journey · 330 BCE</span><span class="cap-tag">13 stops</span></figcaption>
         </figure>
       </div>
     </div>

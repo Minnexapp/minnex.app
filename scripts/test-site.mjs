@@ -16,6 +16,7 @@ const SITE_ORIGIN = 'https://minnex.app';
 const EXPECTED_CANONICAL_PATHS = [
   '/',
   '/photos/',
+  '/study/',
   '/node/',
   '/privacy/',
   '/download/',
@@ -32,8 +33,14 @@ const EXPECTED_CANONICAL_PATHS = [
   '/photos/guides/headless-server/',
   '/photos/guides/export-and-backup/',
   '/node/guides/compute-pool/',
+  '/study/guides/',
+  '/study/guides/historical-atlas/',
+  '/study/guides/rulers-and-lineages/',
+  '/study/guides/parallel-reading-and-journeys/',
+  '/study/guides/library-notes-and-packs/',
   '/faq/',
   '/photos/faq/',
+  '/study/faq/',
 ];
 
 const EXPECTED_REDIRECT_PATHS = ['/apps/photos/', '/data/', '/photos/formats/'];
@@ -49,8 +56,14 @@ const EXPECTED_MD_PATHS = [
   '/photos/guides/headless-server.md',
   '/photos/guides/export-and-backup.md',
   '/node/guides/compute-pool.md',
+  '/study/guides.md',
+  '/study/guides/historical-atlas.md',
+  '/study/guides/rulers-and-lineages.md',
+  '/study/guides/parallel-reading-and-journeys.md',
+  '/study/guides/library-notes-and-packs.md',
   '/faq.md',
   '/photos/faq.md',
+  '/study/faq.md',
 ];
 
 function walkFiles(dir, base = '') {
@@ -167,13 +180,25 @@ for (const rel of htmlFiles) {
     checkedJsonLd += 1;
   }
 
+  // Verify every local image src resolves to a real file in dist/
+  for (const m of html.matchAll(/<img[^>]+src="(\/[^"]+)"/g)) {
+    const src = m[1];
+    assert.ok(resolveDistPath(src), `Missing image asset src="${src}" in ${rel}`);
+  }
+
+  // Verify og:image file resolves in dist/
+  for (const m of html.matchAll(/property="og:image" content="https:\/\/minnex\.app(\/[^"]+)"/g)) {
+    const ogPath = m[1];
+    assert.ok(resolveDistPath(ogPath), `Missing og:image asset ${ogPath} in ${rel}`);
+  }
+
   // Ensure no unrendered inline markdown leaked into visible HTML prose outside <pre>/<code>/<script>
   const strippedProse = html
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/<pre[\s\S]*?<\/pre>/g, '')
     .replace(/<code[\s\S]*?<\/code>/g, '');
   assert.ok(!/\*\*/.test(strippedProse), `Unrendered **bold** leaked into HTML in ${rel}`);
-  assert.ok(!/\{\{(?:photos|node|user|core)\}\}/.test(strippedProse), `Unrendered {{brand}} leaked into HTML in ${rel}`);
+  assert.ok(!/\{\{(?:photos|study|node|user|core)\}\}/.test(strippedProse), `Unrendered {{brand}} leaked into HTML in ${rel}`);
   assert.ok(!/\]\((?:\/|https?:\/\/)/.test(strippedProse), `Unrendered [link](url) leaked into HTML in ${rel}`);
   assert.ok(!/(?:^|[\s(])\*[A-Za-z][^*\n]{1,120}[A-Za-z0-9.!?)]\*[\s.,;:!?)]/.test(strippedProse), `Unrendered *italic* leaked into HTML in ${rel}`);
 }
@@ -351,6 +376,104 @@ assert.ok(guidesMd.includes('Allow an app through firewall') && guidesMd.include
 assert.ok(faqHtml.includes('href="/guides/#pairing"'), 'faq/index.html missing link to /guides/#pairing');
 assert.ok(faqMd.includes('https://minnex.app/guides/#pairing'), 'faq.md missing link to /guides/#pairing');
 assert.ok(photosFaqHtml.includes('href="/guides/#pairing"'), 'photos/faq/index.html missing link to /guides/#pairing');
+
+// 11. Verify Minnex Study public pages, Beta status, Alexander hero, OG card, and Photos-first home restraint
+const studyHtml = fs.readFileSync(path.join(DIST, 'study', 'index.html'), 'utf8');
+const studyGuidesHubHtml = fs.readFileSync(path.join(DIST, 'study', 'guides', 'index.html'), 'utf8');
+const studyGuidesHubMd = fs.readFileSync(path.join(DIST, 'study', 'guides.md'), 'utf8');
+const studyAtlasGuideMd = fs.readFileSync(path.join(DIST, 'study', 'guides', 'historical-atlas.md'), 'utf8');
+const studyRulersGuideMd = fs.readFileSync(path.join(DIST, 'study', 'guides', 'rulers-and-lineages.md'), 'utf8');
+const studyReadingGuideMd = fs.readFileSync(path.join(DIST, 'study', 'guides', 'parallel-reading-and-journeys.md'), 'utf8');
+const studyLibraryGuideMd = fs.readFileSync(path.join(DIST, 'study', 'guides', 'library-notes-and-packs.md'), 'utf8');
+const studyFaqHtml = fs.readFileSync(path.join(DIST, 'study', 'faq', 'index.html'), 'utf8');
+const studyFaqMd = fs.readFileSync(path.join(DIST, 'study', 'faq.md'), 'utf8');
+const studyReleasesPath = path.join(ROOT, 'data', 'releases-study.json');
+const hasStudyRelease = fs.existsSync(studyReleasesPath);
+
+assert.ok(studyHtml.includes('og-study.png'), 'study/index.html missing og-study.png');
+assert.ok(studyHtml.includes('Beta'), 'study/index.html missing Beta status');
+assert.ok(studyHtml.includes('nav-badge-study">Beta</span>'), 'study nav badge must read Beta');
+assert.ok(studyHtml.includes('hero-app-meta') && studyHtml.includes('hero-app-name'), 'study/index.html must use .hero-app/.hero-app-meta/.hero-app-name pattern');
+
+// Verify zero legacy "private preview" / "Coming soon" Study copy across pages and llms.txt
+for (const [label, content] of [
+  ['study/index.html', studyHtml],
+  ['study/guides/index.html', studyGuidesHubHtml],
+  ['study/faq/index.html', studyFaqHtml],
+  ['study/faq.md', studyFaqMd],
+  ['study/guides/historical-atlas.md', studyAtlasGuideMd],
+  ['index.html', homeHtml],
+  ['download/index.html', dlHtml],
+  ['llms.txt', llmsTxt],
+]) {
+  assert.ok(!/private preview|coming soon/i.test(content), `${label} must not contain "private preview" or "coming soon"`);
+}
+
+// Alexander journey MUST be the opening hero image on /study/, and Roman Empire globe MUST be in 01 with zero duplicate screenshots
+const studyHeroMatch = studyHtml.match(/<section class="hero hero-study">([\s\S]*?)<\/section>/);
+assert.ok(studyHeroMatch, 'study/index.html missing .hero-study section');
+assert.ok(!/\b(scripture|bible)\b/i.test(studyHeroMatch[1]), 'study/index.html hero must not mention scripture or Bible');
+assert.ok(
+  studyHeroMatch[1].includes('/img/study/journey-alexander.webp'),
+  'study/index.html hero must feature /img/study/journey-alexander.webp',
+);
+assert.ok(
+  !studyHeroMatch[1].includes('/img/study/atlas-roman-globe.webp'),
+  'study/index.html hero must not duplicate /img/study/atlas-roman-globe.webp',
+);
+
+const studyAtlasSectionMatch = studyHtml.match(/<article class="feature-stacked" id="workflow-atlas">([\s\S]*?)<\/article>/);
+assert.ok(studyAtlasSectionMatch, 'study/index.html missing #workflow-atlas section');
+assert.ok(
+  studyAtlasSectionMatch[1].includes('/img/study/atlas-roman-globe.webp'),
+  'study/index.html 01 Historical World Atlas must feature /img/study/atlas-roman-globe.webp',
+);
+
+for (const imgPath of [
+  '/img/study/journey-alexander.webp',
+  '/img/study/atlas-roman-globe.webp',
+  '/img/study/reign-non-europe.webp',
+  '/img/study/lineage-rulers.webp',
+  '/img/study/reading-odyssey-light.webp',
+]) {
+  const count = studyHtml.split(imgPath).length - 1;
+  assert.equal(count, 1, `study/index.html must reference ${imgPath} exactly once (found ${count})`);
+}
+
+assert.ok(studyHtml.includes('href="/study/guides/"') && studyHtml.includes('href="/study/faq/"'), 'study/index.html missing app-scoped guide/FAQ links');
+assert.ok(studyHtml.includes('href="/download/#minnex-study"'), 'study/index.html missing link to /download/#minnex-study');
+
+const studyMainMatch = studyHtml.match(/<main>([\s\S]*?)<\/main>/);
+assert.ok(studyMainMatch, 'study/index.html missing <main> content');
+for (const [label, content] of [
+  ['study/index.html <main>', studyMainMatch[1]],
+  ['study/guides.md', studyGuidesHubMd],
+  ['study/guides/historical-atlas.md', studyAtlasGuideMd],
+  ['study/guides/rulers-and-lineages.md', studyRulersGuideMd],
+  ['study/guides/parallel-reading-and-journeys.md', studyReadingGuideMd],
+  ['study/guides/library-notes-and-packs.md', studyLibraryGuideMd],
+  ['study/faq.md', studyFaqMd],
+]) {
+  assert.ok(!/Parchment Light|Midnight Dark|dark espresso|theme switching|light and dark|light\/dark/i.test(content), `${label} must not talk about Study themes`);
+}
+
+assert.ok(studyGuidesHubHtml.includes('Beta') && studyGuidesHubHtml.includes('href="/study/guides/historical-atlas/"') && studyGuidesHubHtml.includes('href="/study/guides/rulers-and-lineages/"') && studyGuidesHubHtml.includes('href="/study/guides/parallel-reading-and-journeys/"') && studyGuidesHubHtml.includes('href="/study/guides/library-notes-and-packs/"'), 'study/guides/index.html missing Beta pill or one or more of the 4 feature guides');
+assert.ok(studyFaqHtml.includes('Beta') && studyFaqHtml.includes('href="/study/"') && studyFaqHtml.includes('href="/study/guides/"'), 'study/faq/index.html missing Beta pill or study/guide links');
+assert.ok(studyAtlasGuideMd.includes('Cliopatria') && studyAtlasGuideMd.includes('Pleiades'), 'historical-atlas.md missing core atlas content');
+assert.ok(studyRulersGuideMd.includes('Reign Mode') && studyRulersGuideMd.includes('Succession'), 'rulers-and-lineages.md missing core lineage content');
+assert.ok(studyReadingGuideMd.includes('Ancient Greek') && studyReadingGuideMd.includes('Full route'), 'parallel-reading-and-journeys.md missing core reading/journey content');
+assert.ok(studyLibraryGuideMd.includes('~/Minnex/Study') && studyLibraryGuideMd.includes('minnex-study mcp'), 'library-notes-and-packs.md missing core local notes/MCP content');
+assert.ok(studyFaqMd.includes('Beta') && studyFaqMd.includes('Cliopatria'), 'study/faq.md missing core FAQ content');
+assert.ok(guidesHtml.includes('id="app-study"') && guidesHtml.includes('href="/study/guides/"'), 'guides/index.html missing Study section linking /study/guides/');
+assert.ok(homeHtml.includes('A lifetime of photos. Finally together.') && homeHtml.includes('Our photos were a mess'), 'index.html must remain Photos-first in hero and main body');
+assert.ok(homeHtml.includes('suite-companion-card') && homeHtml.includes('href="/study/"'), 'index.html missing quiet Study companion card in #the-minnex-suite');
+assert.equal((homeHtml.match(/aria-label="Upcoming Minnex app"/g) || []).length, 6, 'index.html should show exactly 6 anonymous upcoming app tiles');
+assert.ok(dlHtml.includes('id="minnex-study"') && dlHtml.includes('href="/study/"'), 'download/index.html missing #minnex-study section');
+if (hasStudyRelease) {
+  assert.ok(dlHtml.includes('/dl/study/'), 'download/index.html missing /dl/study/ links for synced releases-study.json');
+} else {
+  assert.ok(!dlHtml.includes('/dl/study/'), 'download/index.html must not contain fake Study download installers before releases-study.json exists');
+}
 
 console.log(
   `PASS: site verification (${EXPECTED_CANONICAL_PATHS.length} canonical pages, ${EXPECTED_REDIRECT_PATHS.length} redirects, ${mdFiles.length} .md mirrors, ${checkedLinks} internal links, ${checkedJsonLd} JSON-LD blocks, sitemap/robots/llms/_headers/copy checks clean)`,

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Unit test for scripts/sync-github-release.mjs covering both Minnex.Photos and standalone Minnex.Node release payloads.
+// Unit test for scripts/sync-github-release.mjs covering Minnex.Photos, Minnex.Study, and standalone Minnex.Node release payloads.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -203,6 +203,51 @@ const nodeFixture = {
   ],
 };
 
+const studyFixture = {
+  tag_name: 'v0.9.0',
+  prerelease: false,
+  published_at: '2027-01-20T12:00:00Z',
+  html_url: 'https://github.com/ZarK/minnex.study/releases/tag/v0.9.0',
+  assets: [
+    {
+      name: 'Minnex.Study-0.9.0-macos-arm64.dmg',
+      size: 165_000_000,
+      browser_download_url:
+        'https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-macos-arm64.dmg',
+    },
+    {
+      name: 'Minnex.Study-0.9.0-macos-x64.dmg',
+      size: 170_000_000,
+      browser_download_url:
+        'https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-macos-x64.dmg',
+    },
+    {
+      name: 'Minnex.Study-0.9.0-windows-x64.exe',
+      size: 158_000_000,
+      browser_download_url:
+        'https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-windows-x64.exe',
+    },
+    {
+      name: 'Minnex.Study-0.9.0-linux-x64.deb',
+      size: 152_000_000,
+      browser_download_url:
+        'https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-x64.deb',
+    },
+    {
+      name: 'Minnex.Study-0.9.0-linux-x64.AppImage',
+      size: 175_000_000,
+      browser_download_url:
+        'https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-x64.AppImage',
+    },
+    {
+      name: 'SHA256SUMS.txt',
+      size: 980,
+      browser_download_url:
+        'https://github.com/ZarK/minnex.study/releases/download/v0.9.0/SHA256SUMS.txt',
+    },
+  ],
+};
+
 // 1. Photos parse test
 const parsed = parseReleasePayload(photosFixture, { repo: 'ZarK/minnex.photos' });
 assert.equal(parsed.app, 'photos');
@@ -262,14 +307,30 @@ assert.deepEqual(
   ],
 );
 
-// 3. CLI --input + --dry-run + atomic write round-trip for both apps
+// 2b. Study parse test
+const parsedStudy = parseReleasePayload(studyFixture, { repo: 'ZarK/minnex.study' });
+assert.equal(parsedStudy.app, 'study');
+assert.equal(parsedStudy.channel, 'beta');
+assert.equal(parsedStudy.version, '0.9.0');
+assert.equal(parsedStudy.tag, 'v0.9.0');
+assert.equal(parsedStudy.lgplSourcesUrl, undefined);
+const studyById = Object.fromEntries(parsedStudy.platforms.map((p) => [p.id, p]));
+assert.equal(studyById.macos.assets.length, 2);
+assert.equal(studyById.macos.assets[0].arch, 'arm64');
+assert.equal(studyById.windows.assets.length, 1);
+assert.equal(studyById.linux.assets.length, 2);
+
+// 3. CLI --input + --dry-run + atomic write round-trip for all apps
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'minnex-sync-test-'));
 try {
   const photosPath = path.join(tmpDir, 'photos.json');
+  const studyPath = path.join(tmpDir, 'study.json');
   const nodePath = path.join(tmpDir, 'node.json');
   const outPhotos = path.join(tmpDir, 'releases.json');
+  const outStudy = path.join(tmpDir, 'releases-study.json');
   const outNode = path.join(tmpDir, 'releases-node.json');
   fs.writeFileSync(photosPath, JSON.stringify(photosFixture), 'utf8');
+  fs.writeFileSync(studyPath, JSON.stringify(studyFixture), 'utf8');
   fs.writeFileSync(nodePath, JSON.stringify(nodeFixture), 'utf8');
 
   const dryOut = execFileSync(
@@ -282,6 +343,20 @@ try {
 
   execFileSync(process.execPath, [SYNC_SCRIPT, '--input', photosPath, '--out', outPhotos]);
   assert.equal(JSON.parse(fs.readFileSync(outPhotos, 'utf8')).app, 'photos');
+
+  execFileSync(process.execPath, [
+    SYNC_SCRIPT,
+    '--app',
+    'study',
+    '--input',
+    studyPath,
+    '--out',
+    outStudy,
+  ]);
+  const writtenStudy = JSON.parse(fs.readFileSync(outStudy, 'utf8'));
+  assert.equal(writtenStudy.app, 'study');
+  assert.equal(writtenStudy.repo, 'ZarK/minnex.study');
+  assert.equal(writtenStudy.tag, 'v0.9.0');
 
   execFileSync(process.execPath, [
     SYNC_SCRIPT,
@@ -300,4 +375,4 @@ try {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }
 
-console.log('PASS: sync-github-release unit tests (photos + standalone node + atomic write)');
+console.log('PASS: sync-github-release unit tests (photos + study + standalone node + atomic write)');

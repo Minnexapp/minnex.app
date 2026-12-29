@@ -121,6 +121,37 @@ export function jsonLdNodeSoftwareApp(nodeReleases, pagePath) {
   };
 }
 
+export function jsonLdStudySoftwareApp(studyReleases, pagePath) {
+  const rel = typeof studyReleases === 'string' ? null : studyReleases;
+  const resolvedPath = typeof studyReleases === 'string' ? studyReleases : pagePath;
+  const obj = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Minnex Study',
+    alternateName: 'minnex.study',
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'macOS, Windows, Linux',
+    url: absoluteUrl(resolvedPath),
+    license: 'https://www.gnu.org/licenses/agpl-3.0.html',
+    isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Minnex',
+      url: `${SITE_ORIGIN}/`,
+    },
+    description:
+      'Local-first desktop application featuring a 12,000-year historical world atlas, multi-realm Reign Mode, royal lineage graphs, parallel reading across scripts, literary journeys, and plain local Markdown study notes.',
+  };
+  if (rel?.version) obj.softwareVersion = rel.version;
+  if (rel?.releaseUrl) obj.downloadUrl = rel.releaseUrl;
+  return obj;
+}
+
 export function jsonLdBreadcrumbs(crumbs) {
   return {
     '@context': 'https://schema.org',
@@ -290,8 +321,10 @@ https://minnex-app.pages.dev/*
 // /llms.txt & /llms-full.txt (llmstxt.org compliant)
 // ---------------------------------------------------------------------------
 
-export function buildLlmsTxt({ releases, nodeReleases, formats, hubs, guidesByApp, faqs }) {
+export function buildLlmsTxt({ releases, nodeReleases, studyReleases = null, formats, hubs, guidesByApp, faqs }) {
   const nodeTag = nodeReleases?.tag ? ` (${nodeReleases.tag})` : '';
+  const studyTag = studyReleases?.tag ? ` (Beta ${studyReleases.tag})` : ' (Beta)';
+  const studyDl = studyReleases?.tag ? `, minnex.study (${studyReleases.tag}),` : '';
   const lines = [
     '# Minnex',
     '',
@@ -300,9 +333,10 @@ export function buildLlmsTxt({ releases, nodeReleases, formats, hubs, guidesByAp
     '## Core Pages',
     `- [Overview](${SITE_ORIGIN}/): Minnex suite overview and local-first architecture`,
     `- [minnex.photos](${SITE_ORIGIN}/photos/): Local photo and video library (${releases.tag})`,
+    `- [minnex.study](${SITE_ORIGIN}/study/): 12,000-year historical world atlas, rulers & royal lineages, parallel reading across scripts, literary journeys, and plain local study notes${studyTag}`,
     `- [minnex.node & Local AI](${SITE_ORIGIN}/node/): On-device AI packs, offline Protomaps/Nordic trail maps, and standalone LAN compute service${nodeTag}`,
     `- [Privacy & Local Data](${SITE_ORIGIN}/privacy/): Read-only originals, zero telemetry, local storage layout, uninstall instructions, and licensing`,
-    `- [Download](${SITE_ORIGIN}/download/): Installers for minnex.photos (${releases.tag}) and standalone minnex.node${nodeTag} on macOS, Windows, and Linux`,
+    `- [Download](${SITE_ORIGIN}/download/): Installers for minnex.photos (${releases.tag})${studyDl} and standalone minnex.node${nodeTag} on macOS, Windows, and Linux`,
     `- [Supported Media Formats](${SITE_ORIGIN}/formats/): ${formats.totalCount} photo, camera RAW (1,200+ models), video, editor, vector, and sidecar extensions`,
     `- [Open JSON Schemas](${SITE_ORIGIN}/schemas/): Published JSON schemas for Minnex SQLite catalogs and profiles`,
     `- [Open-Source Notices](${SITE_ORIGIN}/notices/): Software, AI weight, offline map, and font licenses`,
@@ -335,15 +369,19 @@ export function buildLlmsTxt({ releases, nodeReleases, formats, hubs, guidesByAp
   return lines.join('\n');
 }
 
-export function buildLlmsFullTxt({ releases, nodeReleases, formats, markdownDocs }) {
+export function buildLlmsFullTxt({ releases, nodeReleases, studyReleases = null, formats, markdownDocs }) {
   const nodeLine = nodeReleases?.tag
     ? `Standalone compute service: minnex.node ${nodeReleases.tag} (macOS, Windows, Linux x64 & arm64)`
+    : null;
+  const studyLine = studyReleases?.tag
+    ? `Minnex Study release: minnex.study ${studyReleases.tag} (macOS, Windows, Linux desktop)`
     : null;
   const header = [
     '# Minnex Documentation, Guides & FAQ',
     '',
     `Source: ${SITE_ORIGIN}/`,
     `Current release: minnex.photos ${releases.tag} (macOS, Windows, Linux desktop, Linux headless server)`,
+    ...(studyLine ? [studyLine] : []),
     ...(nodeLine ? [nodeLine] : []),
     `Supported media extensions: ${formats.totalCount} (plus 1,200+ camera RAW models)`,
     'License: AGPL-3.0-or-later (`minnex.photos`, `minnex.node`, `minnex.user`); MIT (`minnex.core` & client libraries); CC-BY-NC-4.0 (optional first-party Face Age v2 weights).',

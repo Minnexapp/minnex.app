@@ -11,7 +11,12 @@ function getWindowsExeAssets(releases, appId, productName) {
   const assets = (winPlat?.assets || []).filter((a) => a.format === 'exe');
   const x64 = assets.find((a) => a.arch === 'x64') || assets[0] || null;
   const arm64 = assets.find((a) => a.arch === 'arm64') || null;
-  const fallbackRepo = appId === 'node' ? 'ZarK/minnex.node' : 'ZarK/minnex.photos';
+  const fallbackRepo =
+    appId === 'node'
+      ? 'ZarK/minnex.node'
+      : appId === 'study'
+        ? 'ZarK/minnex.study'
+        : 'ZarK/minnex.photos';
   const checksumsUrl = releases?.checksumsUrl || `https://github.com/${fallbackRepo}/releases`;
   const releaseUrl = releases?.releaseUrl || `https://github.com/${fallbackRepo}/releases`;
   const toEntry = (a) =>
@@ -41,6 +46,10 @@ export function getWindowsPhotosAssets(releases) {
 
 export function getWindowsNodeAssets(nodeReleases) {
   return getWindowsExeAssets(nodeReleases, 'node', 'Minnex Node');
+}
+
+export function getWindowsStudyAssets(studyReleases) {
+  return getWindowsExeAssets(studyReleases, 'study', 'Minnex Study');
 }
 
 const WIN_SHIELD_SVG = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.2 2.4 3.4v4.3c0 3.4 2.3 6.2 5.6 7.1 3.3-.9 5.6-3.7 5.6-7.1V3.4L8 1.2z" fill="currentColor" opacity="0.22"/><path d="M8 1.8 3 3.8v3.9c0 3.1 2.1 5.6 5 6.4 2.9-.8 5-3.3 5-6.4V3.8L8 1.8z" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M8 1.8v12.3M3 7.6h10" stroke="currentColor" stroke-width="1" opacity="0.65"/></svg>`;
@@ -149,13 +158,17 @@ export function renderWindowsDownloadModal(releases) {
 </div>`;
 }
 
-export function windowsDownloadModalScript(releases, { enhanceHomeCta = false, nodeReleases = null } = {}) {
+export function windowsDownloadModalScript(
+  releases,
+  { enhanceHomeCta = false, nodeReleases = null, studyReleases = null } = {},
+) {
   const win = getWindowsPhotosAssets(releases);
   const nodeWin = nodeReleases ? getWindowsNodeAssets(nodeReleases) : { all: [] };
-  if (!win.x64 && !win.arm64 && !nodeWin.all.length) return '';
+  const studyWin = studyReleases ? getWindowsStudyAssets(studyReleases) : { all: [] };
+  if (!win.x64 && !win.arm64 && !nodeWin.all.length && !studyWin.all.length) return '';
 
   const byFile = Object.fromEntries(
-    [...win.all, ...nodeWin.all].map((a) => [`${a.appId}/${a.filename}`, a]),
+    [...win.all, ...nodeWin.all, ...studyWin.all].map((a) => [`${a.appId}/${a.filename}`, a]),
   );
 
   const payload = JSON.stringify({
@@ -221,8 +234,17 @@ export function windowsDownloadModalScript(releases, { enhanceHomeCta = false, n
 
   function openModal(url, triggerEl, appId, filename) {
     var info = (cfg.byFile && cfg.byFile[appId + '/' + filename]) || null;
-    var productName = (info && info.productName) || (appId === 'node' ? 'Minnex Node' : 'Minnex Photos');
-    var displayFile = (info && info.filename) || filename || (appId === 'node' ? 'Minnex.Node-windows.exe' : 'Minnex.Photos-windows.exe');
+    var productName =
+      (info && info.productName) ||
+      (appId === 'node' ? 'Minnex Node' : appId === 'study' ? 'Minnex Study' : 'Minnex Photos');
+    var displayFile =
+      (info && info.filename) ||
+      filename ||
+      (appId === 'node'
+        ? 'Minnex.Node-windows.exe'
+        : appId === 'study'
+          ? 'Minnex.Study-windows.exe'
+          : 'Minnex.Photos-windows.exe');
     var metaText = info && info.sizeLabel ? (displayFile + ' · ' + info.sizeLabel) : displayFile;
 
     confirmBtn.href = url;
@@ -254,7 +276,7 @@ export function windowsDownloadModalScript(releases, { enhanceHomeCta = false, n
       return;
     }
 
-    var match = pathname.match(/^\\/dl\\/(photos|node)\\/([^/]+\\.exe)$/i);
+    var match = pathname.match(/^\\/dl\\/(photos|node|study)\\/([^/]+\\.exe)$/i);
     if (!match) return;
     ev.preventDefault();
     openModal(link.href, link, match[1].toLowerCase(), match[2]);

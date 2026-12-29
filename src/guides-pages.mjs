@@ -21,6 +21,7 @@ import { renderPairingSectionHtml, renderPairingSectionMd } from './pairing-guid
 
 const BRAND_MAP = {
   photos: 'minnex.photos',
+  study: 'minnex.study',
   node: 'minnex.node',
   user: 'minnex.user',
   core: 'minnex.core',
@@ -92,9 +93,9 @@ function parseInline(str) {
       }
     }
 
-    // 2. Brand mark {{photos|node|user|core}}
+    // 2. Brand mark {{photos|study|node|user|core}}
     if (text[i] === '{' && text[i + 1] === '{') {
-      const m = text.slice(i).match(/^\{\{(photos|node|user|core)\}\}/);
+      const m = text.slice(i).match(/^\{\{(photos|study|node|user|core)\}\}/);
       if (m) {
         flush();
         nodes.push({ type: 'brand', app: m[1] });
@@ -379,21 +380,22 @@ export function pageGuidesHub() {
     const links = [];
     if (app.hubPath && app.hubPath !== '/guides/') {
       links.push(
-        app.id === 'photos'
+        app.id === 'photos' || app.id === 'study'
           ? `<a class="text-link" href="${esc(app.hubPath)}">All ${brandApp(app.brand)} guides &#8594;</a>`
           : `<a class="text-link" href="${esc(app.hubPath)}">Explore ${brandApp(app.brand)} &#8594;</a>`,
       );
     }
     if (app.faqPath) {
       links.push(
-        app.id === 'photos'
+        app.id === 'photos' || app.id === 'study'
           ? `<a class="text-link" href="${esc(app.faqPath)}">${brandApp(app.brand)} FAQ &#8594;</a>`
           : `<a class="text-link" href="${esc(app.faqPath)}">General FAQ &#8594;</a>`,
       );
     }
+    const kicker = app.kicker || (app.id === 'photos' ? 'Photo & Video Library' : 'Shared Local AI Engine');
     return `<section class="section" id="app-${esc(app.id)}">
   <div class="section-head">
-    <span class="kicker">${app.id === 'photos' ? 'Photo & Video Library' : 'Shared Local AI Engine'}</span>
+    <span class="kicker">${esc(kicker)}</span>
     <h2>${brandApp(app.brand)} guides</h2>
     <p>${renderInlineHtml(app.summary)}</p>
   </div>
@@ -431,9 +433,11 @@ export function pageGuidesHub() {
   <p class="lede">${renderInlineHtml(hub.lede)}</p>
   <div class="section-links">
     <a class="text-link" href="/photos/guides/">${brandApp('photos')} guides &#8594;</a>
+    <a class="text-link" href="/study/guides/">${brandApp('study')} guides &#8594;</a>
     <a class="text-link" href="#pairing">Pairing &amp; firewall guide &#8594;</a>
     <a class="text-link" href="/faq/">General FAQ &#8594;</a>
     <a class="text-link" href="/photos/faq/">${brandApp('photos')} FAQ &#8594;</a>
+    <a class="text-link" href="/study/faq/">${brandApp('study')} FAQ &#8594;</a>
   </div>
 </section>
 
@@ -447,7 +451,7 @@ ${renderPairingSectionHtml()}
   <div class="guide-future-band">
     <div>
       <h2>Built for a growing local-first suite</h2>
-      <p>Every guide lives under its own app path (<code>/photos/guides/…</code>, <code>/node/guides/…</code>) so future Minnex apps slot in cleanly alongside existing documentation without breaking links or changing workflows.</p>
+      <p>Every guide lives under its own app path (<code>/photos/guides/…</code>, <code>/study/guides/…</code>, <code>/node/guides/…</code>) so future Minnex apps slot in cleanly alongside existing documentation without breaking links or changing workflows.</p>
     </div>
     <div class="section-links" style="margin-top:0;">
       <a class="text-link" href="/faq/">General FAQ &#8594;</a>
@@ -487,6 +491,7 @@ export function renderGuidesHubMd() {
     '',
     `- [Minnex General FAQ](${SITE_ORIGIN}/faq/) ([Markdown](${SITE_ORIGIN}/faq.md))`,
     `- [minnex.photos FAQ](${SITE_ORIGIN}/photos/faq/) ([Markdown](${SITE_ORIGIN}/photos/faq.md))`,
+    `- [minnex.study FAQ](${SITE_ORIGIN}/study/faq/) ([Markdown](${SITE_ORIGIN}/study/faq.md))`,
     '',
   );
 
@@ -599,7 +604,108 @@ export function renderPhotosGuidesHubMd() {
 }
 
 // ---------------------------------------------------------------------------
-// 3. Individual Guide Pages (/photos/guides/<slug>/ & /node/guides/compute-pool/)
+// 2b. /study/guides/ — minnex.study Guides Index
+// ---------------------------------------------------------------------------
+
+export function pageStudyGuidesHub() {
+  const hub = HUBS.studyGuides;
+  const crumbs = [
+    { label: 'Overview', href: '/' },
+    { label: 'Guides', href: '/guides/' },
+    { label: 'minnex.study', htmlLabel: brandApp('study'), href: '/study/guides/' },
+  ];
+  const studyGuides = getGuidesForApp('study');
+
+  return layout({
+    title: hub.pageTitle,
+    description: hub.description,
+    current: '/guides/',
+    canonicalPath: hub.path,
+    markdownPath: hub.markdownPath,
+    ogTitle: 'minnex.study Guides | Historical atlas, rulers, lineages & reading',
+    ogDescription: hub.description,
+    ogImage: hub.ogImage,
+    ogImageAlt: hub.ogImageAlt,
+    jsonLd: [
+      jsonLdCollectionPage({ name: hub.title, description: hub.description, path: hub.path }),
+      jsonLdBreadcrumbs(crumbs),
+    ],
+    body: `
+<section class="hero hero-guide">
+  ${renderBreadcrumbsHtml(crumbs)}
+  <div class="pills">
+    <span class="pill pill-study"><span class="pill-dot" aria-hidden="true"></span>${brandApp('study')} &#183; Beta</span>
+    <span class="pill"><span class="pill-dot" aria-hidden="true"></span>${studyGuides.length} guides</span>
+  </div>
+  <h1>${brandApp('study')} guides</h1>
+  <p class="lede">${renderInlineHtml(hub.lede)}</p>
+</section>
+
+<section class="section section-tight">
+  <div class="guide-grid">
+    ${studyGuides.map(renderGuideCardHtml).join('\n    ')}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Reference, privacy &amp; questions</h2>
+    <p>Inspect atlas datasets and open licenses, read common questions about offline operation, or explore our local-first privacy guarantees.</p>
+  </div>
+  <div class="guide-grid">
+    <article class="guide-card">
+      <div class="guide-card-kicker">Reference &amp; Answers</div>
+      <h3><a href="/study/faq/">${brandApp('study')} FAQ</a></h3>
+      <p>Atlas data sources and pack sizes, Reign Mode and Lineage graphs, non-Latin parallel texts, plain local Markdown notes, and Beta release details.</p>
+      <a class="guide-card-link" href="/study/faq/">Read FAQ &#8594;</a>
+    </article>
+    <article class="guide-card">
+      <div class="guide-card-kicker">Local Ownership</div>
+      <h3><a href="/privacy/">Privacy &amp; Local Data</a></h3>
+      <p>Zero accounts, zero telemetry, local SQLite and Markdown storage contracts, and transparent open-source licensing across every Minnex app.</p>
+      <a class="guide-card-link" href="/privacy/">Read Privacy &amp; Data &#8594;</a>
+    </article>
+  </div>
+  <div class="section-links">
+    <a class="text-link" href="/study/">&#8592; Back to ${brandApp('study')}</a>
+    <a class="text-link" href="/guides/">All Minnex guides &#8594;</a>
+    <a class="text-link" href="/photos/">Explore ${brandApp('photos')} &#8594;</a>
+    <a class="text-link" href="${esc(hub.markdownPath)}">Markdown view &#8594;</a>
+  </div>
+</section>
+`,
+  });
+}
+
+export function renderStudyGuidesHubMd() {
+  const hub = HUBS.studyGuides;
+  const studyGuides = getGuidesForApp('study');
+
+  const lines = [
+    '# minnex.study Guides',
+    '',
+    renderInlineMd(hub.lede),
+    '',
+    '## Guides',
+    '',
+    ...studyGuides.map(
+      (g) =>
+        `- [${g.title}](${SITE_ORIGIN}${g.path}) ([Markdown](${SITE_ORIGIN}${g.markdownPath})): ${renderInlineMd(g.summary)}`,
+    ),
+    '',
+    '## Related Resources',
+    '',
+    `- [minnex.study Overview](${SITE_ORIGIN}/study/)`,
+    `- [minnex.study FAQ](${SITE_ORIGIN}/study/faq/) ([Markdown](${SITE_ORIGIN}/study/faq.md))`,
+    `- [Privacy & Local Data](${SITE_ORIGIN}/privacy/)`,
+    `- [All Minnex Guides](${SITE_ORIGIN}/guides/) ([Markdown](${SITE_ORIGIN}/guides.md))`,
+    '',
+  ];
+  return lines.join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// 3. Individual Guide Pages (/photos/guides/<slug>/, /study/guides/<slug>/ & /node/guides/compute-pool/)
 // ---------------------------------------------------------------------------
 
 function buildGuideCrumbs(guide) {
@@ -608,6 +714,14 @@ function buildGuideCrumbs(guide) {
       { label: 'Overview', href: '/' },
       { label: 'Guides', href: '/guides/' },
       { label: 'minnex.photos', htmlLabel: brandApp('photos'), href: '/photos/guides/' },
+      { label: guide.shortTitle, href: guide.path },
+    ];
+  }
+  if (guide.app === 'study') {
+    return [
+      { label: 'Overview', href: '/' },
+      { label: 'Guides', href: '/guides/' },
+      { label: 'minnex.study', htmlLabel: brandApp('study'), href: '/study/guides/' },
       { label: guide.shortTitle, href: guide.path },
     ];
   }
@@ -635,6 +749,23 @@ export function pageGuide(guide, releases) {
     .join('\n\n');
 
   const relatedGuides = (guide.related || []).map(getGuideBySlug).filter(Boolean);
+  const allGuidesHref =
+    guide.app === 'photos' ? '/photos/guides/' : guide.app === 'study' ? '/study/guides/' : '/guides/';
+  const allGuidesLabel =
+    guide.app === 'photos'
+      ? `${brandApp('photos')} guides`
+      : guide.app === 'study'
+        ? `${brandApp('study')} guides`
+        : 'guides';
+  const faqHref =
+    guide.app === 'photos' ? '/photos/faq/' : guide.app === 'study' ? '/study/faq/' : '/faq/';
+  const faqLabel =
+    guide.app === 'photos'
+      ? `${brandApp('photos')} FAQ`
+      : guide.app === 'study'
+        ? `${brandApp('study')} FAQ`
+        : 'General FAQ';
+
   const relatedHtml = relatedGuides.length
     ? `<section class="section" aria-label="Related guides">
   <div class="section-head">
@@ -644,14 +775,15 @@ export function pageGuide(guide, releases) {
     ${relatedGuides.map(renderGuideCardHtml).join('\n    ')}
   </div>
   <div class="section-links">
-    <a class="text-link" href="${guide.app === 'photos' ? '/photos/guides/' : '/guides/'}">&#8592; All ${guide.app === 'photos' ? `${brandApp('photos')} guides` : 'guides'}</a>
-    <a class="text-link" href="${guide.app === 'photos' ? '/photos/faq/' : '/faq/'}">${guide.app === 'photos' ? `${brandApp('photos')} FAQ` : 'General FAQ'} &#8594;</a>
+    <a class="text-link" href="${allGuidesHref}">&#8592; All ${allGuidesLabel}</a>
+    <a class="text-link" href="${faqHref}">${faqLabel} &#8594;</a>
     <a class="text-link" href="${esc(guide.markdownPath)}">Plain Markdown (.md) &#8594;</a>
   </div>
 </section>`
     : '';
 
-  const appPillClass = guide.app === 'photos' ? 'pill pill-photos' : 'pill';
+  const appPillClass =
+    guide.app === 'photos' ? 'pill pill-photos' : guide.app === 'study' ? 'pill pill-study' : 'pill';
 
   return layout({
     title: guide.pageTitle,
@@ -741,16 +873,23 @@ export function renderGuideMd(guide) {
 
 export function pageFaq(faq) {
   const isPhotos = faq.id === 'photos';
+  const isStudy = faq.id === 'study';
   const crumbs = isPhotos
     ? [
         { label: 'Overview', href: '/' },
         { label: 'minnex.photos', htmlLabel: brandApp('photos'), href: '/photos/' },
         { label: 'FAQ', href: '/photos/faq/' },
       ]
-    : [
-        { label: 'Overview', href: '/' },
-        { label: 'FAQ', href: '/faq/' },
-      ];
+    : isStudy
+      ? [
+          { label: 'Overview', href: '/' },
+          { label: 'minnex.study', htmlLabel: brandApp('study'), href: '/study/' },
+          { label: 'FAQ', href: '/study/faq/' },
+        ]
+      : [
+          { label: 'Overview', href: '/' },
+          { label: 'FAQ', href: '/faq/' },
+        ];
 
   const jumpLinks =
     faq.categories.length > 1
@@ -791,10 +930,46 @@ export function pageFaq(faq) {
     })),
   );
 
+  const pillClass = isPhotos ? 'pill pill-photos' : isStudy ? 'pill pill-study' : 'pill';
+  const pillLabel = isPhotos ? brandApp('photos') : isStudy ? `${brandApp('study')} &#183; Beta` : 'Minnex Suite';
+  const headingHtml = isPhotos
+    ? `${brandApp('photos')} FAQ`
+    : isStudy
+      ? `${brandApp('study')} FAQ`
+      : esc(faq.title);
+  const footerBand = isStudy
+    ? `<section class="section">
+  <div class="guide-future-band">
+    <div>
+      <h2>Want deeper feature guides for ${brandApp('study')}?</h2>
+      <p>Browse all four guides covering the 12,000-year historical atlas, Reign Mode and royal lineages, parallel reading across scripts with literary journeys, and verified packs with plain local notes.</p>
+    </div>
+    <div class="section-links" style="margin-top:0;">
+      <a class="text-link" href="/study/guides/">${brandApp('study')} guides &#8594;</a>
+      <a class="text-link" href="/study/">Explore ${brandApp('study')} &#8594;</a>
+      <a class="text-link" href="/faq/">General Minnex FAQ &#8594;</a>
+      <a class="text-link" href="${esc(faq.markdownPath)}">Plain Markdown (.md) &#8594;</a>
+    </div>
+  </div>
+</section>`
+    : `<section class="section">
+  <div class="guide-future-band">
+    <div>
+      <h2>Looking for step-by-step setup guides?</h2>
+      <p>Browse standalone guides for syncing phones, exporting Apple Photos, archiving GPS routes and workouts, sharing over Tailscale, and running headless Linux servers.</p>
+    </div>
+    <div class="section-links" style="margin-top:0;">
+      <a class="text-link" href="${isPhotos ? '/photos/guides/' : '/guides/'}">Browse guides &#8594;</a>
+      <a class="text-link" href="${isPhotos ? '/faq/' : '/photos/faq/'}">${isPhotos ? 'General Minnex FAQ' : `${brandApp('photos')} FAQ`} &#8594;</a>
+      <a class="text-link" href="${esc(faq.markdownPath)}">Plain Markdown (.md) &#8594;</a>
+    </div>
+  </div>
+</section>`;
+
   return layout({
     title: faq.pageTitle,
     description: faq.description,
-    current: isPhotos ? '/photos/' : '/guides/',
+    current: isPhotos ? '/photos/' : isStudy ? '/study/' : '/guides/',
     canonicalPath: faq.path,
     markdownPath: faq.markdownPath,
     ogTitle: faq.pageTitle,
@@ -814,29 +989,17 @@ export function pageFaq(faq) {
 <section class="hero hero-guide">
   ${renderBreadcrumbsHtml(crumbs)}
   <div class="pills">
-    <span class="pill${isPhotos ? ' pill-photos' : ''}"><span class="pill-dot" aria-hidden="true"></span>${isPhotos ? brandApp('photos') : 'Minnex Suite'}</span>
+    <span class="${pillClass}"><span class="pill-dot" aria-hidden="true"></span>${pillLabel}</span>
     <span class="pill"><span class="pill-dot" aria-hidden="true"></span>${flatQa.length} answers</span>
   </div>
-  <h1>${isPhotos ? `${brandApp('photos')} FAQ` : esc(faq.title)}</h1>
+  <h1>${headingHtml}</h1>
   <p class="lede">${renderInlineHtml(faq.lede)}</p>
   ${jumpLinks}
 </section>
 
 ${sectionsHtml}
 
-<section class="section">
-  <div class="guide-future-band">
-    <div>
-      <h2>Looking for step-by-step setup guides?</h2>
-      <p>Browse standalone guides for syncing phones, exporting Apple Photos, archiving GPS routes and workouts, sharing over Tailscale, and running headless Linux servers.</p>
-    </div>
-    <div class="section-links" style="margin-top:0;">
-      <a class="text-link" href="${isPhotos ? '/photos/guides/' : '/guides/'}">Browse guides &#8594;</a>
-      <a class="text-link" href="${isPhotos ? '/faq/' : '/photos/faq/'}">${isPhotos ? 'General Minnex FAQ' : `${brandApp('photos')} FAQ`} &#8594;</a>
-      <a class="text-link" href="${esc(faq.markdownPath)}">Plain Markdown (.md) &#8594;</a>
-    </div>
-  </div>
-</section>
+${footerBand}
 `,
   });
 }
