@@ -45,6 +45,8 @@ export function getWindowsNodeAssets(nodeReleases) {
 
 const WIN_SHIELD_SVG = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.2 2.4 3.4v4.3c0 3.4 2.3 6.2 5.6 7.1 3.3-.9 5.6-3.7 5.6-7.1V3.4L8 1.2z" fill="currentColor" opacity="0.22"/><path d="M8 1.8 3 3.8v3.9c0 3.1 2.1 5.6 5 6.4 2.9-.8 5-3.3 5-6.4V3.8L8 1.8z" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M8 1.8v12.3M3 7.6h10" stroke="currentColor" stroke-width="1" opacity="0.65"/></svg>`;
 
+const WIN_INFO_SVG = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.75" r="0.9" fill="currentColor" stroke="none"/></svg>`;
+
 export function renderWindowsDownloadModal(releases) {
   const win = getWindowsPhotosAssets(releases);
   const primary = win.x64 || win.arm64;
@@ -56,18 +58,26 @@ export function renderWindowsDownloadModal(releases) {
 
   return `
 <div class="win-modal-backdrop" id="win-dl-modal" hidden>
-  <div class="win-modal" role="dialog" aria-modal="true" aria-labelledby="win-dl-modal-title" aria-describedby="win-dl-modal-desc" tabindex="-1">
+  <div class="win-modal" role="dialog" aria-modal="true" aria-labelledby="win-dl-modal-title" aria-describedby="win-dl-modal-cert win-dl-modal-desc" tabindex="-1">
     <div class="win-modal-head">
       <div>
         <div class="win-modal-eyebrow">Windows installer</div>
-        <h2 id="win-dl-modal-title">One quick Windows step after downloading</h2>
+        <h2 id="win-dl-modal-title">Why Windows shows a warning &#8212; and how to install</h2>
       </div>
       <button type="button" class="win-modal-close" data-win-modal-close aria-label="Close dialog">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
 
-    <p class="win-modal-lead" id="win-dl-modal-desc">When you open the installer, Windows Defender SmartScreen shows a blue popup. Two quick clicks start the install:</p>
+    <div class="win-modal-note" id="win-dl-modal-cert">
+      <span class="win-modal-note-icon" aria-hidden="true">${WIN_INFO_SVG}</span>
+      <div class="win-modal-note-body">
+        <div class="win-modal-note-title">No Windows code-signing certificate yet</div>
+        <p><span data-win-modal-product>Minnex Photos</span> is a free open-source beta without a paid signing certificate yet, so Windows flags it as unrecognized. Verify downloads via <a href="${esc(checksumsUrl)}" data-win-modal-checksums rel="noopener">SHA-256 checksums</a> on <a href="${esc(releaseUrl)}" data-win-modal-release rel="noopener">GitHub</a>.</p>
+      </div>
+    </div>
+
+    <p class="win-modal-lead" id="win-dl-modal-desc">Because of that, Windows Defender SmartScreen shows a blue popup when you open the installer. Two quick clicks start the install:</p>
 
     <div class="win-ss-grid">
       <div class="win-ss-step">
@@ -127,8 +137,6 @@ export function renderWindowsDownloadModal(releases) {
         <p class="win-ss-caption">Click <strong>Run anyway</strong> to open the <span data-win-modal-product>Minnex Photos</span> installer.</p>
       </div>
     </div>
-
-    <p class="win-modal-note"><span data-win-modal-product>Minnex Photos</span> is a free open-source beta without a paid Windows signing certificate yet. Verify downloads anytime via <a href="${esc(checksumsUrl)}" data-win-modal-checksums rel="noopener">SHA-256 checksums</a> on <a href="${esc(releaseUrl)}" data-win-modal-release rel="noopener">GitHub</a>.</p>
 
     <div class="win-modal-foot">
       <span class="win-modal-file" id="win-dl-file-meta">${esc(defaultMeta)}</span>

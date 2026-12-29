@@ -297,9 +297,39 @@ for (const [label, html] of [
   ['download/index.html', dlHtml],
 ]) {
   assert.ok(html.includes('id="win-dl-modal"'), `${label} missing #win-dl-modal dialog`);
-  assert.ok(html.includes('role="dialog"') && html.includes('aria-modal="true"'), `${label} modal missing dialog ARIA attributes`);
-  assert.ok(html.includes('More info') && html.includes('Run anyway'), `${label} modal missing SmartScreen steps`);
-  assert.ok(html.includes('OK, start download'), `${label} modal missing primary download confirmation button`);
+  const modalStart = html.indexOf('id="win-dl-modal"');
+  const modalEnd = html.indexOf('</main>', modalStart);
+  const modalHtml = modalEnd > modalStart ? html.slice(modalStart, modalEnd) : html.slice(modalStart);
+
+  assert.ok(modalHtml.includes('role="dialog"') && modalHtml.includes('aria-modal="true"'), `${label} modal missing dialog ARIA attributes`);
+  assert.ok(modalHtml.includes('More info') && modalHtml.includes('Run anyway'), `${label} modal missing SmartScreen steps`);
+  assert.ok(modalHtml.includes('OK, start download'), `${label} modal missing primary download confirmation button`);
+
+  // Missing code-signing certificate explanation must appear upfront before SmartScreen bypass steps, with no duplicate footer note
+  const headIdx = modalHtml.indexOf('win-modal-head');
+  const certIdx = modalHtml.indexOf('win-modal-note');
+  const certCopyIdx = modalHtml.indexOf('signing certificate');
+  const lastCertCopyIdx = modalHtml.lastIndexOf('signing certificate');
+  const checksumIdx = modalHtml.indexOf('data-win-modal-checksums');
+  const releaseIdx = modalHtml.indexOf('data-win-modal-release');
+  const leadIdx = modalHtml.indexOf('win-modal-lead');
+  const gridIdx = modalHtml.indexOf('win-ss-grid');
+  const step1Idx = modalHtml.indexOf('Step 1');
+  const moreInfoIdx = modalHtml.indexOf('More info');
+  const runAnywayIdx = modalHtml.indexOf('Run anyway');
+
+  assert.ok(headIdx !== -1 && certIdx !== -1 && certCopyIdx !== -1, `${label} modal missing upfront certificate explanation`);
+  assert.ok(checksumIdx !== -1 && releaseIdx !== -1, `${label} modal missing dynamic checksums/release links`);
+  assert.ok(headIdx < certIdx, `${label} modal certificate explanation should follow header`);
+  assert.ok(certIdx < leadIdx && certCopyIdx < leadIdx, `${label} modal certificate explanation must precede SmartScreen lead`);
+  assert.ok(certCopyIdx < gridIdx && certCopyIdx < step1Idx, `${label} modal certificate explanation must precede Step 1`);
+  assert.ok(certCopyIdx < moreInfoIdx && certCopyIdx < runAnywayIdx, `${label} modal certificate explanation must precede More info / Run anyway`);
+  assert.ok(lastCertCopyIdx < gridIdx, `${label} modal must not duplicate certificate explanation after SmartScreen steps`);
+  assert.equal((modalHtml.match(/class="win-modal-note"/g) || []).length, 1, `${label} modal should render exactly one certificate notice`);
+  assert.ok(
+    (modalHtml.match(/data-win-modal-product/g) || []).length >= 2,
+    `${label} modal should dynamically update product name in both certificate notice and Step 2 caption`,
+  );
 }
 assert.ok(homeHtml.includes('id="home-download-cta"'), 'index.html missing #home-download-cta');
 assert.ok(!dlHtml.includes('platform-card-note'), 'download/index.html should stay uncluttered without inline Windows card notes');

@@ -3285,11 +3285,11 @@ section[id] {
   color: var(--text);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-lg);
-  padding: 26px 28px 24px;
+  padding: 24px 28px 22px;
   box-shadow: 0 24px 64px -16px rgba(15, 12, 8, 0.48), 0 4px 16px rgba(15, 12, 8, 0.16);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 .win-modal-head {
   display: flex;
@@ -3305,9 +3305,9 @@ section[id] {
   margin-bottom: 6px;
 }
 .win-modal-head h2 {
-  font-size: clamp(22px, 2.4vw, 27px);
+  font-size: clamp(21px, 2.3vw, 25px);
   margin: 0;
-  line-height: 1.18;
+  line-height: 1.2;
 }
 .win-modal-close {
   flex-shrink: 0;
@@ -3328,9 +3328,54 @@ section[id] {
   border-color: var(--line-strong);
   color: var(--ink);
 }
+.win-modal-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--surface) 74%, var(--photos-soft));
+  border: 1px solid color-mix(in oklab, var(--photos) 26%, var(--line));
+  border-left: 3px solid var(--photos);
+  margin: 0;
+}
+.win-modal-note-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: var(--photos-ink);
+  display: grid;
+  place-items: center;
+}
+.win-modal-note-body {
+  min-width: 0;
+}
+.win-modal-note-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  margin: 0 0 3px;
+}
+.win-modal-note p {
+  font-size: 13.5px;
+  line-height: 1.52;
+  color: var(--text);
+  margin: 0;
+  max-width: none;
+}
+.win-modal-note a {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration-color: color-mix(in oklab, var(--ink) 45%, transparent);
+}
+.win-modal-note a:hover {
+  text-decoration-color: var(--ink);
+}
 .win-modal-lead {
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 14.5px;
+  line-height: 1.52;
   color: var(--text);
   margin: 0;
   max-width: none;
@@ -3378,6 +3423,7 @@ section[id] {
   box-shadow: 0 8px 20px -10px rgba(0, 45, 92, 0.55);
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-height: 176px;
   font-family: 'Segoe UI', var(--sans);
 }
@@ -3519,20 +3565,6 @@ section[id] {
   font-weight: 600;
 }
 
-.win-modal-note {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--muted);
-  margin: 0;
-  max-width: none;
-  padding: 10px 13px;
-  border-radius: 9px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-.win-modal-note a {
-  color: var(--ink);
-}
 .win-modal-foot {
   display: flex;
   align-items: center;
