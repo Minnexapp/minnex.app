@@ -1733,6 +1733,7 @@ minnex-node pair --allow-compute --computer-name "Studio Workstation"`,
             type: 'ul',
             items: [
               '**Non-Latin scripts built in:** Original polytonic Ancient Greek, Old Norse, Icelandic, Latin, and modern European languages render crisply side by side with clean book, chapter, and section alignment.',
+              '**Color-coded highlights & docked study notes:** Mark passages across original scripts and translations with distinct highlighter colors and keep linked Markdown notes docked right beside the text, with matching color-coded marks and one-click jumps to passages or the atlas.',
               '**Zero cloud required:** Once installed from Library, every edition and its full-text search index live locally on your disk.',
               '**Flexible shelf:** Library includes over 250 public-domain classical epics, histories, chronicles, Norse sagas, travelogues, historical novels, and optional scripture editions—install only the titles and languages you want.',
             ],

@@ -32,7 +32,7 @@ export function pageStudy(studyReleases = null) {
       'Offline 12,000-year historical world atlas, multi-realm reigns, royal lineage graphs, parallel reading across scripts, and plain local study notes. Zero accounts, zero cloud.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading 12,000 years of empires, rulers, and classic works, beside screenshots of Alexander’s 330 BCE journey on the historical world atlas, interactive royal lineage graph, and parallel Greek and English Odyssey.',
+      'minnex.study Beta card reading 12,000 years of empires, rulers, and classic works, beside screenshots of Alexander’s 330 BCE journey on the historical world atlas, interactive royal lineage graph, and parallel Greek and English Odyssey with multi-color highlights and study notes.',
     jsonLd: [
       jsonLdStudySoftwareApp(studyReleases, '/study/'),
       jsonLdBreadcrumbs([
@@ -185,7 +185,7 @@ export function pageStudy(studyReleases = null) {
       <div class="feature-copy" style="margin-bottom:22px;">
         <span class="workflow-step">04 / PARALLEL READING &amp; LITERARY JOURNEYS</span>
         <h3>Compare original scripts and translations side by side, linked to live journeys</h3>
-        <p>Read primary works in original scripts&#8212;Ancient Greek, Old Norse, Icelandic, Latin, and more&#8212;right beside translations with synchronized scrolling. Verified names packs underline people, places, events, and groups directly in the text; clicking any name surfaces cross-book appearances, jumps to the matching century on the atlas, or plots numbered routes (<code>1&#160;&#8594;&#160;2&#160;&#8594;&#160;3&#8230;</code>) with a one-click full-route toggle like Alexander&#8217;s campaign above.</p>
+        <p>Read primary works in original scripts&#8212;Ancient Greek, Old Norse, Icelandic, Latin, and more&#8212;right beside translations with synchronized scrolling, multi-color passage highlights, and docked Markdown study notes. Verified names packs underline people, places, events, and groups directly in the text; clicking any name surfaces cross-book appearances, jumps to the matching century on the atlas, or plots numbered routes (<code>1&#160;&#8594;&#160;2&#160;&#8594;&#160;3&#8230;</code>) with a one-click full-route toggle like Alexander&#8217;s campaign above.</p>
       </div>
       <figure class="app-frame study-frame study-frame-wide">
         <img
@@ -194,9 +194,9 @@ export function pageStudy(studyReleases = null) {
           height="900"
           loading="lazy"
           decoding="async"
-          alt="Minnex Study parallel reading view of Homer’s Odyssey Book 1 with Ancient Greek on the left and Murray’s English translation on the right, underlining Troy, Hyperion, Zeus, Odysseus, Calypso, Ithaca, Poseidon, Ethiopians, Aegisthus, Orestes, and Agamemnon across both scripts"
+          alt="Minnex Study parallel reading view of Homer’s Odyssey Book 1 with Ancient Greek on the left, Murray’s English translation in the center, and a docked Odyssey, Book 1 study note on the right, showing amber, moss green, dusty rose, and sky blue passage highlights paired with color-coded study notes, linked entity chips, and dotted underlines for Troy, Hyperion, Zeus, Odysseus, Calypso, Ithaca, Poseidon, and Ethiopians across both scripts"
         >
-        <figcaption><strong>Parallel reading &#183; Homer&#8217;s <em>Odyssey</em> (Book 1):</strong> Ancient Greek beside Murray&#8217;s English translation with synchronized columns and live entity underlining across both scripts.</figcaption>
+        <figcaption><strong>Parallel reading &#183; Homer&#8217;s <em>Odyssey</em> (Book 1):</strong> Ancient Greek beside Murray&#8217;s English translation with multi-color passage highlights, live entity underlining, and docked color-coded study notes linked to passages and places.</figcaption>
       </figure>
       <div class="section-links study-workflow-link">
         <a class="text-link" href="/study/guides/parallel-reading-and-journeys/">Read the Parallel Reading &amp; Journeys guide &#8594;</a>
