@@ -1,0 +1,165 @@
+{
+  "app": "study",
+  "repo": "ZarK/minnex.study",
+  "channel": "beta",
+  "version": "0.9.0",
+  "tag": "v0.9.0",
+  "publishedAt": "2026-12-31T20:09:21Z",
+  "prerelease": false,
+  "releaseUrl": "https://github.com/ZarK/minnex.study/releases/tag/v0.9.0",
+  "checksumsUrl": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/SHA256SUMS.txt",
+  "syncedFrom": "github-releases-api",
+  "platforms": [
+    {
+      "id": "macos",
+      "name": "macOS",
+      "summary": "Desktop installer for Minnex Study with offline historical world atlas, rulers, royal lineages, parallel reading, and plain local notes.",
+      "assets": [
+        {
+          "label": "Apple Silicon (.dmg)",
+          "arch": "arm64",
+          "format": "dmg",
+          "filename": "Minnex.Study-0.9.0-macos-arm64.dmg",
+          "sizeBytes": 319597648,
+          "sizeLabel": "305 MB",
+          "url": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-macos-arm64.dmg",
+          "primary": true
+        },
+        {
+          "label": "Intel (.dmg)",
+          "arch": "x64",
+          "format": "dmg",
+          "filename": "Minnex.Study-0.9.0-macos-x64.dmg",
+          "sizeBytes": 322628634,
+          "sizeLabel": "308 MB",
+          "url": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-macos-x64.dmg",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "windows",
+      "name": "Windows",
+      "summary": "Desktop installer for Minnex Study with offline historical world atlas, rulers, royal lineages, parallel reading, and plain local notes.",
+      "assets": [
+        {
+          "label": "Windows x64 (.exe)",
+          "arch": "x64",
+          "format": "exe",
+          "filename": "Minnex.Study-0.9.0-windows-x64.exe",
+          "sizeBytes": 283345271,
+          "sizeLabel": "270 MB",
+          "url": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-windows-x64.exe",
+          "primary": true
+        },
+        {
+          "label": "Windows ARM64 (.exe)",
+          "arch": "arm64",
+          "format": "exe",
+          "filename": "Minnex.Study-0.9.0-windows-arm64.exe",
+          "sizeBytes": 271962865,
+          "sizeLabel": "259 MB",
+          "url": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-windows-arm64.exe",
+          "primary": false
+        }
+      ]
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "summary": "Desktop packages for Minnex Study with offline historical world atlas, rulers, royal lineages, parallel reading, and plain local notes.",
+      "assets": [
+        {
+          "label": "Debian / Ubuntu (.deb)",
+          "arch": "x64",
+          "format": "deb",
+          "filename": "Minnex.Study-0.9.0-linux-x64.deb",
+          "sizeBytes": 271763892,
+          "sizeLabel": "259 MB",
+          "url": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-x64.deb",
+          "primary": true
+        },
+        {
+          "label": "Debian / Ubuntu (.deb)",
+          "arch": "arm64",
+          "format": "deb",
+          "filename": "Minnex.Study-0.9.0-linux-arm64.deb",
+          "sizeBytes": 259904940,
+          "sizeLabel": "248 MB",
+          "url": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-arm64.deb",
+          "primary": false
+        },
+        {
+          "label": "Fedora / RHEL (.rpm)",
+          "arch": "x64",
+          "format": "rpm",
+          "filename": "Minnex.Study-0.9.0-linux-x64.rpm",
+          "sizeBytes": 247806185,
+          "sizeLabel": "236 MB",
+          "url": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-x64.rpm",
+          "primary": false
+        },
+        {
+          "label": "Fedora / RHEL (.rpm)",
+          "arch": "arm64",
+          "format": "rpm",
+          "filename": "Minnex.Study-0.9.0-linux-arm64.rpm",
+          "sizeBytes": 236490229,
+          "sizeLabel": "226 MB",
+          "url": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-arm64.rpm",
+          "primary": false
+        },
+        {
+          "label": "AppImage (.AppImage)",
+          "arch": "x64",
+          "format": "AppImage",
+          "filename": "Minnex.Study-0.9.0-linux-x64.AppImage",
+          "sizeBytes": 327666477,
+          "sizeLabel": "312 MB",
+          "url": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-x64.AppImage",
+          "primary": false
+        },
+        {
+          "label": "AppImage (.AppImage)",
+          "arch": "arm64",
+          "format": "AppImage",
+          "filename": "Minnex.Study-0.9.0-linux-arm64.AppImage",
+          "sizeBytes": 324725647,
+          "sizeLabel": "310 MB",
+          "url": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-arm64.AppImage",
+          "primary": false
+        },
+        {
+          "label": "Arch Linux (.pkg.tar.zst)",
+          "arch": "x64",
+          "format": "pkg.tar.zst",
+          "filename": "Minnex.Study-0.9.0-linux-x64.pkg.tar.zst",
+          "sizeBytes": 317907213,
+          "sizeLabel": "303 MB",
+          "url": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-x64.pkg.tar.zst",
+          "primary": false
+        },
+        {
+          "label": "Arch Linux (.pkg.tar.zst)",
+          "arch": "arm64",
+          "format": "pkg.tar.zst",
+          "filename": "Minnex.Study-0.9.0-linux-arm64.pkg.tar.zst",
+          "sizeBytes": 315075780,
+          "sizeLabel": "300 MB",
+          "url": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-arm64.pkg.tar.zst",
+          "primary": false
+        },
+        {
+          "label": "Arch Linux (.PKGBUILD)",
+          "arch": "x64",
+          "format": "PKGBUILD",
+          "filename": "minnex-study-bin.PKGBUILD",
+          "sizeBytes": 932,
+          "sizeLabel": "1 KB",
+          "url": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/minnex-study-bin.PKGBUILD",
+          "primary": false
+        }
+      ]
+    }
+  ]
+}

@@ -33,5 +33,18 @@ export const DOWNLOAD_TARGETS = Object.freeze({
   "node/PKGBUILD-linux-x64": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/PKGBUILD-linux-x64",
   "node/PKGBUILD-linux-arm64": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/PKGBUILD-linux-arm64",
   "node/minnex-node-0.9.1-linux-x64-standalone.tar.gz": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/minnex-node-0.9.1-linux-x64-standalone.tar.gz",
-  "node/minnex-node-0.9.1-linux-arm64-standalone.tar.gz": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/minnex-node-0.9.1-linux-arm64-standalone.tar.gz"
+  "node/minnex-node-0.9.1-linux-arm64-standalone.tar.gz": "https://github.com/ZarK/minnex.node/releases/download/v0.9.1/minnex-node-0.9.1-linux-arm64-standalone.tar.gz",
+  "study/Minnex.Study-0.9.0-macos-arm64.dmg": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-macos-arm64.dmg",
+  "study/Minnex.Study-0.9.0-macos-x64.dmg": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-macos-x64.dmg",
+  "study/Minnex.Study-0.9.0-windows-x64.exe": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-windows-x64.exe",
+  "study/Minnex.Study-0.9.0-windows-arm64.exe": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-windows-arm64.exe",
+  "study/Minnex.Study-0.9.0-linux-x64.deb": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-x64.deb",
+  "study/Minnex.Study-0.9.0-linux-arm64.deb": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-arm64.deb",
+  "study/Minnex.Study-0.9.0-linux-x64.rpm": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-x64.rpm",
+  "study/Minnex.Study-0.9.0-linux-arm64.rpm": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-arm64.rpm",
+  "study/Minnex.Study-0.9.0-linux-x64.AppImage": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-x64.AppImage",
+  "study/Minnex.Study-0.9.0-linux-arm64.AppImage": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-arm64.AppImage",
+  "study/Minnex.Study-0.9.0-linux-x64.pkg.tar.zst": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-x64.pkg.tar.zst",
+  "study/Minnex.Study-0.9.0-linux-arm64.pkg.tar.zst": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/Minnex.Study-0.9.0-linux-arm64.pkg.tar.zst",
+  "study/minnex-study-bin.PKGBUILD": "https://github.com/ZarK/minnex.study/releases/download/v0.9.0/minnex-study-bin.PKGBUILD"
 });
