@@ -50,15 +50,15 @@ export const GUIDE_APPS = [
     brand: 'study',
     name: 'minnex.study',
     heading: 'minnex.study Guides',
-    kicker: 'Historical Atlas, Rulers & Reading · Beta',
+    kicker: 'Historical Atlas, Lineages & Reading · Beta',
     hubPath: '/study/guides/',
     hubMarkdownPath: '/study/guides.md',
     faqPath: '/study/faq/',
     summary:
-      'Deep guides covering the 12,000-year offline historical world atlas, Reign Mode and royal lineage graphs, parallel reading across scripts with literary journeys, and plain local notes with SHA-256 verified open packs in {{study}}.',
+      'Guides covering the 12,000-year historical world atlas, Reign Mode and royal lineage graphs, parallel reading and mapped journeys, and data packs and local notes in {{study}}.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading 12,000 years of empires, rulers, and classic works, beside screenshots of Alexander’s 330 BCE journey on the historical world atlas, interactive royal lineage graph, and parallel Greek and English Odyssey.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
   },
   {
     id: 'node',
@@ -110,12 +110,12 @@ export const HUBS = {
     title: 'minnex.study Guides',
     pageTitle: 'Minnex Study Guides | Minnex',
     description:
-      'In-depth guides for Minnex Study covering the 12,000-year offline historical world atlas, multi-realm reigns and royal lineage graphs, parallel reading across original scripts and literary journeys, and verified open packs with plain local Markdown notes.',
+      'Guides for Minnex Study covering the 12,000-year historical world atlas, rulers and royal lineages, parallel reading and mapped journeys, and data packs with local Markdown notes.',
     lede:
-      'Explore how {{study}} unites twelve millennia of world geography, rulers and dynasties, parallel primary texts, journeys, and plain local Markdown notes on your own computer—completely offline once your chosen packs are installed.',
+      'Guides covering each part of {{study}}: the historical world atlas, rulers and royal lineages, parallel reading and mapped journeys, and local notes and data packs.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading 12,000 years of empires, rulers, and classic works, beside screenshots of Alexander’s 330 BCE journey on the historical world atlas, interactive royal lineage graph, and parallel Greek and English Odyssey.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
   },
 };
 
@@ -1480,72 +1480,72 @@ minnex-node pair --allow-compute --computer-name "Studio Workstation"`,
     path: '/study/guides/historical-atlas/',
     markdownPath: '/study/guides/historical-atlas.md',
     category: 'Atlas & Geography',
-    shortTitle: 'The 12,000-Year Historical World Atlas',
-    title: 'Exploring the 12,000-Year Offline Historical World Atlas',
-    pageTitle: 'Historical World Atlas Guide | Minnex Study Guides',
+    shortTitle: 'Historical World Atlas',
+    title: 'Historical World Atlas',
+    pageTitle: 'Historical World Atlas | Minnex Study Guides',
     description:
-      'How Minnex Study renders 12,000 years of global polities, 1:10m coastlines, terrain relief, historical cities, Pleiades ancient sites, and custom saved map areas completely offline.',
+      'How the historical world atlas in Minnex Study displays polities, 1:10m coastlines, terrain relief, historical cities, period settlement art, Pleiades ancient sites, and saved map areas from 10,000 BCE to today.',
     summary:
-      'Scrub from 10,000 BCE to today across every continent using offline borders, 1:10m coastlines, terrain relief, historical cities through time, Pleiades ancient sites, and saved map areas.',
+      'Browse historical borders, 1:10m coastlines, terrain relief, historical cities, period settlement art, Pleiades ancient sites, and saved map areas from 10,000 BCE to today.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading 12,000 years of empires, rulers, and classic works, beside screenshots of Alexander’s 330 BCE journey on the historical world atlas, interactive royal lineage graph, and parallel Greek and English Odyssey.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
     related: ['rulers-and-lineages', 'parallel-reading-and-journeys', 'library-notes-and-packs'],
     sections: [
       {
         id: 'global-scope',
-        heading: 'Global history across every continent, from 10,000 BCE to today',
+        heading: 'Regions and timeline (10,000 BCE to today)',
         blocks: [
           {
             type: 'p',
-            text: 'The Historical Atlas in {{study}} is global by design. Asian, African, European, North American, Central American, Caribbean, South American, Oceanian, and Mediterranean histories are modeled as equally first-class regions across roughly **12,000 years** of human settlement and statecraft.',
+            text: 'The historical world atlas in {{study}} spans roughly **10,000 BCE to the present** across Asia, Africa, Europe, North and South America, Central America, the Caribbean, Oceania, and the Mediterranean.',
           },
           {
             type: 'p',
-            text: 'Drag the interactive era timeline smoothly year by year, or jump straight to curated era presets—*Early worlds*, *Bronze Age*, *Maurya & Han*, *Rome & Han*, *Tang world*, *Mongol century*, *Inca & Aztec*, *Age of empires*, and *Today*—to compare how distant civilizations evolved in the same century.',
+            text: 'Drag the timeline year by year, or use the period presets (*Early worlds*, *Bronze Age*, *Maurya & Han*, *Rome & Han*, *Tang world*, *Mongol century*, *Inca & Aztec*, *Age of empires*, and *Today*) to compare different parts of the world in the same century.',
           },
         ],
       },
       {
         id: 'polities-and-borders',
-        heading: 'Historical polities, empires & border snapshots',
+        heading: 'Historical polities and borders',
         blocks: [
           {
             type: 'p',
-            text: 'Rather than freezing history into static textbook plates, {{study}} combines open historical boundary datasets so borders shift dynamically as you scrub time:',
+            text: '{{study}} combines open historical boundary datasets so borders update as you move along the timeline:',
           },
           {
             type: 'ul',
             items: [
-              '**Cliopatria historical polities (CC BY 4.0):** Global imperial, royal, and regional boundaries spanning millennia—allowing you to click any highlighted territory to inspect its timeline, capital, rulers, and neighboring powers.',
-              '**Offline OpenHistoricalMap boundaries:** Supplemental historical boundaries packed locally for offline browsing, with an optional live OpenHistoricalMap overlay when you choose to go online.',
-              '**Deep-time context:** ArchaeoGLOBE land-use regions and p3k14c / IntCal20 archaeological radiocarbon snapshots provide grounding for prehistoric and Bronze Age centuries long before written chronicles.',
+              '**Cliopatria (CC BY 4.0):** Imperial, royal, and regional polities across millennia. Selecting a territory opens its dates, capital, rulers, and neighboring states.',
+              '**OpenHistoricalMap:** Local historical boundary packs, with an optional online OpenHistoricalMap overlay in Settings.',
+              '**Prehistoric context:** ArchaeoGLOBE land-use regions and p3k14c / IntCal20 radiocarbon snapshots for prehistoric and Bronze Age centuries.',
             ],
           },
         ],
       },
       {
         id: 'cartographic-craft',
-        heading: 'Globe projection, 1:10m coastlines, rivers & terrain relief',
+        heading: 'Coastlines, rivers, and terrain relief',
         blocks: [
           {
             type: 'p',
-            text: 'At wide continental zoom levels, the atlas renders on a smooth **globe projection** so transcontinental trade routes, Mediterranean basins, and Eurasian empires retain honest proportions. Zooming in transitions smoothly into crisp regional detail:',
+            text: 'The atlas scales from continental views down to regional coastlines and river basins:',
           },
           {
             type: 'dl',
             items: [
               {
-                term: 'Natural Earth physical ground',
-                detail: 'High-detail coastlines (up to 1:10m), lakes, major rivers, and land elevation built for crisp legibility offline.',
+                term: 'Natural Earth physical base',
+                detail: 'Coastlines (up to 1:10m), lakes, major rivers, and land elevation.',
               },
               {
-                term: 'Cartographic craft layers',
-                detail: 'Toggle fine water lines, coastal ripples, graticule lines, subtle land-use shading, and map decals independently to match how much geographical detail you want on screen.',
+                term: 'Map layers',
+                detail: 'Water lines, coastal ripples, graticule lines, land-use shading, and map decals can each be toggled independently.',
               },
               {
-                term: 'Terrain relief & elevation',
-                detail: 'Optional Mapterhorn terrain hillshading brings mountain passes, river basins, and plateaus to life so military campaigns, trade corridors, and settlement patterns make immediate geographic sense.',
+                term: 'Terrain relief',
+                detail: 'Optional Mapterhorn hillshading shows mountain ranges, valleys, and plateaus underneath historical borders.',
               },
             ],
           },
@@ -1553,33 +1553,34 @@ minnex-node pair --allow-compute --computer-name "Studio Workstation"`,
       },
       {
         id: 'cities-and-ancient-sites',
-        heading: 'Historical cities through time & Pleiades ancient sites',
+        heading: 'Historical cities, settlement art, and ancient sites',
         blocks: [
           {
             type: 'p',
-            text: 'Borders tell only half the story without the cities and roads inside them. {{study}} layers three complementary place datasets directly over the active century:',
+            text: 'Four place and visual layers can be shown over the active year:',
           },
           {
             type: 'ul',
             items: [
-              '**Cities through time (Reba et al., CC BY 4.0):** Six thousand years of urban population estimates (3700 BCE–2000 CE, combining Chandler and Modelski catalogs) so major capitals rise and recede accurately as you scrub the timeline.',
-              '**Pleiades ancient places (CC BY):** Scholarly coordinates and historical place names across the ancient Mediterranean, Near East, North Africa, and West Asia.',
-              '**Wikidata worldwide landmarks (CC0 1.0):** Castles, temples, harbors, archaeological sites, and historical centers across every continent.',
+              '**Historical cities (Reba et al., CC BY 4.0):** City locations and population estimates from 3700 BCE to 2000 CE (combining the Chandler and Modelski catalogs).',
+              '**City and settlement art:** Optional period illustrations showing towns and settlements for the era on screen.',
+              '**Pleiades ancient places (CC BY):** Historical place names and coordinates across the ancient Mediterranean, Near East, North Africa, and West Asia.',
+              '**Wikidata landmarks (CC0 1.0):** Castles, temples, harbors, archaeological sites, and historical centers worldwide.',
             ],
           },
         ],
       },
       {
         id: 'saved-areas-and-offline-packs',
-        heading: 'Custom saved map areas & offline tile caching',
+        heading: 'Saved map areas and local packs',
         blocks: [
           {
             type: 'p',
-            text: 'Whenever you frame a region and century you want to revisit—such as the Eastern Mediterranean in 117 CE, Central Asia along the Silk Road in 750 CE, or the Valley of Mexico in 1480 CE—save it as a **Map Area** inside your local `~/Minnex/Study` workspace. Saved areas preserve coordinates, zoom, year, and active layers so you can jump straight back while reading or taking notes.',
+            text: 'Any region and period you return to often (for example, the Eastern Mediterranean in 117 CE, Central Asia in 750 CE, or the Valley of Mexico in 1480 CE) can be saved as a **Map Area** in your `~/Minnex/Study` workspace. A saved area stores its coordinates, zoom level, year, and active layers.',
           },
           {
             type: 'p',
-            text: 'Core vector boundaries, coastlines, rivers, cities, and ancient sites live in SHA-256 verified offline packs installed from **Library**. Optional live overlays (Mapterhorn terrain, NASA GIBS imagery, or live OpenHistoricalMap tiles) cache automatically on disk within a configurable 2 GB LRU budget for reuse offline, and can be switched off completely in **Settings**.',
+            text: 'Borders, coastlines, rivers, cities, and ancient sites are installed from **Library** as local packs checked with SHA-256 checksums. Optional online overlays (Mapterhorn terrain, NASA GIBS imagery, and live OpenHistoricalMap tiles) are cached locally up to a configurable 2 GB limit and can be turned off in **Settings**.',
           },
         ],
       },
@@ -1594,55 +1595,55 @@ minnex-node pair --allow-compute --computer-name "Studio Workstation"`,
     app: 'study',
     path: '/study/guides/rulers-and-lineages/',
     markdownPath: '/study/guides/rulers-and-lineages.md',
-    category: 'Rulers & Dynasties',
+    category: 'Rulers & Lineages',
     shortTitle: 'Rulers, Reign Mode & Royal Lineages',
-    title: 'Following Rulers, Multi-Realm Reigns & Royal Lineage Graphs',
-    pageTitle: 'Rulers, Reign Mode & Lineages Guide | Minnex Study Guides',
+    title: 'Rulers, Reign Mode, and Royal Lineages',
+    pageTitle: 'Rulers, Reign Mode & Royal Lineages | Minnex Study Guides',
     description:
-      'How to follow sovereigns across multi-snapshot border changes, concurrent personal unions, predecessor and successor timelines, and interactive Succession, Descent, and Family graphs in Minnex Study.',
+      'How Reign Mode displays multi-territory reigns, border snapshots, predecessors, and successors alongside Succession, Descent, and Family lineage graphs in Minnex Study.',
     summary:
-      'Enter Reign Mode to watch imperial and royal borders shift across a monarch’s lifetime, inspect concurrent personal unions, and navigate interactive Succession, Descent, and Family graphs.',
+      'Use Reign Mode to follow border changes and personal unions during a ruler’s reign, and browse Succession, Descent, and Family graphs.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading 12,000 years of empires, rulers, and classic works, beside screenshots of Alexander’s 330 BCE journey on the historical world atlas, interactive royal lineage graph, and parallel Greek and English Odyssey.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
     related: ['historical-atlas', 'parallel-reading-and-journeys', 'library-notes-and-packs'],
     sections: [
       {
         id: 'entering-reign-mode',
-        heading: 'Stepping into Reign Mode from the atlas or lineage graph',
+        heading: 'Using Reign Mode',
         blocks: [
           {
             type: 'p',
-            text: 'History is easiest to understand when borders and people stay connected. Selecting any monarch, emperor, caliph, shogun, or dynastic leader—whether from an atlas polity drawer, a text passage, or the **Lineage** workspace—activates **Reign Mode** directly on the Historical Atlas.',
+            text: 'Selecting a ruler from a territory panel on the atlas, a link in a text, or the **Lineage** view opens **Reign Mode**.',
           },
           {
             type: 'p',
-            text: 'Reign Mode focuses the map around that sovereign’s lifetime and titles, displaying a calm top ruler navigation bar, highlighted imperial or royal territories, surrounding neighboring powers for context, and a docked right-hand ruler drawer with biographical facts, capitals, and lineage shortcuts.',
+            text: 'The map focuses on the territories that person ruled during their lifetime. A top bar moves to their predecessor or successor, neighboring states remain labeled for context, and a side panel shows dates, capitals, and lineage links.',
           },
         ],
       },
       {
         id: 'multi-snapshot-borders',
-        heading: 'Following multi-snapshot border changes & Reign timeline stepping',
+        heading: 'Border snapshots during a reign',
         blocks: [
           {
             type: 'p',
-            text: 'Long reigns rarely kept static frontiers. When a ruler conquered provinces, signed treaties, or partitioned lands, **Reign Mode** switches the bottom timeline bar into **Reign** mode with visible snapshot markers for each recorded border phase during their rule:',
+            text: 'When recorded borders changed during a reign, the bottom timeline switches to **Reign** mode with markers for each border snapshot:',
           },
           {
             type: 'steps',
             items: [
               {
-                title: 'Inspect each border snapshot across the reign',
-                text: 'Click or step across the snapshot dots along the Reign timeline to watch territories expand or contract while keeping the ruler focused on screen.',
+                title: 'Step through border snapshots',
+                text: 'Select the markers on the Reign timeline to view how borders expanded or contracted during that reign.',
               },
               {
-                title: 'Compare against neighboring empires',
-                text: 'Surrounding polities remain labeled in muted context so you immediately see which rival dynasties bordered the realm in that exact year.',
+                title: 'View neighboring states',
+                text: 'Surrounding polities stay labeled in muted colors so adjacent powers remain visible for that year.',
               },
               {
-                title: 'Step straight to predecessors and successors',
-                text: 'Use the **Predecessor** and **Successor** controls in the top ruler bar to walk forward or backward through an imperial line—watching borders evolve across centuries without losing your place on the map.',
+                title: 'Move to predecessors and successors',
+                text: 'Use the **Predecessor** and **Successor** controls in the top bar to walk backward or forward through a line of rulers.',
               },
             ],
           },
@@ -1650,50 +1651,50 @@ minnex-node pair --allow-compute --computer-name "Studio Workstation"`,
       },
       {
         id: 'personal-unions',
-        heading: 'Concurrent realms & multi-crown personal unions',
+        heading: 'Concurrent realms and personal unions',
         blocks: [
           {
             type: 'p',
-            text: 'Medieval and early modern sovereigns frequently ruled several distinct kingdoms, duchies, or counties at the same time. Instead of collapsing those titles into a single modern country label, {{study}} highlights **every concurrent realm** a ruler held simultaneously in the active year.',
+            text: 'Many historical rulers governed more than one kingdom, duchy, or county at the same time. {{study}} highlights all concurrent realms held by a ruler in the selected year.',
           },
           {
             type: 'p',
-            text: 'The ruler drawer lists each concurrent title alongside its active reign dates, plus birthplace and death-place markers pinned directly on the atlas—making complex personal unions across Europe, the Middle East, and Asia effortless to follow at a glance.',
+            text: 'The side panel lists each concurrent title with its reign dates, and marks the ruler’s birthplace and death place on the map when known.',
           },
         ],
       },
       {
         id: 'lineage-graphs',
-        heading: 'Interactive Succession, Descent & Family graphs',
+        heading: 'Succession, Descent, and Family graphs',
         blocks: [
           {
             type: 'p',
-            text: 'From any ruler drawer—or directly from the **Lineage** workspace—open an interactive dynastic graph centered on the person you are studying. Three complementary graph modes let you answer different historical questions cleanly:',
+            text: 'From any ruler’s side panel or the **Lineage** tab, you can open a graph centered on that person in three views:',
           },
           {
             type: 'table',
-            headers: ['Graph mode', 'What it shows', 'Best used when…'],
+            headers: ['View', 'What it shows', 'Useful for…'],
             rows: [
               [
                 '**Succession**',
-                'Direct throne-to-throne chains of predecessors and successors across a polity or imperial office',
-                'Tracing who held an office or crown in order, even when rule passed across competing dynasties or usurpers',
+                'Chain of predecessors and successors for a polity or office',
+                'Following who held a crown or office in order, including changes of dynasty',
               ],
               [
                 '**Descent**',
-                'Multi-generation parent-to-child dynastic trees flowing cleanly across branches and cadet houses',
-                'Following how an imperial or royal family expanded across generations and branched into neighboring realms',
+                'Multi-generation parent-to-child trees across branches',
+                'Tracing how a royal family expanded across generations and cadet houses',
               ],
               [
                 '**Family**',
-                'Immediate and extended kinship around the selected figure—parents, spouses, siblings, and children—with cross-house marriage ties',
-                'Understanding political alliances, marriage treaties, succession crises, and intersecting royal houses',
+                'Parents, spouses, siblings, children, and marriage ties around the selected person',
+                'Seeing immediate kinship, marriages, and links between ruling houses',
               ],
             ],
           },
           {
             type: 'p',
-            text: 'Graphs arrange themselves smoothly with spring-organized layouts so dense multi-generation dynasties stay legible without overlapping labels. Click any node to inspect parents, spouses, children, and reign dates in the right-hand card, then click **Explore reign on map** to jump straight back to that ruler’s borders on the Historical Atlas.',
+            text: 'Select any node to view parents, spouses, children, and reign dates in the side panel, then select **Explore reign on map** to open their territories on the atlas.',
           },
         ],
       },
@@ -1710,62 +1711,62 @@ minnex-node pair --allow-compute --computer-name "Studio Workstation"`,
     markdownPath: '/study/guides/parallel-reading-and-journeys.md',
     category: 'Reading & Journeys',
     shortTitle: 'Parallel Reading & Literary Journeys',
-    title: 'Parallel Reading Across Original Scripts & Literary Journeys on the Atlas',
-    pageTitle: 'Parallel Reading & Journeys Guide | Minnex Study Guides',
+    title: 'Parallel Reading and Literary Journeys',
+    pageTitle: 'Parallel Reading & Literary Journeys | Minnex Study Guides',
     description:
-      'Compare original scripts and translations side by side with synchronized scrolling, live TEI P5 / Linked Places entity highlighting, cross-book appearances, and era-accurate numbered journey maps.',
+      'Read editions side by side across scripts with synchronized scrolling, color-coded highlights, docked Markdown notes, indexed people and places, and mapped journey routes.',
     summary:
-      'Read Ancient Greek, Old Norse, Icelandic, Latin, and modern translations side by side with live person and place highlighting, cross-book links, and simplified forward vs full journey routes on historical borders.',
+      'Compare original scripts and translations side by side, keep Markdown notes beside the text, follow indexed names across works, and view numbered journey routes on historical borders.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading 12,000 years of empires, rulers, and classic works, beside screenshots of Alexander’s 330 BCE journey on the historical world atlas, interactive royal lineage graph, and parallel Greek and English Odyssey.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
     related: ['historical-atlas', 'rulers-and-lineages', 'library-notes-and-packs'],
     sections: [
       {
         id: 'parallel-columns',
-        heading: 'Comparing original scripts & translations side by side',
+        heading: 'Reading editions side by side',
         blocks: [
           {
             type: 'p',
-            text: 'Translations inevitably interpret idioms, place names, and nuance. In **Reading**, you can open two or more editions of the same work side by side with synchronized navigation—for example, Homer’s *Odyssey* in Ancient Greek right next to Murray’s or Butler’s English translation, an Old Norse Edda or Icelandic saga beside Norwegian or English, or Latin histories paired with modern editions.',
+            text: 'In **Reading**, you can open two or more editions of the same work side by side with synchronized scrolling. Parallel editions in the catalog include Homer’s *Odyssey* (Ancient Greek and English), *Beowulf* (Old English and English), *Eiríks saga rauða* (Old Norse, Norwegian, and English), Latin histories with translations, and *The Bible*.',
           },
           {
             type: 'ul',
             items: [
-              '**Non-Latin scripts built in:** Original polytonic Ancient Greek, Old Norse, Icelandic, Latin, and modern European languages render crisply side by side with clean book, chapter, and section alignment.',
-              '**Color-coded highlights & docked study notes:** Mark passages across original scripts and translations with distinct highlighter colors and keep linked Markdown notes docked right beside the text, with matching color-coded marks and one-click jumps to passages or the atlas.',
-              '**Zero cloud required:** Once installed from Library, every edition and its full-text search index live locally on your disk.',
-              '**Flexible shelf:** Library includes over 250 public-domain classical epics, histories, chronicles, Norse sagas, travelogues, historical novels, and optional scripture editions—install only the titles and languages you want.',
+              '**Original scripts and translations:** Editions in Ancient Greek, Old English, Old Norse, Icelandic, Latin, Norwegian, and English align by book, chapter, and section.',
+              '**Highlights and docked notes:** Highlight passages in multiple colors and keep Markdown notes docked beside the text, linked to specific passages and places.',
+              '**Local storage and search:** Installed texts and full-text search indexes are stored locally on disk.',
+              '**Catalog of 254 public-domain works:** Includes classical epics, ancient and medieval histories, Norse and Icelandic sagas, chronicles, travel accounts (such as Arrian’s *Anabasis of Alexander* and *Marco Polo*), historical novels, and public-domain editions of *The Bible*. Install only the titles and languages you want.',
             ],
           },
         ],
       },
       {
         id: 'entity-highlighting',
-        heading: 'Live entity highlighting & cross-book appearances',
+        heading: 'Indexed names and cross-book appearances',
         blocks: [
           {
             type: 'p',
-            text: 'Supported works pair with verified **names packs** (also exported and validated against **TEI P5** and **World Historical Gazetteer Linked Places Format** standards). Rather than cluttering pages with pop-ups or shipping copyrighted commentary, names packs calmly underline recurring **people**, **places**, **events**, and **groups** directly in the text.',
+            text: 'Works in the catalog pair with **names packs** (validated against TEI P5 and Linked Places Format schemas) that underline recurring **people**, **places**, **events**, and **groups** in the text.',
           },
           {
             type: 'p',
-            text: 'Clicking any underlined name—such as *Odysseus*, *Troy*, *Ithaca*, *Alexander*, or *Babylon*—opens an integrated context drawer showing:',
+            text: 'Selecting an underlined name (such as *Odysseus*, *Troy*, *Ithaca*, *Alexander*, or *Babylon*) opens a context drawer showing:',
           },
           {
             type: 'steps',
             items: [
               {
-                title: 'Cross-book appearances across your library',
-                text: 'See every other chapter or installed work that mentions the same historical figure, city, or people group, and jump straight to those passages.',
+                title: 'Appearances across installed works',
+                text: 'Lists other chapters and installed books that mention the same person, place, or group, with links to those passages.',
               },
               {
-                title: 'One-click jump to the Historical Atlas',
-                text: 'Open the place directly on the map tuned to the century of the work you are reading, with contemporary borders and nearby ancient sites already visible.',
+                title: 'View on the Historical Atlas',
+                text: 'Centers the map on that place in the period of the work you are reading, with borders and nearby ancient sites visible.',
               },
               {
-                title: 'Optional external reference previews',
-                text: 'When online and enabled in Settings, preview the linked Wikipedia, Wikidata, Pleiades, or Seshat entry right beside the text without opening a browser tab.',
+                title: 'Optional reference previews',
+                text: 'When online and enabled in Settings, loads the linked Wikipedia, Wikidata, Pleiades, or Seshat summary inside the drawer.',
               },
             ],
           },
@@ -1773,26 +1774,26 @@ minnex-node pair --allow-compute --computer-name "Studio Workstation"`,
       },
       {
         id: 'literary-journeys',
-        heading: 'Tracing literary & historical journeys on era-accurate borders',
+        heading: 'Mapped journeys from historical texts',
         blocks: [
           {
             type: 'p',
-            text: 'Campaigns, voyages, and chronicles make far more sense when you can see the terrain and empires the travelers actually crossed. In **People & places**, selecting a documented or literary journey plots the route straight onto the **Historical Atlas** at the exact era of the narrative—such as Alexander the Great’s march from Asia Minor and Egypt through Babylon into Persia and India over 330 BCE borders, or Odysseus’s Mediterranean voyage.',
+            text: 'In **People & places**, selecting a historical campaign or literary voyage plots its numbered stops on the **Historical Atlas** over the borders of that period. Examples include Alexander’s campaign from Arrian’s *Anabasis* around 330 BCE, *Marco Polo*, and Odysseus’s voyage in the Mediterranean.',
           },
           {
             type: 'dl',
             items: [
               {
-                term: 'Simplified forward numbered routes',
-                detail: 'By default, {{study}} condenses repeated backtracking into a clean, readable forward sequence (`1 → 2 → 3…`) so the sweep of a campaign or voyage is immediately clear at a glance.',
+                term: 'Simplified route (default)',
+                detail: 'Condenses repeated backtracking into a numbered forward route (`1 → 2 → 3…`).',
               },
               {
-                term: 'Full-route toggle',
-                detail: 'Need every single mention, detour, and return leg recorded in the text? Flip the **Full route** toggle to expand every geographic mention along the chronology.',
+                term: 'Full route',
+                detail: 'Turn on **Full route** to display every geographic mention and detour in order.',
               },
               {
-                term: 'Passage-linked stops',
-                detail: 'Every numbered waypoint stays linked directly back to the exact book and passage where it appears—click any stop on the map to read the source lines right beside the geography.',
+                term: 'Passage links',
+                detail: 'Each numbered stop links back to the book and passage where it appears. Selecting a stop on the map opens those lines.',
               },
             ],
           },
@@ -1809,118 +1810,118 @@ minnex-node pair --allow-compute --computer-name "Studio Workstation"`,
     app: 'study',
     path: '/study/guides/library-notes-and-packs/',
     markdownPath: '/study/guides/library-notes-and-packs.md',
-    category: 'Library, Notes & Automation',
+    category: 'Packs, Notes & Tools',
     shortTitle: 'Library Packs, Local Notes & CLI/MCP',
-    title: 'Selective SHA-256 Open Packs, Plain Local Notes & CLI/MCP Automation',
-    pageTitle: 'Library Packs, Notes & CLI/MCP Guide | Minnex Study Guides',
+    title: 'Library Packs, Local Notes, and CLI/MCP',
+    pageTitle: 'Library Packs, Notes & CLI/MCP | Minnex Study Guides',
     description:
-      'How Minnex Study verifies open text and atlas packs with SHA-256 hashes, preserves upstream licenses, keeps your highlights and Markdown notes in ~/Minnex/Study, enforces opt-in online previews, and exposes a local CLI, HTTP API, and MCP server.',
+      'How Library manages modular public-domain text and map packs with SHA-256 checksums, where Markdown notes and SQLite data are stored in ~/Minnex/Study, what uses the network, and how the local CLI, HTTP API, and MCP server work.',
     summary:
-      'Install only the public-domain works and open map datasets you want with SHA-256 verification, keep plain local Markdown notes in ~/Minnex/Study, control online lookups strictly, and automate via local CLI, HTTP, and MCP.',
+      'Install public-domain works and historical map datasets selectively, store Markdown notes locally in ~/Minnex/Study, configure optional online lookups, and script via CLI, HTTP, and MCP.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading 12,000 years of empires, rulers, and classic works, beside screenshots of Alexander’s 330 BCE journey on the historical world atlas, interactive royal lineage graph, and parallel Greek and English Odyssey.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
     related: ['historical-atlas', 'rulers-and-lineages', 'parallel-reading-and-journeys'],
     sections: [
       {
         id: 'selective-library',
-        heading: 'Building your offline shelf selectively in Library',
+        heading: 'Installing packs from Library',
         blocks: [
           {
             type: 'p',
-            text: '{{study}} never forces a giant monolithic download. Open **Library** to pick only the historical atlas layers, gazetteers, and public-domain works you actually want—spanning classical epics, ancient and medieval histories, Norse and Icelandic sagas, chronicles, expedition travelogues, historical novels, and optional scripture editions.',
+            text: 'In **Library**, you choose which historical atlas layers, gazetteers, and public-domain works to install. The catalog has 254 public-domain works with indexed people and places, along with historical borders, terrain packs, period city and settlement art, and royal lineage data.',
           },
           {
             type: 'p',
-            text: 'Before any download starts, Library displays the exact upstream publisher, pinned version, license terms, download size, and required disk space. Every file is verified against a pinned **SHA-256** checksum before entering your local pack store, and packs can be removed anytime to reclaim space without touching your personal notes or highlights.',
+            text: 'Before downloading, Library lists the publisher, version, license, download size, and disk space needed. Downloads are checked against a SHA-256 checksum before installation, and packs can be removed later without affecting your notes or highlights.',
           },
         ],
       },
       {
         id: 'open-data-licenses',
-        heading: 'Upstream open-data sources & transparent attribution',
+        heading: 'Data sources and licenses',
         blocks: [
           {
             type: 'p',
-            text: 'Every map ground, historical border pack, gazetteer, and names pack in {{study}} comes from verifiable public-domain or open-licensed scholarship, preserving full attribution directly inside the app:',
+            text: 'Maps, historical borders, gazetteers, and names packs come from public-domain and open-licensed datasets, with attribution listed inside the application:',
           },
           {
             type: 'table',
             headers: ['Dataset / Standard', 'Role in Minnex Study', 'License'],
             rows: [
               ['**Natural Earth**', '1:10m–50m coastlines, land, lakes, rivers, and physical base', 'Public Domain'],
-              ['**Cliopatria**', 'Global historical polities and shifting borders across millennia', 'CC BY 4.0'],
-              ['**OpenHistoricalMap**', 'Offline boundary layers, map lettering, and optional live historical overlay', 'CC0 1.0 (style) / CC0 & ODbL (tiles)'],
+              ['**Cliopatria**', 'Historical polities and shifting borders across millennia', 'CC BY 4.0'],
+              ['**OpenHistoricalMap**', 'Local boundary layers, map lettering, and optional live historical overlay', 'CC0 1.0 (style) / CC0 & ODbL (tiles)'],
               ['**Pleiades 4.1**', 'Ancient Mediterranean, Near Eastern, and West Asian places', 'CC BY'],
-              ['**Reba et al. (2016)**', '6,000 years of historical city coordinates & populations (3700 BCE–2000 CE)', 'CC BY 4.0'],
+              ['**Reba et al. (2016)**', 'Historical city coordinates and population estimates (3700 BCE–2000 CE)', 'CC BY 4.0'],
               ['**Wikidata**', 'Rulers, dynasties, realms, landmarks, and historical person identifiers', 'CC0 1.0'],
-              ['**ArchaeoGLOBE & p3k14c**', 'Deep-time land use and archaeological radiocarbon context', 'CC0 / CC BY 4.0'],
+              ['**ArchaeoGLOBE & p3k14c**', 'Prehistoric land use and archaeological radiocarbon context', 'CC0 / CC BY 4.0'],
               ['**Mapterhorn & NASA GIBS**', 'Optional online hillshade relief and satellite composites (cached locally)', 'Open attribution'],
-              ['**TEI P5 & Linked Places Format**', 'Schema validation for open work names packs', 'CC BY 3.0 / BSD'],
+              ['**TEI P5 & Linked Places Format**', 'Schema validation for work names packs', 'CC BY 3.0 / BSD'],
             ],
           },
         ],
       },
       {
         id: 'local-storage-and-notes',
-        heading: 'Plain Markdown notes & open SQLite inside `~/Minnex/Study`',
+        heading: 'Local storage in `~/Minnex/Study`',
         blocks: [
           {
             type: 'p',
-            text: 'Your highlights, study lists, collections, reading progress, saved map areas, and personal notes belong in plain local files you control forever. {{study}} follows the shared Minnex storage contract so backing up your irreplaceable work is simple:',
+            text: 'Highlights, study lists, collections, reading progress, saved map areas, and Markdown notes are stored as local files in `~/Minnex/Study`:',
           },
           {
             type: 'table',
-            headers: ['Storage class', 'Location', 'Backup advice'],
+            headers: ['Folder', 'Location', 'Backup advice'],
             rows: [
               [
-                '**Personal workspace** (plain Markdown notes, highlights, collections, study lists, reading state, saved map areas)',
+                '**Personal workspace** (Markdown notes, highlights, collections, reading lists, saved map areas)',
                 '`~/Minnex/Study` (`%USERPROFILE%\\Minnex\\Study` on Windows)',
-                '**Back this up.** Small, human-readable, irreplaceable user state.',
+                'Back up this folder. Holds your notes and workspace state.',
               ],
               [
-                '**Installed open packs** (books, names packs, historical borders, gazetteers)',
+                '**Installed packs** (works, names packs, borders, gazetteers, period art)',
                 'Shared Minnex pack store (`MINNEX_PACKS_DIR` or OS default)',
-                '**Skip backup.** Re-downloadable and SHA-256 verified anytime.',
+                'Can be skipped in backups and re-downloaded from Library.',
               ],
               [
-                '**Derived indexes & map tile cache**',
+                '**Search indexes & map tile cache**',
                 '`~/Library/Caches/Minnex/Study`, `%LOCALAPPDATA%\\Minnex\\Study\\Cache`, or `~/.cache/minnex/study`',
-                '**Disposable.** Capped at 2 GB LRU and rebuilt automatically.',
+                'Capped at 2 GB and rebuilt automatically.',
               ],
             ],
           },
           {
             type: 'p',
-            text: 'Uninstalling {{study}} never deletes `~/Minnex/Study`. You can open your Markdown notes in any text editor, commit them to a private Git repository, or include them in your ordinary disk backups.',
+            text: 'Uninstalling {{study}} leaves `~/Minnex/Study` untouched. Markdown notes can be opened in any text editor or included in standard backups.',
           },
         ],
       },
       {
         id: 'opt-in-online-previews',
-        heading: 'Strict opt-in online previews & zero telemetry',
+        heading: 'Network access and optional online features',
         blocks: [
           {
             type: 'p',
-            text: 'Out of the box, {{study}} has no user accounts, no cloud sync, no analytics, and no crash reporting. Network requests happen strictly when you trigger or enable a specific option:',
+            text: '{{study}} does not require an account and sends no analytics or crash reports. Network access is used only for:',
           },
           {
             type: 'ul',
             items: [
-              '**Library installs & updates:** Only when you install or update packs you select in Library.',
-              '**Source previews:** Opening an external **Wikipedia**, **Wikidata**, **Pleiades**, or **Seshat** preview fetches only that public entry; turn off in **Settings** for zero external lookups.',
-              '**Optional live map layers:** Online Mapterhorn terrain, NASA GIBS imagery, and live OpenHistoricalMap overlays can be disabled completely in **Settings** for 100% air-gapped offline study.',
+              '**Library downloads:** Installing or updating works and map layers you select in Library.',
+              '**Optional reference previews:** Looking up a Wikipedia, Wikidata, Pleiades, or Seshat summary inside the drawer (can be disabled in **Settings**).',
+              '**Optional online map layers:** Mapterhorn terrain, NASA GIBS satellite imagery, and live OpenHistoricalMap tiles (can also be disabled in **Settings**).',
             ],
           },
         ],
       },
       {
         id: 'cli-http-mcp',
-        heading: 'Built-in CLI, loopback HTTP API & local MCP server',
+        heading: 'CLI, loopback HTTP API, and local MCP server',
         blocks: [
           {
             type: 'p',
-            text: 'Every study operation available to scripts or local assistants is exposed as a typed capability over three local interfaces bound strictly to loopback (`127.0.0.1`) with per-session tokens—matching {{photos}} and {{user}}:',
+            text: 'For scripting and local tools, {{study}} includes a CLI, a loopback HTTP API (`127.0.0.1`) with per-session bearer tokens, and a stdio MCP server:',
           },
           {
             type: 'code',
@@ -1937,7 +1938,7 @@ minnex-study mcp`,
           },
           {
             type: 'p',
-            text: 'When the desktop app is closed, `minnex-study call` starts a temporary local server for the request and exits cleanly, while `minnex-study mcp` automatically stops after a brief idle period so the desktop app can reopen your data folder without lock conflicts.',
+            text: 'When the desktop app is closed, `minnex-study call` starts a temporary local server for the command and exits. `minnex-study mcp` stops automatically after an idle timeout so the desktop app can reopen the data folder without lock conflicts.',
           },
         ],
       },
@@ -2216,134 +2217,133 @@ export const FAQS = {
     title: 'minnex.study FAQ',
     pageTitle: 'Minnex Study FAQ | Minnex',
     description:
-      'Frequently asked questions about minnex.study: historical world atlas data sources, rulers and royal lineages, non-Latin parallel reading and journeys, offline operation, pack sizes, local Markdown notes, privacy, and Beta release details.',
+      'Common questions about minnex.study: historical atlas coverage, datasets, pack sizes, rulers and lineages, parallel reading and journeys, local storage, network use, and downloads.',
     lede:
-      'Answers about how {{study}} models 12,000 years of world history, connects rulers and royal lineages to shifting borders, handles parallel reading across scripts and literary journeys, stores plain local Markdown notes, and works offline. See also the [minnex.study guides](/study/guides/) and the [Minnex General FAQ](/faq/).',
+      'Common questions about the historical world atlas, rulers and royal lineages, parallel reading and journeys, local notes, and Beta downloads in {{study}}. See also the [minnex.study guides](/study/guides/) and the [Minnex General FAQ](/faq/).',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading 12,000 years of empires, rulers, and classic works, beside screenshots of Alexander’s 330 BCE journey on the historical world atlas, interactive royal lineage graph, and parallel Greek and English Odyssey.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
     categories: [
       {
         id: 'atlas-and-sources',
-        heading: 'Historical Atlas, Data Sources & Pack Sizes',
+        heading: 'Historical Atlas & Data Sources',
         items: [
           {
-            question: 'What regions and centuries does the Historical World Atlas cover?',
+            question: 'What regions and periods does the atlas cover?',
             paragraphs: [
-              'The atlas spans roughly **10,000 BCE to today** and treats every world region equally: Asia, Africa, Europe, North and South America, Central America, the Caribbean, Oceania, and the Mediterranean are all first-class parts of the timeline.',
-              'At wide zoom it renders on a curved globe projection; zooming in reveals 1:10m coastlines, rivers, terrain relief, Cliopatria and OpenHistoricalMap borders, historical cities through time (3700 BCE–2000 CE), Pleiades ancient places, and worldwide Wikidata landmarks. See the [Historical World Atlas guide](/study/guides/historical-atlas/).',
+              'The atlas spans roughly **10,000 BCE to today** across Asia, Africa, Europe, North and South America, Central America, the Caribbean, Oceania, and the Mediterranean.',
+              'It combines 1:10m Natural Earth coastlines and rivers, terrain relief, Cliopatria and OpenHistoricalMap borders, historical cities (3700 BCE–2000 CE), period city and settlement art, Pleiades ancient places, and Wikidata landmarks. See the [Historical World Atlas guide](/study/guides/historical-atlas/).',
             ],
           },
           {
-            question: 'Where do the historical borders, cities, ancient sites, and lineage datasets come from—and how are they licensed?',
+            question: 'Where do the historical borders, cities, ancient sites, and lineage datasets come from?',
             paragraphs: [
-              '{{study}} relies on open public-domain and Creative Commons datasets, preserving exact upstream attribution directly inside Library and map credits:',
-              '**Natural Earth** (Public Domain) for coastlines, lakes, rivers, and physical ground; **Cliopatria** (CC BY 4.0) for historical polities and borders; **OpenHistoricalMap** (CC0 style / CC0 & ODbL live tiles) for offline historical boundaries and optional live overlays; **Pleiades** (CC BY) for ancient places; **Reba et al.** (CC BY 4.0) for 6,000 years of historical cities; **Wikidata** (CC0 1.0) for rulers, dynasties, realms, landmarks, and people; and **ArchaeoGLOBE** and **p3k14c / IntCal20** (CC0 / CC BY 4.0) for deep-time context.',
+              'All maps, gazetteers, and lineage datasets come from public-domain and Creative Commons sources, credited inside the app:',
+              '**Natural Earth** (Public Domain) for coastlines, lakes, and rivers; **Cliopatria** (CC BY 4.0) for historical polities and borders; **OpenHistoricalMap** (CC0 / ODbL) for additional historical boundaries; **Pleiades** (CC BY) for ancient places; **Reba et al.** (CC BY 4.0) for historical cities; **Wikidata** (CC0 1.0) for rulers, dynasties, realms, and landmarks; and **ArchaeoGLOBE** and **p3k14c / IntCal20** (CC0 / CC BY 4.0) for prehistoric periods.',
             ],
           },
           {
             question: 'How large are the downloads, and do I have to install everything at once?',
             paragraphs: [
-              'No—every book, names pack, and atlas layer is modular and selective. Before installing anything in **Library**, {{study}} shows exact download size, unpacked disk space, upstream publisher, license, and pinned **SHA-256** checksum.',
-              'Core historical boundaries, cities, ancient sites, and individual public-domain works are lightweight (typically a few megabytes to tens of megabytes per pack), while optional online terrain and satellite tiles cache locally within a configurable 2 GB LRU budget. You can remove installed packs anytime without deleting your personal notes.',
+              'No. Works, names packs, and atlas layers are downloaded individually in **Library**, which lists the download size, disk space needed, publisher, license, and SHA-256 checksum up front.',
+              'Most individual works and map packs are a few megabytes to tens of megabytes. Optional online terrain and satellite tiles are cached locally up to a configurable 2 GB limit, and installed packs can be removed later without deleting your notes.',
             ],
           },
         ],
       },
       {
         id: 'rulers-and-lineages',
-        heading: 'Rulers, Reign Mode & Royal Lineages',
+        heading: 'Rulers & Royal Lineages',
         items: [
           {
-            question: 'How does Reign Mode handle multi-realm personal unions and shifting borders?',
+            question: 'How does Reign Mode handle border changes and personal unions?',
             paragraphs: [
-              'Selecting any sovereign enters **Reign Mode**, which highlights **every concurrent territory** that ruler governed simultaneously—even across multiple kingdoms, duchies, or imperial crowns held in personal union—alongside neighboring realms and birthplace/death-place markers.',
-              'When borders changed during a reign, the bottom **Reign** timeline lets you step across individual border snapshots, while the top bar steps straight to predecessors and successors. See the [Rulers, Reign Mode & Royal Lineages guide](/study/guides/rulers-and-lineages/).',
+              'Selecting a ruler opens **Reign Mode**, which highlights all concurrent territories they held in that year (including multiple kingdoms or duchies held in personal union), along with neighboring states and birthplace and death-place markers.',
+              'When borders changed during a reign, markers on the **Reign** timeline step through each snapshot, and buttons at the top move to the predecessor and successor. See the [Rulers, Reign Mode, and Royal Lineages guide](/study/guides/rulers-and-lineages/).',
             ],
           },
           {
-            question: 'What is the difference between Succession, Descent, and Family graphs in Lineage?',
+            question: 'What is the difference between Succession, Descent, and Family graphs?',
             paragraphs: [
-              '**Succession** traces throne-to-throne chains of predecessors and successors across an empire or kingdom; **Descent** maps multi-generation parent-to-child dynastic trees across branches; and **Family** explores parents, spouses, siblings, children, and cross-dynasty marriage alliances around the selected person.',
-              'All three views use spring-organized interactive layouts and include a one-click **Explore reign on map** action in the detail drawer so you can jump straight from a family tree onto the Historical Atlas.',
+              '**Succession** shows who preceded and followed whom on a throne or in an office. **Descent** shows parents and children across generations and branches. **Family** shows parents, spouses, siblings, children, and marriage ties around the selected person.',
+              'In all three views, selecting a ruler opens a side panel with an **Explore reign on map** button to view their territories on the atlas.',
             ],
           },
         ],
       },
       {
         id: 'reading-scripts-journeys',
-        heading: 'Parallel Reading, Original Scripts & Journeys',
+        heading: 'Parallel Reading & Journeys',
         items: [
           {
-            question: 'Can I compare non-Latin original scripts alongside translations?',
+            question: 'Can I read original languages alongside translations?',
             paragraphs: [
-              'Yes. **Reading** lets you place two or more editions side by side with synchronized scrolling and book/chapter alignment—for example, Homer’s *Odyssey* in Ancient Greek script alongside Murray’s or Butler’s English translation, Old Norse sagas and Eddas beside Norwegian or English, or Latin histories paired with modern translations.',
+              'Yes. **Reading** opens two or more editions of a work side by side with synchronized scrolling. Examples in the catalog include Homer’s *Odyssey* (Ancient Greek and English), *Beowulf* (Old English and English), *Eiríks saga rauða* (Old Norse, Norwegian, and English), Latin histories with translations, and *The Bible*.',
             ],
           },
           {
-            question: 'Which works and languages are available in Library?',
+            question: 'Which works and languages are in the catalog?',
             paragraphs: [
-              'Library catalogs more than 250 verified public-domain works and editions across dozens of languages—including **Ancient Greek**, **Old Norse**, **Icelandic**, **Norwegian** (Bokmål & Nynorsk), **Latin**, and **English**. Categories span classical epics, ancient and medieval histories, Norse sagas, chronicles, travelogues, historical novels, and optional public-domain scripture editions.',
-              'Supported works ship with verified **names packs** (validated against TEI P5 and Linked Places Format schemas) that highlight people, places, events, and groups inline and link every occurrence to cross-book appearances and the atlas.',
+              'Version `v0.9.0` includes a catalog of **254 public-domain works** across languages including **Ancient Greek**, **Old English**, **Old Norse**, **Icelandic**, **Norwegian** (Bokmål and Nynorsk), **Latin**, and **English**. Categories include classical epics, ancient and medieval histories, Norse sagas, chronicles, travel accounts (such as Arrian’s *Anabasis of Alexander* and *Marco Polo*), historical novels, and public-domain editions of *The Bible*.',
+              'Works pair with **names packs** (validated against TEI P5 and Linked Places Format schemas) that underline people, places, events, and groups in the text and link them to other installed works and to the atlas.',
             ],
           },
           {
-            question: 'How do literary and historical journeys work on the map?',
+            question: 'How do mapped journeys work?',
             paragraphs: [
-              'Selecting a historical campaign or literary voyage plots numbered waypoints (`1 → 2 → 3…`) over the era-accurate borders of its century—such as Alexander the Great’s campaign across Asia Minor, Egypt, Babylon, Persia, and India, or Odysseus’s voyage across the Mediterranean.',
-              'By default {{study}} draws a clean simplified forward route so the sweep of the journey stays readable, with a **Full route** toggle when you want every single mention and detour. Every stop links straight back to the passages where it appears. See the [Parallel Reading & Journeys guide](/study/guides/parallel-reading-and-journeys/).',
+              'Selecting a historical campaign or literary voyage plots numbered stops (`1 → 2 → 3…`) over the borders of that period, such as Alexander’s campaign in Arrian’s *Anabasis*, *Marco Polo*, or Odysseus’s voyage in the Mediterranean.',
+              'By default {{study}} displays a simplified forward route; the **Full route** toggle expands every mention and detour in order. Selecting any stop opens the matching passage. See the [Parallel Reading and Literary Journeys guide](/study/guides/parallel-reading-and-journeys/).',
             ],
           },
         ],
       },
       {
         id: 'offline-notes-privacy',
-        heading: 'Offline Operation, Local Notes & Privacy',
+        heading: 'Local Storage, Network & Automation',
         items: [
           {
-            question: 'Does minnex.study work completely offline?',
+            question: 'What uses the network?',
             paragraphs: [
-              'Yes. Once you install the atlas layers, gazetteers, and works you want from **Library**, the 12,000-year atlas, Reign Mode, Lineage graphs, parallel reading, entity links, journeys, full-text search, and local notes all run 100% offline with zero internet connection.',
+              'Downloading works or map packs from **Library**, opening optional reference previews (**Wikipedia**, **Wikidata**, **Pleiades**, **Seshat**), and loading optional online map overlays (Mapterhorn terrain, NASA GIBS imagery, live OpenHistoricalMap tiles). Once your chosen works and atlas packs are installed, reading, search, notes, borders, reigns, lineages, and journeys use those local files. Optional previews and online overlays can be turned off in **Settings**.',
             ],
           },
           {
             question: 'Where are my Markdown notes, highlights, and saved map areas stored?',
             paragraphs: [
-              'All of your personal study state—plain Markdown notes, highlights, collections, study lists, reading progress, and saved offline map areas—lives locally in `~/Minnex/Study` (`%USERPROFILE%\\Minnex\\Study` on Windows) alongside open SQLite state.',
-              'Downloaded books and map packs live separately in the shared Minnex pack store, and derived indexes and cached map tiles stay in your OS cache folder (capped at 2 GB LRU). Uninstalling the app never deletes `~/Minnex/Study`. See [Library Packs, Local Notes & CLI/MCP](/study/guides/library-notes-and-packs/).',
+              'Markdown notes, highlights, collections, reading lists, reading progress, and saved map areas are stored in `~/Minnex/Study` (`%USERPROFILE%\\Minnex\\Study` on Windows) alongside SQLite state.',
+              'Downloaded works and map packs are stored separately in the shared Minnex pack store, and search indexes and cached map tiles stay in your OS cache folder (capped at 2 GB). Uninstalling the app does not delete `~/Minnex/Study`. See the [Library Packs, Local Notes, and CLI/MCP guide](/study/guides/library-notes-and-packs/).',
             ],
           },
           {
-            question: 'Does minnex.study require an account, send telemetry, or contact external servers?',
+            question: 'Does minnex.study require an account or send analytics?',
             paragraphs: [
-              'No. Like {{photos}} and {{node}}, {{study}} has zero user accounts, zero cloud backend, zero analytics, and zero crash telemetry.',
-              'External connections occur strictly when you opt in: installing packs you select in Library, opening an optional external **Wikipedia**, **Wikidata**, **Pleiades**, or **Seshat** preview, or turning on optional live map layers (Mapterhorn terrain, NASA GIBS imagery, or live OpenHistoricalMap overlays). Every online preview and overlay can be switched off in **Settings**.',
+              'No. There is no account to create, and the app sends no analytics or crash reports.',
             ],
           },
           {
             question: 'Does minnex.study include a CLI, local API, or MCP server?',
             paragraphs: [
-              'Yes. {{study}} exposes its capabilities through a terminal CLI (`minnex-study capabilities`, `minnex-study call`), a loopback-only (`127.0.0.1`) HTTP API with per-session bearer tokens, and a local stdio MCP server (`minnex-study mcp`) so scripts and local assistants can query your installed library and notes privately.',
+              'Yes. {{study}} includes a CLI (`minnex-study capabilities`, `minnex-study call`), a loopback HTTP API (`127.0.0.1`) with per-session bearer tokens, and a stdio MCP server (`minnex-study mcp`) for querying your installed works and notes from scripts or local tools.',
             ],
           },
         ],
       },
       {
         id: 'release-and-licensing',
-        heading: 'Release Status, Platforms & Licensing',
+        heading: 'Downloads & License',
         items: [
           {
-            question: 'How is minnex.study released, and where can I download it?',
+            question: 'Where can I download minnex.study?',
             paragraphs: [
-              '{{study}} follows the same open-source **Beta** release process as {{photos}}: desktop installers for macOS, Windows, and Linux publish directly from GitHub Releases with `SHA256SUMS.txt` checksums and are listed on [minnex.app/download/#minnex-study](/download/#minnex-study).',
-              'Every release runs completely locally with zero accounts or cloud dependencies. Explore the four [minnex.study guides](/study/guides/), review [Privacy & Local Data](/privacy/), or try [minnex.photos](/photos/) as part of the same local-first suite.',
+              'Desktop **Beta** installers for macOS, Windows, and Linux are published on GitHub Releases with `SHA256SUMS.txt` checksums and listed at [minnex.app/download/#minnex-study](/download/#minnex-study).',
+              'See the four [minnex.study guides](/study/guides/) for documentation, or [Privacy & Local Data](/privacy/) for folder paths and uninstall steps.',
             ],
           },
           {
-            question: 'Which platforms does minnex.study support, and how is it licensed?',
+            question: 'Which platforms are supported, and how is minnex.study licensed?',
             paragraphs: [
-              '{{study}} is built as a local desktop application for **macOS, Windows, and Linux**.',
-              'Like {{photos}} and {{node}}, {{study}} is free and open source under **AGPL-3.0-or-later**, shared `minnex.core` packages are licensed under **MIT**, and every optional text or historical dataset retains its upstream public-domain or Creative Commons license.',
+              '{{study}} runs on **macOS, Windows, and Linux**.',
+              'It is free and open source under **AGPL-3.0-or-later**. Shared `minnex.core` packages use **MIT**, and optional works and historical datasets keep their upstream public-domain or Creative Commons licenses.',
             ],
           },
         ],

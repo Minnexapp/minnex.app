@@ -440,7 +440,7 @@ export function pageHome(releases, studyReleases = null) {
               <h3>${B_STUDY}</h3>
               <span class="pill pill-study pill-sm"><span class="pill-dot" aria-hidden="true"></span>${studyPillText}</span>
             </div>
-            <p class="suite-companion-copy">12,000-year historical atlas, rulers &amp; lineages, and parallel reading.</p>
+            <p class="suite-companion-copy">Historical world atlas, royal lineages, and parallel reading of classic works.</p>
           </div>
           <a class="text-link suite-companion-link" href="/study/">Explore &#8594;</a>
         </div>
@@ -1083,7 +1083,7 @@ export function pageDownload(releases, nodeReleases = null, studyReleases = null
       <span class="pill"><span class="pill-dot" aria-hidden="true"></span>macOS &#183; Windows &#183; Linux</span>
     </div>
     <h2>${B_STUDY}</h2>
-    <p>12,000-year offline historical world atlas, multi-realm reigns and royal lineage graphs, parallel reading across scripts, and plain local Markdown notes in <code>~/Minnex/Study</code>.</p>
+    <p>Historical world atlas (10,000 BCE to today), ruler reigns, royal lineage graphs, parallel reading across scripts, and local Markdown notes in <code>~/Minnex/Study</code>.</p>
   </div>
 
   <div class="platform-grid" id="study-platforms">
@@ -1100,7 +1100,7 @@ export function pageDownload(releases, nodeReleases = null, studyReleases = null
       <a href="/study/faq/">Study FAQ</a>
       <a href="/study/">About ${B_STUDY}</a>
     </div>
-    <p class="download-quiet-note">Install only the public-domain texts and historical atlas layers you want; uninstalling never removes your local notes in <code>~/Minnex/Study</code>.</p>
+    <p class="download-quiet-note">Choose which public-domain works and atlas layers to install from Library. Uninstalling leaves your notes in <code>~/Minnex/Study</code> untouched.</p>
   </div>
 </section>`;
         })()
@@ -1113,7 +1113,7 @@ export function pageDownload(releases, nodeReleases = null, studyReleases = null
         <span class="pill"><span class="pill-dot" aria-hidden="true"></span>macOS &#183; Windows &#183; Linux</span>
       </div>
       <h2>${B_STUDY}</h2>
-      <p>12,000-year offline historical world atlas, rulers and royal lineages, parallel reading across scripts, and plain local notes. Desktop installers (<code>.dmg</code>, <code>.exe</code>, <code>.deb</code>, <code>.rpm</code>, <code>.AppImage</code>, Arch) publish via GitHub Releases with <code>SHA256SUMS.txt</code> checksums alongside each Beta release.</p>
+      <p>Historical world atlas (10,000 BCE to today), ruler reigns, royal lineage graphs, parallel reading across scripts, and local Markdown notes. Desktop installers (<code>.dmg</code>, <code>.exe</code>, <code>.deb</code>, <code>.rpm</code>, <code>.AppImage</code>, Arch) are published on GitHub Releases with <code>SHA256SUMS.txt</code> checksums.</p>
     </div>
     <div class="section-links" style="margin-top:0;">
       <a class="text-link" href="/study/">Explore ${B_STUDY} &#8594;</a>

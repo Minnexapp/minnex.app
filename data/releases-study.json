@@ -13,7 +13,7 @@
     {
       "id": "macos",
       "name": "macOS",
-      "summary": "Desktop installer for Minnex Study with offline historical world atlas, rulers, royal lineages, parallel reading, and plain local notes.",
+      "summary": "Desktop installer for Minnex Study (historical world atlas, rulers, royal lineages, parallel reading, and local notes).",
       "assets": [
         {
           "label": "Apple Silicon (.dmg)",
@@ -40,7 +40,7 @@
     {
       "id": "windows",
       "name": "Windows",
-      "summary": "Desktop installer for Minnex Study with offline historical world atlas, rulers, royal lineages, parallel reading, and plain local notes.",
+      "summary": "Desktop installer for Minnex Study (historical world atlas, rulers, royal lineages, parallel reading, and local notes).",
       "assets": [
         {
           "label": "Windows x64 (.exe)",
@@ -67,7 +67,7 @@
     {
       "id": "linux",
       "name": "Linux",
-      "summary": "Desktop packages for Minnex Study with offline historical world atlas, rulers, royal lineages, parallel reading, and plain local notes.",
+      "summary": "Desktop packages for Minnex Study (historical world atlas, rulers, royal lineages, parallel reading, and local notes).",
       "assets": [
         {
           "label": "Debian / Ubuntu (.deb)",

@@ -1,7 +1,4 @@
-// Public product page generator for Minnex Study (/study/).
-// Matches the warm editorial parchment & espresso design language and /photos/ workflow craft,
-// leading with Alexander's 330 BCE journey on the curved globe atlas, followed by the
-// 12,000-year Historical World Atlas, Rulers, Royal Lineages, Parallel Reading, and Local Library.
+// Public page generator for Minnex Study (/study/).
 import { layout, esc, brandApp } from './layout.mjs';
 import { jsonLdStudySoftwareApp, jsonLdBreadcrumbs } from './seo.mjs';
 import { minnexStudyTile } from './icons.mjs';
@@ -22,17 +19,17 @@ export function pageStudy(studyReleases = null) {
   const downloadCtaLabel = versionTag ? `Download ${versionTag}` : 'Download';
 
   return layout({
-    title: `Minnex Study (${channelLabel}) — Historical World Atlas, Rulers & Classic Works | Minnex`,
+    title: `Minnex Study (${channelLabel}) — Historical World Atlas, Royal Lineages & Classic Works | Minnex`,
     description:
-      'Explore 12,000 years of empires, rulers, royal lineages, literary journeys, and parallel primary texts offline on your own computer—with plain local Markdown notes and zero cloud accounts.',
+      'Desktop software combining a 12,000-year historical world atlas, ruler reigns, royal lineage graphs, parallel reading across scripts, mapped journeys from 254 public-domain works, and local Markdown notes.',
     current: '/study/',
     canonicalPath: '/study/',
-    ogTitle: `minnex.study (${channelLabel}) | 12,000-year historical atlas, rulers & classic works`,
+    ogTitle: `minnex.study (${channelLabel}) | Historical world atlas, royal lineages & classic works`,
     ogDescription:
-      'Offline 12,000-year historical world atlas, multi-realm reigns, royal lineage graphs, parallel reading across scripts, and plain local study notes. Zero accounts, zero cloud.',
+      'Historical borders from 10,000 BCE to today, ruler reigns, royal lineage graphs, parallel reading across scripts, mapped journeys, and local Markdown notes.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading 12,000 years of empires, rulers, and classic works, beside screenshots of Alexander’s 330 BCE journey on the historical world atlas, interactive royal lineage graph, and parallel Greek and English Odyssey with multi-color highlights and study notes.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
     jsonLd: [
       jsonLdStudySoftwareApp(studyReleases, '/study/'),
       jsonLdBreadcrumbs([
@@ -52,14 +49,14 @@ export function pageStudy(studyReleases = null) {
       </div>
     </div>
   </div>
-  <h1>12,000 years of empires, rulers, lineages, and classic works&#8212;offline.</h1>
-  <p class="lede">Trace historical journeys across era-accurate borders, follow reigns and royal family graphs, and read primary texts side by side in original scripts and translations&#8212;with zero accounts and zero cloud.</p>
+  <h1>Historical world atlas, royal lineages, and classic works.</h1>
+  <p class="lede">${B_STUDY} combines a 12,000-year historical world atlas, ruler reigns, royal lineage graphs, parallel reading across languages, and mapped journeys from 254 public-domain works, with local Markdown notes in <code>~/Minnex/Study</code>.</p>
   <div class="actions">
     <a class="btn btn-primary" href="/download/#minnex-study"><span>${downloadCtaLabel}</span></a>
     <a class="btn btn-secondary" href="/study/guides/"><span>Study guides</span></a>
     <a class="btn btn-secondary" href="/study/faq/"><span>Study FAQ</span></a>
   </div>
-  <p class="hero-trust-line">Free &amp; open source &#183; No account required &#183; No subscriptions &#183; No tracking</p>
+  <p class="hero-trust-line">Free &amp; open source &#183; Local files &#183; No account required</p>
 
   <figure class="app-frame study-frame study-frame-wide study-hero-stage">
     <img
@@ -67,24 +64,24 @@ export function pageStudy(studyReleases = null) {
       width="1440"
       height="900"
       decoding="async"
-      alt="Minnex Study journey map of Alexander the Great from Arrian’s Anabasis on a curved globe atlas showing thirteen numbered stops from Thermopylae, Thrace, Cappadocia, Ephesus, Tyre, Alexandria, and Libya through Babylon, Pasargadae, Ecbatana, Hyrcania, and Bactra to the Indus over 330 BCE Achaemenid Empire, Nanda Empire, Yuezhi, and Kingdom of Kush borders"
+      alt="Minnex Study journey map of Alexander the Great from Arrian’s Anabasis showing thirteen numbered stops from Thermopylae, Thrace, Cappadocia, Ephesus, Tyre, Alexandria, and Libya through Babylon, Pasargadae, Ecbatana, Hyrcania, and Bactra to the Indus over 330 BCE Achaemenid Empire, Nanda Empire, Yuezhi, and Kingdom of Kush borders"
     >
-    <figcaption><strong>330 BCE &#183; Alexander&#8217;s campaign (Arrian&#8217;s <em>Anabasis</em>):</strong> Thirteen simplified numbered stops from Thermopylae and Alexandria through Babylon and Bactra to the Indus across era-accurate Achaemenid, Nanda, and Kush borders on the curved globe atlas.</figcaption>
+    <figcaption><strong>330 BCE &#183; Alexander&#8217;s campaign (Arrian&#8217;s <em>Anabasis</em>):</strong> Thirteen numbered stops from Thermopylae and Alexandria through Babylon and Bactra to the Indus over 330 BCE Achaemenid, Nanda, and Kush borders.</figcaption>
   </figure>
 </section>
 
 <section class="section" id="workflows">
   <div class="section-head">
-    <h2>Five ways ${B_STUDY} connects geography, dynasties, and primary texts</h2>
-    <p>Move effortlessly from a world map century to an emperor&#8217;s borders, a royal family tree, an original-script passage, or a numbered journey across ancient realms&#8212;completely offline once your chosen packs are installed.</p>
+    <h2>How ${B_STUDY} connects maps, dynasties, and texts</h2>
+    <p>The atlas, rulers, lineage graphs, parallel texts, and notes share the same underlying places and people, letting you move between a passage, a map period, and a dynasty as you read.</p>
   </div>
 
   <div class="showcase-list">
     <article class="feature-stacked" id="workflow-atlas">
       <div class="feature-copy" style="margin-bottom:22px;">
-        <span class="workflow-step">01 / 12,000-YEAR HISTORICAL WORLD ATLAS</span>
-        <h3>Every continent across twelve millennia, crafted for offline exploration</h3>
-        <p>Explore human history globally from roughly 10,000 BCE to today&#8212;treating Asia, Africa, Europe, the Americas, the Near East, and Oceania as equally first-class regions. Zoom from curved globe perspectives down into finely drawn borderlands, historical cities, and ancient sites without an internet connection.</p>
+        <span class="workflow-step">01 / HISTORICAL WORLD ATLAS</span>
+        <h3>Historical borders, cities, and terrain from 10,000 BCE to today</h3>
+        <p>Browse historical borders, cities, terrain relief, and ancient sites across Asia, Africa, Europe, the Americas, the Near East, and Oceania from roughly 10,000 BCE to the present. Step year by year or jump between historical periods.</p>
       </div>
 
       <figure class="app-frame study-frame study-frame-wide">
@@ -94,28 +91,28 @@ export function pageStudy(studyReleases = null) {
           height="900"
           loading="lazy"
           decoding="async"
-          alt="Minnex Study Historical World Atlas on a curved globe projection in 117 CE showing the Roman Empire highlighted across Roma, Carthago, Cadiz, Pergamum, Antiochia, Jerusalem, and Rhakotis alongside the Parthian Empire, Kushan Empire, and Kingdom of Kush, with a docked Roman Empire drawer listing 5,263,199 km² area, Trajan, and Hadrian"
+          alt="Minnex Study Historical World Atlas in 117 CE showing the Roman Empire highlighted across Roma, Carthago, Cadiz, Pergamum, Antiochia, Jerusalem, and Rhakotis alongside the Parthian Empire, Kushan Empire, and Kingdom of Kush, with a side panel listing 5,263,199 km² area, Trajan, and Hadrian"
         >
-        <figcaption><strong>117 CE &#183; Roman Empire (5,263,199 km&#178;):</strong> Curved globe projection with offline borders, 1:10m coastlines, terrain relief, rivers, historical cities, neighboring empires, and direct ruler links to Trajan and Hadrian.</figcaption>
+        <figcaption><strong>117 CE &#183; Roman Empire (5,263,199 km&#178;):</strong> Historical borders, 1:10m coastlines, terrain relief, rivers, cities, neighboring states, and links to Trajan and Hadrian.</figcaption>
       </figure>
 
-      <div class="schematic" style="margin-top:18px;" aria-label="Historical World Atlas layers and eras in Minnex Study">
+      <div class="schematic" style="margin-top:18px;" aria-label="Historical World Atlas layers and periods in Minnex Study">
         <div class="study-atlas-grid">
           <div class="study-atlas-card">
-            <h4>Global polities &amp; borders</h4>
-            <p>Offline historical territories from Cliopatria and OpenHistoricalMap let you inspect empires, kingdoms, confederations, and neighboring states across every century.</p>
+            <h4>Historical polities &amp; borders</h4>
+            <p>Territories and neighboring states from Cliopatria and OpenHistoricalMap across every century on the timeline.</p>
           </div>
           <div class="study-atlas-card">
-            <h4>1:10m coastlines, terrain &amp; rivers</h4>
-            <p>Handcrafted water lines, coastal ripples, elevation relief, rivers, and graticule lines keep borders legible from continental scale down to individual valleys.</p>
+            <h4>Coastlines, rivers &amp; terrain</h4>
+            <p>1:10m Natural Earth coastlines, lakes, and rivers, with optional terrain relief shading beneath historical borders.</p>
           </div>
           <div class="study-atlas-card">
-            <h4>Cities through time &amp; ancient sites</h4>
-            <p>Layer 6,000 years of urban centers (Reba et al., 3700 BCE&#8211;2000 CE), Pleiades ancient places, and worldwide Wikidata landmarks straight onto the era you are studying.</p>
+            <h4>Cities, ancient sites &amp; period art</h4>
+            <p>Historical cities (Reba et al., 3700 BCE&#8211;2000 CE), Pleiades ancient places, Wikidata landmarks, and period city and settlement illustrations.</p>
           </div>
           <div class="study-atlas-card">
-            <h4>Custom saved map areas</h4>
-            <p>Bookmark favorite regions, centuries, and layer setups inside your local workspace so you can jump straight back to the Mediterranean, Silk Road, or Mesoamerica anytime.</p>
+            <h4>Saved map areas</h4>
+            <p>Save regions with their coordinates, zoom level, year, and active layers in your workspace to return to them later.</p>
           </div>
         </div>
         <div class="study-era-bar" aria-label="Historical era presets">
@@ -133,15 +130,15 @@ export function pageStudy(studyReleases = null) {
       </div>
 
       <div class="section-links study-workflow-link">
-        <a class="text-link" href="/study/guides/historical-atlas/">Read the Historical Atlas guide &#8594;</a>
+        <a class="text-link" href="/study/guides/historical-atlas/">Historical World Atlas guide &#8594;</a>
       </div>
     </article>
 
     <article class="feature-stacked" id="workflow-reigns">
       <div class="feature-copy" style="margin-bottom:22px;">
-        <span class="workflow-step">02 / FOLLOW REIGNS ACROSS SHIFTING BORDERS</span>
-        <h3>Watch empires expand, merge in personal union, and pass from ruler to ruler</h3>
-        <p>Select any sovereign to enter <strong>Reign Mode</strong>: highlight every territory they governed simultaneously across multi-snapshot border changes, inspect neighboring powers, and step directly through predecessors and successors along the Reign timeline.</p>
+        <span class="workflow-step">02 / RULERS &amp; REIGN MODE</span>
+        <h3>Follow rulers across shifting borders and personal unions</h3>
+        <p>Select any ruler to enter <strong>Reign Mode</strong>. The map highlights all territories they governed at the same time, including multiple kingdoms or duchies held in personal union. When borders changed during a reign, snapshot markers on the timeline step through each phase, and controls in the top bar move to predecessors and successors.</p>
       </div>
       <figure class="app-frame study-frame study-frame-wide">
         <img
@@ -150,20 +147,20 @@ export function pageStudy(studyReleases = null) {
           height="900"
           loading="lazy"
           decoding="async"
-          alt="Minnex Study Reign Mode for Akbar of the Mughal Empire in 1595 CE across South and Central Asia alongside the Safavid Dynasty, Tibet, Gorkha Kingdom, and Eastern Moghulistan, showing Humayun and Jahangir I succession buttons, seven border snapshot dots along the Reign timeline, birthplace Umarkot Fort, death place Fatehpur Sikri, and docked ruler details"
+          alt="Minnex Study Reign Mode for Akbar of the Mughal Empire in 1595 CE across South and Central Asia alongside the Safavid Dynasty, Tibet, Gorkha Kingdom, and Eastern Moghulistan, showing Humayun and Jahangir I succession buttons, seven border snapshot dots along the Reign timeline, birthplace Umarkot Fort, death place Fatehpur Sikri, and side panel details"
         >
-        <figcaption><strong>Reign Mode &#183; Akbar (1556&#8211;1605 CE):</strong> Track the Mughal Empire across seven border snapshots (+2.3 million km&#178; of expansion), step to Humayun or Jahangir I, and inspect neighboring Asian powers.</figcaption>
+        <figcaption><strong>Reign Mode &#183; Akbar (1556&#8211;1605 CE):</strong> Seven border snapshots across the Mughal Empire (+2.3 million km&#178;), links to Humayun and Jahangir I, and neighboring states in South and Central Asia.</figcaption>
       </figure>
       <div class="section-links study-workflow-link">
-        <a class="text-link" href="/study/guides/rulers-and-lineages/">Read the Rulers &amp; Lineages guide &#8594;</a>
+        <a class="text-link" href="/study/guides/rulers-and-lineages/">Rulers &amp; Lineages guide &#8594;</a>
       </div>
     </article>
 
     <article class="feature-stacked" id="workflow-lineage">
       <div class="feature-copy" style="margin-bottom:22px;">
-        <span class="workflow-step">03 / ROYAL LINEAGES, DESCENT &amp; FAMILY GRAPHS</span>
-        <h3>Untangle dynasties, marriages, and succession in an interactive graph</h3>
-        <p>Switch seamlessly between <strong>Succession</strong>, <strong>Descent</strong>, and <strong>Family</strong> graphs with spring-organized layouts that reveal cross-dynasty connections across generations. Inspect parents, spouses, children, and reign dates in the detail drawer&#8212;then jump straight to <strong>Explore reign on map</strong> in a single click.</p>
+        <span class="workflow-step">03 / ROYAL LINEAGES</span>
+        <h3>Succession, descent, and family graphs</h3>
+        <p>Switch between <strong>Succession</strong> (throne order across a polity or office), <strong>Descent</strong> (multi-generation parent-to-child trees), and <strong>Family</strong> (parents, spouses, siblings, children, and marriage ties across dynasties). Selecting a person opens their details and reign dates in the side panel, with a button to view their reign on the map.</p>
       </div>
       <figure class="app-frame study-frame study-frame-wide">
         <img
@@ -172,20 +169,20 @@ export function pageStudy(studyReleases = null) {
           height="900"
           loading="lazy"
           decoding="async"
-          alt="Minnex Study Lineage Family graph centered on Augustus across five generations linking Julius Caesar, Gaius Octavius, Atia, Scribonia, Livia, Julia the Elder, Tiberius, Gaius Caesar, Lucius Caesar, and Agrippa Postumus, alongside the Augustus drawer with Explore reign on map, parents, partners, children, and siblings"
+          alt="Minnex Study Lineage Family graph centered on Augustus across five generations linking Julius Caesar, Gaius Octavius, Atia, Scribonia, Livia, Julia the Elder, Tiberius, Gaius Caesar, Lucius Caesar, and Agrippa Postumus, alongside the Augustus side panel with Explore reign on map, parents, partners, children, and siblings"
         >
-        <figcaption><strong>Lineage &#183; Augustus &amp; the Julio-Claudian dynasty:</strong> Browse five generations across Succession, Descent, and Family graphs and jump directly to <em>Explore reign on map</em>.</figcaption>
+        <figcaption><strong>Lineage &#183; Augustus and the Julio-Claudian dynasty:</strong> Five generations in the Family view, with the side panel and link to <em>Explore reign on map</em>.</figcaption>
       </figure>
       <div class="section-links study-workflow-link">
-        <a class="text-link" href="/study/guides/rulers-and-lineages/#lineage-graphs">Explore Succession, Descent &amp; Family graphs &#8594;</a>
+        <a class="text-link" href="/study/guides/rulers-and-lineages/#lineage-graphs">Succession, Descent &amp; Family graphs &#8594;</a>
       </div>
     </article>
 
     <article class="feature-stacked" id="workflow-reading">
       <div class="feature-copy" style="margin-bottom:22px;">
-        <span class="workflow-step">04 / PARALLEL READING &amp; LITERARY JOURNEYS</span>
-        <h3>Compare original scripts and translations side by side, linked to live journeys</h3>
-        <p>Read primary works in original scripts&#8212;Ancient Greek, Old Norse, Icelandic, Latin, and more&#8212;right beside translations with synchronized scrolling, multi-color passage highlights, and docked Markdown study notes. Verified names packs underline people, places, events, and groups directly in the text; clicking any name surfaces cross-book appearances, jumps to the matching century on the atlas, or plots numbered routes (<code>1&#160;&#8594;&#160;2&#160;&#8594;&#160;3&#8230;</code>) with a one-click full-route toggle like Alexander&#8217;s campaign above.</p>
+        <span class="workflow-step">04 / PARALLEL READING &amp; JOURNEYS</span>
+        <h3>Parallel reading across scripts and mapped journeys</h3>
+        <p>Open two or more editions of a work side by side with synchronized scrolling, including original scripts alongside translations: Homer&#8217;s <em>Odyssey</em> in Ancient Greek and English, <em>Beowulf</em> in Old English and English, and <em>Eir&#237;ks saga rau&#240;a</em> in Old Norse, Norwegian, and English. Add color-coded passage highlights and keep Markdown notes docked next to the text. Indexed names packs underline people, places, events, and groups; selecting a name lists appearances across installed works, opens that place on the map for the relevant period, or plots numbered routes (<code>1&#160;&#8594;&#160;2&#160;&#8594;&#160;3&#8230;</code>) with a toggle between simplified and full routes.</p>
       </div>
       <figure class="app-frame study-frame study-frame-wide">
         <img
@@ -194,46 +191,46 @@ export function pageStudy(studyReleases = null) {
           height="900"
           loading="lazy"
           decoding="async"
-          alt="Minnex Study parallel reading view of Homer’s Odyssey Book 1 with Ancient Greek on the left, Murray’s English translation in the center, and a docked Odyssey, Book 1 study note on the right, showing amber, moss green, dusty rose, and sky blue passage highlights paired with color-coded study notes, linked entity chips, and dotted underlines for Troy, Hyperion, Zeus, Odysseus, Calypso, Ithaca, Poseidon, and Ethiopians across both scripts"
+          alt="Minnex Study parallel reading view of Homer’s Odyssey Book 1 with Ancient Greek on the left, Murray’s English translation in the center, and a docked study note on the right, showing colored passage highlights, linked entity chips, and underlined names for Troy, Hyperion, Zeus, Odysseus, Calypso, Ithaca, Poseidon, and Ethiopians"
         >
-        <figcaption><strong>Parallel reading &#183; Homer&#8217;s <em>Odyssey</em> (Book 1):</strong> Ancient Greek beside Murray&#8217;s English translation with multi-color passage highlights, live entity underlining, and docked color-coded study notes linked to passages and places.</figcaption>
+        <figcaption><strong>Parallel reading &#183; Homer&#8217;s <em>Odyssey</em> (Book 1):</strong> Ancient Greek beside Murray&#8217;s English translation, with color-coded highlights, underlined people and places, and docked study notes.</figcaption>
       </figure>
       <div class="section-links study-workflow-link">
-        <a class="text-link" href="/study/guides/parallel-reading-and-journeys/">Read the Parallel Reading &amp; Journeys guide &#8594;</a>
-        <a class="text-link" href="/study/guides/parallel-reading-and-journeys/#literary-journeys">How journeys connect text and geography &#8594;</a>
+        <a class="text-link" href="/study/guides/parallel-reading-and-journeys/">Parallel Reading &amp; Journeys guide &#8594;</a>
+        <a class="text-link" href="/study/guides/parallel-reading-and-journeys/#literary-journeys">How mapped journeys work &#8594;</a>
       </div>
     </article>
 
     <article class="feature-stacked" id="workflow-library">
       <div class="feature-copy" style="margin-bottom:22px;">
-        <span class="workflow-step">05 / PRIVATE LOCAL LIBRARY, NOTES &amp; VERIFIED OPEN PACKS</span>
-        <h3>Keep plain local Markdown notes, install only the packs you want, and automate locally</h3>
-        <p>Your highlights, collections, study lists, saved map areas, and Markdown notes live in <code>~/Minnex/Study</code> alongside open SQLite state. Build your shelf selectively from verified public-domain works and open datasets&#8212;each checked with pinned SHA-256 hashes&#8212;and script your library through the built-in CLI, loopback HTTP API, and local MCP server.</p>
+        <span class="workflow-step">05 / LIBRARY PACKS, NOTES &amp; TOOLS</span>
+        <h3>Modular data packs, local Markdown notes, and CLI/MCP</h3>
+        <p>Notes, highlights, collections, reading lists, and saved map areas are stored as Markdown and SQLite files in <code>~/Minnex/Study</code>. Choose which public-domain works and historical map layers to install from the in-app Library; packs are checked with SHA-256 checksums and can be removed later without affecting your notes.</p>
       </div>
 
-      <div class="schematic" aria-label="Local workspace versus verified open-source packs in Minnex Study">
+      <div class="schematic" aria-label="Local workspace versus modular open-data packs in Minnex Study">
         <div class="boundary-grid">
           <div class="boundary-col">
             <div class="schematic-node-head">
               <div class="schematic-icon">${ICON_BOOK}</div>
               <div>
                 <div class="schematic-eyebrow">Local workspace &#183; ~/Minnex/Study</div>
-                <h3>Your notes, library &amp; local tools</h3>
+                <h3>Notes, workspace &amp; local interfaces</h3>
               </div>
             </div>
-            <p>Everything you write, highlight, and bookmark stays in open local files on your own computer.</p>
+            <p>User data is stored in local files on your computer.</p>
             <div class="boundary-items">
               <div class="boundary-row">
-                <strong>Plain Markdown notes &amp; SQLite state</strong>
-                <span>Notes, highlights, collections, study lists, reading progress, and saved map areas live in <code>~/Minnex/Study</code>&#8212;inspectable and easy to back up with any tool.</span>
+                <strong>Markdown notes &amp; SQLite</strong>
+                <span>Notes, highlights, collections, reading lists, reading progress, and saved map areas live in <code>~/Minnex/Study</code>.</span>
               </div>
               <div class="boundary-row">
-                <strong>Built-in CLI, HTTP API &amp; local MCP</strong>
-                <span>Query corpora, places, reigns, and notes from scripts or local assistants over authenticated loopback (<code>127.0.0.1</code>) via <code>minnex-study call</code> and <code>minnex-study mcp</code>.</span>
+                <strong>Separate from app binaries</strong>
+                <span>Uninstalling the application or removing data packs leaves your notes folder untouched.</span>
               </div>
               <div class="boundary-row">
-                <strong>Zero accounts, zero cloud lock-in</strong>
-                <span>Uninstall the app or swap packs anytime without ever touching your personal notes folder.</span>
+                <strong>CLI, HTTP API &amp; MCP</strong>
+                <span>Query works, places, reigns, and notes from scripts or local tools over loopback (<code>127.0.0.1</code>) via <code>minnex-study call</code> and <code>minnex-study mcp</code>.</span>
               </div>
             </div>
           </div>
@@ -242,23 +239,23 @@ export function pageStudy(studyReleases = null) {
             <div class="schematic-node-head">
               <div class="schematic-icon">${ICON_ARCHIVE}</div>
               <div>
-                <div class="schematic-eyebrow">Selective installs &#183; SHA-256 verified</div>
-                <h3>Open public-domain &amp; CC packs</h3>
+                <div class="schematic-eyebrow">In-app Library &#183; SHA-256 checked</div>
+                <h3>Public-domain works &amp; open datasets</h3>
               </div>
             </div>
-            <p>Install only the books and map layers you want; every pack shows its exact publisher, byte size, and license in Library.</p>
+            <p>Install only the works and map layers you want. Library lists the publisher, file size, and license for each pack.</p>
             <div class="boundary-items">
               <div class="boundary-row">
-                <strong>250+ public-domain works &amp; names packs</strong>
-                <span>Classical epics, histories, Norse and Icelandic sagas, chronicles, travel accounts, historical novels, and optional public-domain scriptures&#8212;paired with TEI P5 / Linked Places names packs.</span>
+                <strong>254 public-domain works &amp; names packs</strong>
+                <span>Classical epics, ancient and medieval histories, Norse and Icelandic sagas, chronicles, travel accounts (such as Arrian&#8217;s <em>Anabasis of Alexander</em> and <em>Marco Polo</em>), historical novels, and public-domain editions of <em>The Bible</em>, paired with indexed people and places.</span>
               </div>
               <div class="boundary-row">
-                <strong>Authentic open atlas &amp; lineage datasets</strong>
-                <span>Natural Earth (Public Domain), Cliopatria (CC BY 4.0), OpenHistoricalMap (CC0), Pleiades (CC BY), Reba et al. cities (CC BY 4.0), and Wikidata realms &amp; lineages (CC0 1.0).</span>
+                <strong>Historical map &amp; lineage datasets</strong>
+                <span>Natural Earth (Public Domain), Cliopatria (CC BY 4.0), OpenHistoricalMap (CC0), Pleiades (CC BY), Reba et al. historical cities (CC BY 4.0), period city and settlement art, and Wikidata realms and lineages (CC0 1.0).</span>
               </div>
               <div class="boundary-row">
-                <strong>Strict opt-in online previews</strong>
-                <span>Optional Wikipedia, Wikidata, Pleiades, and Seshat previews plus live terrain/OHM overlays can be switched off completely in Settings for air-gapped offline study.</span>
+                <strong>Optional online previews</strong>
+                <span>Wikipedia, Wikidata, Pleiades, and Seshat previews, along with online terrain and OpenHistoricalMap overlays, can be turned off in Settings.</span>
               </div>
             </div>
           </div>
@@ -266,41 +263,8 @@ export function pageStudy(studyReleases = null) {
       </div>
 
       <div class="section-links study-workflow-link">
-        <a class="text-link" href="/study/guides/library-notes-and-packs/">Read the Library, Notes &amp; Packs guide &#8594;</a>
+        <a class="text-link" href="/study/guides/library-notes-and-packs/">Library Packs, Notes &amp; CLI/MCP guide &#8594;</a>
       </div>
-    </article>
-  </div>
-</section>
-
-<section class="section" id="study-pillars">
-  <div class="section-head">
-    <h2>Built for deep historical study without cloud lock-in</h2>
-    <p>Every part of ${B_STUDY} follows the same local-first architecture and honest open-data contract as ${B_PHOTOS}.</p>
-  </div>
-  <div class="pillar-grid">
-    <article class="pillar-card">
-      <h3>12,000 years completely offline</h3>
-      <p>Once your chosen atlas layers and books are installed, global maps, reigns, lineages, journeys, and parallel reading work with zero internet connection.</p>
-    </article>
-    <article class="pillar-card">
-      <h3>Rulers, personal unions &amp; dynasties</h3>
-      <p>Follow shifting borders across a monarch&#8217;s reign and trace Succession, Descent, and Family graphs linked straight back to the map.</p>
-    </article>
-    <article class="pillar-card">
-      <h3>Parallel reading across scripts</h3>
-      <p>Compare Ancient Greek, Old Norse, Icelandic, Norwegian, Latin, and English side by side with inline entity highlighting and cross-book links.</p>
-    </article>
-    <article class="pillar-card">
-      <h3>Verified SHA-256 open packs</h3>
-      <p>Every book, names pack, and historical dataset pins its publisher, upstream license, byte size, and SHA-256 checksum before download.</p>
-    </article>
-    <article class="pillar-card">
-      <h3>Plain Markdown notes &amp; SQLite</h3>
-      <p>Highlights, collections, reading lists, and notes stay in plain Markdown and open SQLite inside <code>~/Minnex/Study</code>.</p>
-    </article>
-    <article class="pillar-card">
-      <h3>Local CLI, HTTP API &amp; MCP</h3>
-      <p>Connect scripts and local assistants over authenticated loopback, backed by AGPL-3.0-or-later open-source code on macOS, Windows, and Linux.</p>
     </article>
   </div>
 </section>
@@ -311,8 +275,8 @@ export function pageStudy(studyReleases = null) {
       <div class="pills" style="margin-bottom:12px;">
         <span class="pill pill-study"><span class="pill-dot" aria-hidden="true"></span>${B_STUDY} &#183; ${heroPillText}</span>
       </div>
-      <h2>Practical guides, FAQ &amp; Beta downloads</h2>
-      <p>${B_STUDY} follows the same open-source Beta release model as ${B_PHOTOS}&#8212;desktop builds for macOS, Windows, and Linux with open public-domain packs and zero cloud accounts. Explore the four deep feature guides, check the FAQ, or head to Downloads.</p>
+      <h2>Downloads, guides &amp; FAQ</h2>
+      <p>Desktop Beta builds for macOS, Windows, and Linux are available on the Downloads page. See the four guides and FAQ for details on datasets, packs, local storage, and scripting.</p>
     </div>
     <div class="section-links" style="margin-top:0;">
       <a class="text-link" href="/download/#minnex-study">Download ${B_STUDY}${versionTag ? ` ${versionTag}` : ''} &#8594;</a>

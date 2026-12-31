@@ -457,6 +457,35 @@ for (const [label, content] of [
   assert.ok(!/Parchment Light|Midnight Dark|dark espresso|theme switching|light and dark|light\/dark/i.test(content), `${label} must not talk about Study themes`);
 }
 
+// Keep Study copy factual and understated (ban salesy / boastful phrases across all Study outputs)
+const STUDY_TONE_FORBIDDEN = [
+  /curved globe/i,
+  /without (?:an )?internet/i,
+  /no internet required/i,
+  /completely offline once/i,
+  /100% offline/i,
+  /zero internet/i,
+  /effortless(?:ly)?/i,
+  /seamless(?:ly)?/i,
+  /in a single click/i,
+  /one-click/i,
+  /at a glance/i,
+  /finely drawn/i,
+  /first-class/i,
+  /deep(?:er)? feature guides/i,
+  /spring-organized/i,
+  /straight (?:to|onto|back)/i,
+];
+const studyTextOutputs = allFiles.filter(
+  (f) => f.startsWith('study/') && (f.endsWith('.html') || f.endsWith('.md')),
+);
+for (const rel of studyTextOutputs) {
+  const text = fs.readFileSync(path.join(DIST, rel), 'utf8');
+  for (const pattern of STUDY_TONE_FORBIDDEN) {
+    assert.ok(!pattern.test(text), `Banned Study tone pattern ${pattern} found in dist/${rel}`);
+  }
+}
+
 assert.ok(studyGuidesHubHtml.includes('Beta') && studyGuidesHubHtml.includes('href="/study/guides/historical-atlas/"') && studyGuidesHubHtml.includes('href="/study/guides/rulers-and-lineages/"') && studyGuidesHubHtml.includes('href="/study/guides/parallel-reading-and-journeys/"') && studyGuidesHubHtml.includes('href="/study/guides/library-notes-and-packs/"'), 'study/guides/index.html missing Beta pill or one or more of the 4 feature guides');
 assert.ok(studyFaqHtml.includes('Beta') && studyFaqHtml.includes('href="/study/"') && studyFaqHtml.includes('href="/study/guides/"'), 'study/faq/index.html missing Beta pill or study/guide links');
 assert.ok(studyAtlasGuideMd.includes('Cliopatria') && studyAtlasGuideMd.includes('Pleiades'), 'historical-atlas.md missing core atlas content');

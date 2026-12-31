@@ -1050,19 +1050,19 @@ const CARDS = {
           badge: 'Beta',
         })}
         <div class="copy-center">
-          <h1 class="h1-sm">12,000 years of<br>empires, rulers,<br>and classic works.</h1>
-          <p class="subline">Offline historical world atlas, royal lineages, parallel reading across scripts, and local study notes.</p>
+          <h1 class="h1-sm">Historical atlas,<br>royal lineages,<br>and classic works.</h1>
+          <p class="subline">Borders from 10,000 BCE to today, ruler reigns, parallel reading across scripts, mapped journeys, and local notes.</p>
         </div>
         <div class="foot-row">
           <span class="url-pill"><span class="pill-dot pill-dot-terracotta"></span>minnex.app/study</span>
-          <span class="meta-pill">macOS · Windows · Linux · Offline</span>
+          <span class="meta-pill">macOS · Windows · Linux</span>
         </div>
       </div>
 
       <div class="collage-stage">
         <figure class="photo-card sc-lineage">
           <img src="/img/study/lineage-rulers.webp" alt="">
-          <figcaption><span>Royal Lineages</span></figcaption>
+          <figcaption><span>Royal lineages</span></figcaption>
         </figure>
         <figure class="photo-card sc-odyssey">
           <img src="/img/study/reading-odyssey-light.webp" alt="">

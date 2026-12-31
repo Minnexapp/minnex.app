@@ -329,17 +329,17 @@ const PLATFORM_META = {
     macos: {
       name: 'macOS',
       summary:
-        'Desktop installer for Minnex Study with offline historical world atlas, rulers, royal lineages, parallel reading, and plain local notes.',
+        'Desktop installer for Minnex Study (historical world atlas, rulers, royal lineages, parallel reading, and local notes).',
     },
     windows: {
       name: 'Windows',
       summary:
-        'Desktop installer for Minnex Study with offline historical world atlas, rulers, royal lineages, parallel reading, and plain local notes.',
+        'Desktop installer for Minnex Study (historical world atlas, rulers, royal lineages, parallel reading, and local notes).',
     },
     linux: {
       name: 'Linux',
       summary:
-        'Desktop packages for Minnex Study with offline historical world atlas, rulers, royal lineages, parallel reading, and plain local notes.',
+        'Desktop packages for Minnex Study (historical world atlas, rulers, royal lineages, parallel reading, and local notes).',
     },
   },
   node: {

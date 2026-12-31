@@ -622,7 +622,7 @@ export function pageStudyGuidesHub() {
     current: '/guides/',
     canonicalPath: hub.path,
     markdownPath: hub.markdownPath,
-    ogTitle: 'minnex.study Guides | Historical atlas, rulers, lineages & reading',
+    ogTitle: 'minnex.study Guides | Historical atlas, lineages, reading & notes',
     ogDescription: hub.description,
     ogImage: hub.ogImage,
     ogImageAlt: hub.ogImageAlt,
@@ -649,20 +649,20 @@ export function pageStudyGuidesHub() {
 
 <section class="section">
   <div class="section-head">
-    <h2>Reference, privacy &amp; questions</h2>
-    <p>Inspect atlas datasets and open licenses, read common questions about offline operation, or explore our local-first privacy guarantees.</p>
+    <h2>FAQ &amp; local data</h2>
+    <p>Answers to common questions about ${brandApp('study')}, data sources, and where files are stored.</p>
   </div>
   <div class="guide-grid">
     <article class="guide-card">
-      <div class="guide-card-kicker">Reference &amp; Answers</div>
+      <div class="guide-card-kicker">Reference &amp; FAQ</div>
       <h3><a href="/study/faq/">${brandApp('study')} FAQ</a></h3>
-      <p>Atlas data sources and pack sizes, Reign Mode and Lineage graphs, non-Latin parallel texts, plain local Markdown notes, and Beta release details.</p>
+      <p>Atlas datasets and pack sizes, Reign Mode and lineage graphs, parallel editions, local Markdown notes, and Beta downloads.</p>
       <a class="guide-card-link" href="/study/faq/">Read FAQ &#8594;</a>
     </article>
     <article class="guide-card">
-      <div class="guide-card-kicker">Local Ownership</div>
+      <div class="guide-card-kicker">Local Files</div>
       <h3><a href="/privacy/">Privacy &amp; Local Data</a></h3>
-      <p>Zero accounts, zero telemetry, local SQLite and Markdown storage contracts, and transparent open-source licensing across every Minnex app.</p>
+      <p>Local file storage paths, optional network features, uninstall steps, and open-source licensing.</p>
       <a class="guide-card-link" href="/privacy/">Read Privacy &amp; Data &#8594;</a>
     </article>
   </div>
@@ -941,8 +941,8 @@ export function pageFaq(faq) {
     ? `<section class="section">
   <div class="guide-future-band">
     <div>
-      <h2>Want deeper feature guides for ${brandApp('study')}?</h2>
-      <p>Browse all four guides covering the 12,000-year historical atlas, Reign Mode and royal lineages, parallel reading across scripts with literary journeys, and verified packs with plain local notes.</p>
+      <h2>${brandApp('study')} guides</h2>
+      <p>Guides covering the historical world atlas, Reign Mode and royal lineages, parallel reading and journeys, and data packs with local notes.</p>
     </div>
     <div class="section-links" style="margin-top:0;">
       <a class="text-link" href="/study/guides/">${brandApp('study')} guides &#8594;</a>

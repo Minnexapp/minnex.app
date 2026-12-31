@@ -145,7 +145,7 @@ export function jsonLdStudySoftwareApp(studyReleases, pagePath) {
       url: `${SITE_ORIGIN}/`,
     },
     description:
-      'Local-first desktop application featuring a 12,000-year historical world atlas, multi-realm Reign Mode, royal lineage graphs, parallel reading across scripts, literary journeys, and plain local Markdown study notes.',
+      'Desktop application combining a 12,000-year historical world atlas, ruler reigns, royal lineage graphs, parallel reading across scripts, mapped journeys from 254 public-domain works, and local Markdown notes.',
   };
   if (rel?.version) obj.softwareVersion = rel.version;
   if (rel?.releaseUrl) obj.downloadUrl = rel.releaseUrl;
@@ -333,7 +333,7 @@ export function buildLlmsTxt({ releases, nodeReleases, studyReleases = null, for
     '## Core Pages',
     `- [Overview](${SITE_ORIGIN}/): Minnex suite overview and local-first architecture`,
     `- [minnex.photos](${SITE_ORIGIN}/photos/): Local photo and video library (${releases.tag})`,
-    `- [minnex.study](${SITE_ORIGIN}/study/): 12,000-year historical world atlas, rulers & royal lineages, parallel reading across scripts, literary journeys, and plain local study notes${studyTag}`,
+    `- [minnex.study](${SITE_ORIGIN}/study/): Historical world atlas (10,000 BCE to today), rulers and royal lineages, parallel reading across scripts, mapped journeys from 254 public-domain works, and local Markdown notes${studyTag}`,
     `- [minnex.node & Local AI](${SITE_ORIGIN}/node/): On-device AI packs, offline Protomaps/Nordic trail maps, and standalone LAN compute service${nodeTag}`,
     `- [Privacy & Local Data](${SITE_ORIGIN}/privacy/): Read-only originals, zero telemetry, local storage layout, uninstall instructions, and licensing`,
     `- [Download](${SITE_ORIGIN}/download/): Installers for minnex.photos (${releases.tag})${studyDl} and standalone minnex.node${nodeTag} on macOS, Windows, and Linux`,
