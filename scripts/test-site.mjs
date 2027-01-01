@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOWNLOAD_TARGETS } from '../functions/_downloads.js';
+import { COMPILED_COLD_ROOT_KEYS, verifyRevocationList } from './verify-update-feed.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -304,14 +305,29 @@ assert.ok(
   '_routes.json must not exclude /updates/* (handled by functions/updates/[[path]].js)',
 );
 
-// 8b. Verify initial dist/updates/revocations.json is published with valid key-revocation/1 shape
+// 8b. Verify dist/updates/revocations.json matches public/updates/revocations.json and verifies against compiled Cold Root
+const revocationsPublicPath = path.join(ROOT, 'public', 'updates', 'revocations.json');
 const revocationsDistPath = path.join(DIST, 'updates', 'revocations.json');
 assert.ok(fs.existsSync(revocationsDistPath), 'Missing dist/updates/revocations.json');
+assert.equal(
+  fs.readFileSync(revocationsDistPath, 'utf8'),
+  fs.readFileSync(revocationsPublicPath, 'utf8'),
+  'dist/updates/revocations.json must match public/updates/revocations.json byte-for-byte',
+);
 const revocationsJson = JSON.parse(fs.readFileSync(revocationsDistPath, 'utf8'));
 assert.equal(revocationsJson.format, 'minnex.key-revocation/1');
 assert.equal(revocationsJson.issuerRootKeyId, 'root-2027-v1');
 assert.ok(Number.isInteger(revocationsJson.sequence) && revocationsJson.sequence >= 1);
 assert.ok(Array.isArray(revocationsJson.revokedKeys));
+const revocationsVerify = verifyRevocationList(revocationsJson, {
+  trustAnchors: COMPILED_COLD_ROOT_KEYS,
+  minSequence: 1,
+});
+assert.equal(
+  revocationsVerify.ok,
+  true,
+  `dist/updates/revocations.json failed Cold Root verification: ${revocationsVerify.reason || revocationsVerify.code}`,
+);
 
 // 9. Verify standalone minnex.node download section and links are rendered when data/releases-node.json exists
 const nodeReleasesPath = path.join(ROOT, 'data', 'releases-node.json');
