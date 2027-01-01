@@ -186,6 +186,7 @@ ${body}
       <a href="/privacy/">Privacy &amp; Data</a>
       <a href="/download/">Download</a>
       <a href="/notices/">Open-Source Notices</a>
+      <a href="/sponsor/">Sponsor</a>
       <a href="https://github.com/ZarK/minnex.photos" rel="noopener">GitHub</a>
     </nav>
   </div>

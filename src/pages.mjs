@@ -1,5 +1,5 @@
 // Page generators for the hybrid Minnex website (minnex.app).
-// Core static pages: /, /photos/, /node/, /privacy/, /download/, /formats/, /notices/.
+// Core static pages: /, /photos/, /node/, /privacy/, /download/, /formats/, /notices/, /sponsor/.
 import { layout, esc, brandApp } from './layout.mjs';
 import {
   jsonLdOrganization,
@@ -1631,6 +1631,61 @@ export function pageNotices(releases) {
         </tr>
       </tbody>
     </table>
+  </div>
+</section>
+`,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// PAGE 8: /sponsor/ (Optional Sponsorship)
+// ---------------------------------------------------------------------------
+export function pageSponsor() {
+  return layout({
+    title: 'Sponsor Minnex | Minnex',
+    description:
+      'All Minnex apps are free and open source with no user accounts, subscriptions, or paid feature tiers. Optional sponsorships help cover code-signing certificates, domains, and build infrastructure.',
+    current: '/sponsor/',
+    canonicalPath: '/sponsor/',
+    ogTitle: 'Sponsor Minnex | Minnex',
+    ogDescription:
+      'All Minnex apps are free and open source with no user accounts, subscriptions, or paid feature tiers. Optional support via GitHub Sponsors or Ko-fi.',
+    ogImage: 'og-home.png',
+    ogImageAlt:
+      'Minnex card reading A lifetime of photos. Finally together. Beside framed family prints, laughing friends, and Scottish Highland photographs on warm parchment.',
+    jsonLd: jsonLdBreadcrumbs([
+      { label: 'Overview', href: '/' },
+      { label: 'Sponsor', href: '/sponsor/' },
+    ]),
+    body: `
+<section class="hero">
+  <h1>Sponsor Minnex</h1>
+  <p class="lede">All Minnex apps are free and open source, with no user accounts, subscriptions, or paid feature tiers. Optional sponsorships help cover code-signing certificates, domains, and cross-platform build and test infrastructure.</p>
+</section>
+
+<section class="section section-tight" id="options">
+  <div class="section-head">
+    <h2>Ways to sponsor</h2>
+  </div>
+  <div class="concept-split">
+    <article class="concept-panel">
+      <h3>GitHub Sponsors</h3>
+      <p>One-time or monthly sponsorship via GitHub, using your GitHub account.</p>
+      <a class="text-link" href="https://github.com/sponsors/ZarK" rel="noopener">Sponsor on GitHub &#8594;</a>
+    </article>
+    <article class="concept-panel">
+      <h3>Ko-fi</h3>
+      <p>One-time or monthly sponsorship via card, Apple Pay, or Google Pay, without needing a GitHub account.</p>
+      <a class="text-link" href="https://ko-fi.com/minnex" rel="noopener">Sponsor on Ko-fi &#8594;</a>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="scope">
+  <div class="editorial-prose">
+    <h2>What sponsorship supports</h2>
+    <p>Contributions go toward ongoing project costs: code-signing certificates for desktop releases, domains, and cross-platform build and test infrastructure across macOS, Windows, and Linux.</p>
+    <p>Every feature across ${B_PHOTOS}, ${B_STUDY}, ${B_NODE}, ${B_USER}, and ${B_CORE} stays free and open source for everyone regardless of sponsorship.</p>
   </div>
 </section>
 `,
