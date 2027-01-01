@@ -1070,7 +1070,7 @@ const CARDS = {
         </figure>
         <figure class="photo-card sc-atlas">
           <img src="/img/study/journey-alexander.webp" alt="">
-          <figcaption><span>Alexander&#8217;s Journey · 330 BCE</span><span class="cap-tag">16 stops</span></figcaption>
+          <figcaption><span>Alexander&#8217;s Journey · 324 BCE</span><span class="cap-tag">13 stops</span></figcaption>
         </figure>
       </div>
     </div>

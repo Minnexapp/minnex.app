@@ -29,7 +29,7 @@ export function pageStudy(studyReleases = null) {
       'Historical borders from 10,000 BCE to today, ruler reigns, royal lineage graphs, parallel reading across scripts, mapped journeys, and local Markdown notes.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 324 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
     jsonLd: [
       jsonLdStudySoftwareApp(studyReleases, '/study/'),
       jsonLdBreadcrumbs([
@@ -64,9 +64,9 @@ export function pageStudy(studyReleases = null) {
       width="1440"
       height="900"
       decoding="async"
-      alt="Minnex Study journey map of Alexander the Great from Arrian’s Anabasis showing sixteen numbered stops from Peloponnesus, Amphipolis, and Ephesus through Myriandrus, Gaza, Libya, Thapsacus, Euphrates, Babylon, Pasargadae, Ecbatana, Hyrcania, Bactra, and Tanais to the Indus and Hydaspes over 330 BCE Macedonian Empire, Achaemenid Empire, Yuezhi, and Kingdom of Kush borders"
+      alt="Minnex Study journey map of Alexander the Great from Arrian’s Anabasis showing thirteen numbered stops from Peloponnesus, Amphipolis, and Ephesus through Myriandrus, Gaza, Libya, Arbela, Babylon, Pasargadae, Ecbatana, Hyrcania, and Bactra to the Indus over 324 BCE Macedonian Empire, Kingdom of Armenia, Carthage, Etruscans, Scythia, Yuezhi, and Kingdom of Kush borders"
     >
-    <figcaption><strong>330 BCE &#183; Alexander&#8217;s campaign (Arrian&#8217;s <em>Anabasis</em>):</strong> Sixteen numbered stops from Peloponnesus, Amphipolis, and Ephesus through Myriandrus, Gaza, Libya, Babylon, Pasargadae, Ecbatana, Hyrcania, Bactra, and Tanais to the Indus and Hydaspes over 330 BCE Macedonian, Achaemenid, and Kush borders.</figcaption>
+    <figcaption><strong>324 BCE &#183; Alexander&#8217;s campaign (Arrian&#8217;s <em>Anabasis</em>):</strong> Thirteen numbered stops from Peloponnesus, Amphipolis, and Ephesus through Myriandrus, Gaza, Libya, Arbela, Babylon, Pasargadae, Ecbatana, Hyrcania, and Bactra to the Indus over 324 BCE Macedonian Empire, Kingdom of Armenia, Yuezhi, and Kingdom of Kush borders.</figcaption>
   </figure>
 </section>
 

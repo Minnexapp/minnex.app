@@ -58,7 +58,7 @@ export const GUIDE_APPS = [
       'Guides covering the 12,000-year historical world atlas, Reign Mode and royal lineage graphs, parallel reading and mapped journeys, and data packs and local notes in {{study}}.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 324 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
   },
   {
     id: 'node',
@@ -115,7 +115,7 @@ export const HUBS = {
       'Guides covering each part of {{study}}: the historical world atlas, rulers and royal lineages, parallel reading and mapped journeys, and local notes and data packs.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 324 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
   },
 };
 
@@ -1489,7 +1489,7 @@ minnex-node pair --allow-compute --computer-name "Studio Workstation"`,
       'Browse historical borders, 1:10m coastlines, terrain relief, historical cities, period settlement art, Pleiades ancient sites, and saved map areas from 10,000 BCE to today.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 324 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
     related: ['rulers-and-lineages', 'parallel-reading-and-journeys', 'library-notes-and-packs'],
     sections: [
       {
@@ -1605,7 +1605,7 @@ minnex-node pair --allow-compute --computer-name "Studio Workstation"`,
       'Use Reign Mode to follow border changes and personal unions during a ruler’s reign, and browse Succession, Descent, and Family graphs.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 324 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
     related: ['historical-atlas', 'parallel-reading-and-journeys', 'library-notes-and-packs'],
     sections: [
       {
@@ -1719,7 +1719,7 @@ minnex-node pair --allow-compute --computer-name "Studio Workstation"`,
       'Compare original scripts and translations side by side, keep Markdown notes beside the text, follow indexed names across works, and view numbered journey routes on historical borders.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 324 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
     related: ['historical-atlas', 'rulers-and-lineages', 'library-notes-and-packs'],
     sections: [
       {
@@ -1820,7 +1820,7 @@ minnex-node pair --allow-compute --computer-name "Studio Workstation"`,
       'Install public-domain works and historical map datasets selectively, store Markdown notes locally in ~/Minnex/Study, configure optional online lookups, and script via CLI, HTTP, and MCP.',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 324 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
     related: ['historical-atlas', 'rulers-and-lineages', 'parallel-reading-and-journeys'],
     sections: [
       {
@@ -2222,7 +2222,7 @@ export const FAQS = {
       'Common questions about the historical world atlas, rulers and royal lineages, parallel reading and journeys, local notes, and Beta downloads in {{study}}. See also the [minnex.study guides](/study/guides/) and the [Minnex General FAQ](/faq/).',
     ogImage: 'og-study.png',
     ogImageAlt:
-      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 330 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
+      'minnex.study Beta card reading Historical atlas, royal lineages, and classic works, with screenshots of Alexander’s 324 BCE journey, a royal lineage graph, and Homer’s Odyssey in Ancient Greek and English.',
     categories: [
       {
         id: 'atlas-and-sources',
