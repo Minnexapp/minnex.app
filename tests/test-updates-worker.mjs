@@ -1313,7 +1313,8 @@ test('minnex.update-timestamp/1 verification, cert purpose separation, wall-cloc
   assert.equal(feedKeyTsOk.ok, true, feedKeyTsOk.reason);
   assert.equal(feedKeyTsOk.value.signingCert.purpose, 'update-feed-signing');
 
-  // 3. Purpose separation: update-timestamp-signing cert MUST NOT sign minnex-update.json (cert_wrong_purpose)
+  // 3. Purpose separation: update-timestamp-signing cert MUST NOT sign minnex-update.json (cert_wrong_purpose),
+  //    and direct verifyReleaseCertificate defaults to update-feed-signing (matching @tjalve/minnex-desktop)
   const wrongPurposeFeedBundle = buildSignedTestBundle({
     app: 'photos',
     nowMs: fixedNowMs,
@@ -1327,6 +1328,26 @@ test('minnex.update-timestamp/1 verification, cert purpose separation, wall-cloc
   });
   assert.equal(wrongPurposeRes.ok, false);
   assert.equal(wrongPurposeRes.code, 'cert_wrong_purpose');
+
+  const directTimestampCertDefault = verifyReleaseCertificate(bundle.timestampSigningCert, {
+    trustAnchors: anchors,
+    now: fixedNowMs,
+  });
+  assert.equal(directTimestampCertDefault.ok, false);
+  assert.equal(directTimestampCertDefault.code, 'cert_wrong_purpose');
+
+  const directTimestampCertExplicit = verifyReleaseCertificate(bundle.timestampSigningCert, {
+    trustAnchors: anchors,
+    now: fixedNowMs,
+    allowedPurposes: ['update-timestamp-signing'],
+  });
+  assert.equal(directTimestampCertExplicit.ok, true, directTimestampCertExplicit.reason);
+
+  const directFeedCertDefault = verifyReleaseCertificate(bundle.signingCert, {
+    trustAnchors: anchors,
+    now: fixedNowMs,
+  });
+  assert.equal(directFeedCertDefault.ok, true, directFeedCertDefault.reason);
 
   // 4. Timestamp validity span bounds: exact 14d passes, >14d and <=0 rejected
   const maxSpanBundle = buildSignedTestBundle({
@@ -1705,22 +1726,20 @@ test('sync-github-release verifies dual-signed minnex-update.json and latest*.ym
     assert.ok(fs.existsSync(path.join(updatesDir, 'photos', 'latest-mac.yml')));
 
     // Timestamp sequence rollback rejected (timestampSequence 1 < existing 2)
-    const rolledBackTsBundle = buildSignedTestBundle({
-      app: 'photos',
-      version: '0.9.8',
-      feedSequence: 2,
-      timestampSequence: 1,
-      rootPair: bundle.rootPair,
-      releasePair: bundle.releasePair,
-      timestampPair: bundle.timestampPair,
-    });
-    fs.writeFileSync(revPath, rolledBackTsBundle.revocationsRawText);
+    const rolledBackTimestamp = signTestDoc(
+      DOMAIN_UPDATE_TIMESTAMP,
+      {
+        ...bundle.timestamp,
+        timestampSequence: 1,
+      },
+      bundle.timestampPair,
+    );
     const tsRollbackDir = path.join(tmpDir, 'assets-ts-rollback');
     fs.mkdirSync(tsRollbackDir, { recursive: true });
-    fs.writeFileSync(path.join(tsRollbackDir, 'minnex-update.json'), rolledBackTsBundle.feedRawText);
-    fs.writeFileSync(path.join(tsRollbackDir, 'minnex-update.json.sig'), JSON.stringify(rolledBackTsBundle.detachedSig));
-    fs.writeFileSync(path.join(tsRollbackDir, 'timestamp.json'), rolledBackTsBundle.timestampRawText);
-    fs.writeFileSync(path.join(tsRollbackDir, 'latest-mac.yml'), rolledBackTsBundle.latestMacYaml);
+    fs.writeFileSync(path.join(tsRollbackDir, 'minnex-update.json'), bundle.feedRawText);
+    fs.writeFileSync(path.join(tsRollbackDir, 'minnex-update.json.sig'), JSON.stringify(bundle.detachedSig));
+    fs.writeFileSync(path.join(tsRollbackDir, 'timestamp.json'), `${JSON.stringify(rolledBackTimestamp, null, 2)}\n`);
+    fs.writeFileSync(path.join(tsRollbackDir, 'latest-mac.yml'), bundle.latestMacYaml);
     await assert.rejects(
       syncUpdateFeedArtifacts(releasePayload, {
         app: 'photos',
@@ -1731,7 +1750,6 @@ test('sync-github-release verifies dual-signed minnex-update.json and latest*.ym
       }),
       /timestamp_sequence_rollback/,
     );
-    fs.writeFileSync(revPath, bundle.revocationsRawText);
 
     // Mismatched timestamp.json (bound to different feed bytes) fails sync and writes NOTHING to fresh dir
     const mismatchUpdatesDir = path.join(tmpDir, 'mismatch-updates');
@@ -1755,6 +1773,113 @@ test('sync-github-release verifies dual-signed minnex-update.json and latest*.ym
     );
     assert.equal(fs.existsSync(path.join(mismatchUpdatesDir, 'photos', 'minnex-update.json')), false);
     assert.equal(fs.existsSync(path.join(mismatchUpdatesDir, 'photos', 'timestamp.json')), false);
+
+    // requireSignedFeed: true MUST fail closed when revocations.json OR timestamp.json is absent
+    const strictNoRevUpdatesDir = path.join(tmpDir, 'strict-no-rev-updates');
+    fs.mkdirSync(strictNoRevUpdatesDir, { recursive: true });
+    await assert.rejects(
+      syncUpdateFeedArtifacts(releasePayload, {
+        app: 'photos',
+        updatesDir: strictNoRevUpdatesDir,
+        trustAnchors: [bundle.trustAnchor],
+        explicitTrustAnchors: true,
+        assetsDir,
+        requireSignedFeed: true,
+      }),
+      /Verified revocations\.json is required/,
+    );
+    assert.equal(fs.existsSync(path.join(strictNoRevUpdatesDir, 'photos', 'minnex-update.json')), false);
+
+    const strictNoTsUpdatesDir = path.join(tmpDir, 'strict-no-ts-updates');
+    fs.mkdirSync(strictNoTsUpdatesDir, { recursive: true });
+    fs.writeFileSync(path.join(strictNoTsUpdatesDir, 'revocations.json'), bundle.revocationsRawText);
+    const releaseWithoutTimestamp = {
+      ...releasePayload,
+      assets: releasePayload.assets.filter((a) => a.name !== 'timestamp.json'),
+    };
+    await assert.rejects(
+      syncUpdateFeedArtifacts(releaseWithoutTimestamp, {
+        app: 'photos',
+        updatesDir: strictNoTsUpdatesDir,
+        trustAnchors: [bundle.trustAnchor],
+        explicitTrustAnchors: true,
+        assetsDir,
+        requireSignedFeed: true,
+      }),
+      /does not include signed timestamp\.json asset/,
+    );
+    assert.equal(fs.existsSync(path.join(strictNoTsUpdatesDir, 'photos', 'minnex-update.json')), false);
+
+    // Idempotent re-sync of identical bytes at same sequence succeeds (with requireSignedFeed: true)
+    const idempotentRes = await syncUpdateFeedArtifacts(releasePayload, {
+      app: 'photos',
+      updatesDir,
+      trustAnchors: [bundle.trustAnchor],
+      explicitTrustAnchors: true,
+      assetsDir,
+      requireSignedFeed: true,
+    });
+    assert.equal(idempotentRes.synced, true);
+    assert.equal(idempotentRes.feedSequence, 2);
+    assert.equal(idempotentRes.timestampSequence, 2);
+
+    // Anti-equivocation: conflicting valid feed at SAME feedSequence (2) MUST reject with feed_equivocation
+    const equivocatingFeedBundle = buildSignedTestBundle({
+      app: 'photos',
+      version: '0.9.8',
+      feedSequence: 2,
+      timestampSequence: 3,
+      publishedAt: new Date(Date.parse(bundle.feed.publishedAt) + 1000).toISOString(),
+      rootPair: bundle.rootPair,
+      releasePair: bundle.releasePair,
+      timestampPair: bundle.timestampPair,
+    });
+    const equivFeedDir = path.join(tmpDir, 'assets-equiv-feed');
+    fs.mkdirSync(equivFeedDir, { recursive: true });
+    fs.writeFileSync(path.join(equivFeedDir, 'minnex-update.json'), equivocatingFeedBundle.feedRawText);
+    fs.writeFileSync(path.join(equivFeedDir, 'minnex-update.json.sig'), JSON.stringify(equivocatingFeedBundle.detachedSig));
+    fs.writeFileSync(path.join(equivFeedDir, 'timestamp.json'), equivocatingFeedBundle.timestampRawText);
+    fs.writeFileSync(path.join(equivFeedDir, 'latest-mac.yml'), equivocatingFeedBundle.latestMacYaml);
+    await assert.rejects(
+      syncUpdateFeedArtifacts(releasePayload, {
+        app: 'photos',
+        updatesDir,
+        trustAnchors: [bundle.trustAnchor],
+        explicitTrustAnchors: true,
+        assetsDir: equivFeedDir,
+        requireSignedFeed: true,
+      }),
+      /feed_equivocation/,
+    );
+    assert.equal(fs.readFileSync(path.join(updatesDir, 'photos', 'minnex-update.json'), 'utf8'), bundle.feedRawText);
+
+    // Anti-equivocation: conflicting valid timestamp at SAME timestampSequence (2) MUST reject with timestamp_equivocation
+    const conflictingTimestamp = signTestDoc(
+      DOMAIN_UPDATE_TIMESTAMP,
+      {
+        ...bundle.timestamp,
+        expiresAt: new Date(Date.parse(bundle.timestamp.expiresAt) - 60_000).toISOString(),
+      },
+      bundle.timestampPair,
+    );
+    const equivTsDir = path.join(tmpDir, 'assets-equiv-ts');
+    fs.mkdirSync(equivTsDir, { recursive: true });
+    fs.writeFileSync(path.join(equivTsDir, 'minnex-update.json'), bundle.feedRawText);
+    fs.writeFileSync(path.join(equivTsDir, 'minnex-update.json.sig'), JSON.stringify(bundle.detachedSig));
+    fs.writeFileSync(path.join(equivTsDir, 'timestamp.json'), `${JSON.stringify(conflictingTimestamp, null, 2)}\n`);
+    fs.writeFileSync(path.join(equivTsDir, 'latest-mac.yml'), bundle.latestMacYaml);
+    await assert.rejects(
+      syncUpdateFeedArtifacts(releasePayload, {
+        app: 'photos',
+        updatesDir,
+        trustAnchors: [bundle.trustAnchor],
+        explicitTrustAnchors: true,
+        assetsDir: equivTsDir,
+        requireSignedFeed: true,
+      }),
+      /timestamp_equivocation/,
+    );
+    assert.equal(fs.readFileSync(path.join(updatesDir, 'photos', 'timestamp.json'), 'utf8'), bundle.timestampRawText);
 
     // Sequence rollback rejected (feedSequence 1 < existing 2)
     const olderBundle = buildSignedTestBundle({

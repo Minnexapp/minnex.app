@@ -9,6 +9,7 @@
 //   node scripts/sync-github-release.mjs --app node --repo ZarK/minnex.node --out data/releases-node.json
 //   node scripts/sync-github-release.mjs --input fixtures/release.json --dry-run
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -600,6 +601,10 @@ export async function syncUpdateFeedArtifacts(
     return { synced: false, reason: 'no_signed_feed_asset', filesWritten: [] };
   }
 
+  if (requireSignedFeed && !timestampAsset) {
+    throw new Error('Release payload does not include signed timestamp.json asset (required by requireSignedFeed).');
+  }
+
   const rawFeedText = await fetchAssetText(feedAsset, { assetsDir, fetchImpl });
   const rawFeedBytes = Buffer.from(rawFeedText, 'utf8');
   let feedDoc;
@@ -612,11 +617,14 @@ export async function syncUpdateFeedArtifacts(
   const appUpdatesDir = path.join(updatesDir, app);
   const existingFeedPath = path.join(appUpdatesDir, 'minnex-update.json');
   let minFeedSequence;
+  let existingFeedSha256;
   if (fs.existsSync(existingFeedPath)) {
     try {
-      const existingFeed = JSON.parse(fs.readFileSync(existingFeedPath, 'utf8'));
+      const existingFeedBytes = fs.readFileSync(existingFeedPath);
+      const existingFeed = JSON.parse(existingFeedBytes.toString('utf8'));
       if (Number.isInteger(existingFeed?.feedSequence) && existingFeed.feedSequence >= 1) {
         minFeedSequence = existingFeed.feedSequence;
+        existingFeedSha256 = crypto.createHash('sha256').update(existingFeedBytes).digest('hex');
       }
     } catch {
       // Existing malformed local file will be replaced only if incoming feed verifies cleanly.
@@ -642,6 +650,10 @@ export async function syncUpdateFeedArtifacts(
     }
   }
 
+  if (requireSignedFeed && (!revocations || !rawRevocationsBytes)) {
+    throw new Error('Verified revocations.json is required when requireSignedFeed is enabled.');
+  }
+
   const verifyResult = verifyUpdateFeed(feedDoc, {
     expectedApp: app,
     trustAnchors,
@@ -655,6 +667,17 @@ export async function syncUpdateFeedArtifacts(
   const verifiedFeed = verifyResult.value.feed;
   const verifiedRevocations = verifyResult.value.revocations;
 
+  const incomingFeedSha256 = crypto.createHash('sha256').update(rawFeedBytes).digest('hex');
+  if (
+    existingFeedSha256 !== undefined &&
+    verifiedFeed.feedSequence === minFeedSequence &&
+    incomingFeedSha256 !== existingFeedSha256
+  ) {
+    throw new Error(
+      `Signed update feed equivocation detected (feed_equivocation): feedSequence ${verifiedFeed.feedSequence} sha256 "${incomingFeedSha256}" conflicts with existing "${existingFeedSha256}".`,
+    );
+  }
+
   let rawTimestampText;
   let verifiedTimestamp;
   if (timestampAsset) {
@@ -662,6 +685,7 @@ export async function syncUpdateFeedArtifacts(
       throw new Error('Verified revocations.json is required when syncing timestamp.json.');
     }
     rawTimestampText = await fetchAssetText(timestampAsset, { assetsDir, fetchImpl });
+    const rawTimestampBytes = Buffer.from(rawTimestampText, 'utf8');
     let timestampDoc;
     try {
       timestampDoc = JSON.parse(rawTimestampText);
@@ -671,11 +695,14 @@ export async function syncUpdateFeedArtifacts(
 
     const existingTimestampPath = path.join(appUpdatesDir, 'timestamp.json');
     let minTimestampSequence;
+    let existingTimestampSha256;
     if (fs.existsSync(existingTimestampPath)) {
       try {
-        const existingTs = JSON.parse(fs.readFileSync(existingTimestampPath, 'utf8'));
+        const existingTsBytes = fs.readFileSync(existingTimestampPath);
+        const existingTs = JSON.parse(existingTsBytes.toString('utf8'));
         if (Number.isInteger(existingTs?.timestampSequence) && existingTs.timestampSequence >= 1) {
           minTimestampSequence = existingTs.timestampSequence;
+          existingTimestampSha256 = crypto.createHash('sha256').update(existingTsBytes).digest('hex');
         }
       } catch {
         // Existing malformed local timestamp will be replaced only if incoming timestamp verifies cleanly.
@@ -692,6 +719,16 @@ export async function syncUpdateFeedArtifacts(
     });
     if (!tsCheck.ok) {
       throw new Error(`Signed timestamp verification failed (${tsCheck.code}): ${tsCheck.reason}`);
+    }
+    const incomingTimestampSha256 = crypto.createHash('sha256').update(rawTimestampBytes).digest('hex');
+    if (
+      existingTimestampSha256 !== undefined &&
+      tsCheck.value.timestampSequence === minTimestampSequence &&
+      incomingTimestampSha256 !== existingTimestampSha256
+    ) {
+      throw new Error(
+        `Signed update timestamp equivocation detected (timestamp_equivocation): timestampSequence ${tsCheck.value.timestampSequence} sha256 "${incomingTimestampSha256}" conflicts with existing "${existingTimestampSha256}".`,
+      );
     }
     const bindCheck = verifyTimestampBindings(tsCheck.value, {
       feedBytes: rawFeedBytes,

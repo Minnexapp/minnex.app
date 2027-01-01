@@ -919,18 +919,17 @@ export function verifyReleaseCertificate(cert, options = {}) {
     return { ok: false, code: 'invalid_cert_schema', reason: err instanceof Error ? err.message : String(err) };
   }
 
-  if (options.allowedPurposes !== undefined) {
-    const allowed =
-      options.allowedPurposes instanceof Set
-        ? options.allowedPurposes
-        : new Set(Array.isArray(options.allowedPurposes) ? options.allowedPurposes : [options.allowedPurposes]);
-    if (!allowed.has(parsed.purpose)) {
-      return {
-        ok: false,
-        code: 'cert_wrong_purpose',
-        reason: `Signing certificate "${parsed.keyId}" has purpose "${parsed.purpose}", expected ${[...allowed].join(' or ')}.`,
-      };
-    }
+  const rawAllowedPurposes = options.allowedPurposes === undefined ? FEED_SIGNING_PURPOSES : options.allowedPurposes;
+  const allowed =
+    rawAllowedPurposes instanceof Set
+      ? rawAllowedPurposes
+      : new Set(Array.isArray(rawAllowedPurposes) ? rawAllowedPurposes : [rawAllowedPurposes]);
+  if (!allowed.has(parsed.purpose)) {
+    return {
+      ok: false,
+      code: 'cert_wrong_purpose',
+      reason: `Signing certificate "${parsed.keyId}" has purpose "${parsed.purpose}", expected ${[...allowed].join(' or ')}.`,
+    };
   }
 
   const revoked = toRevokedKeySet(options.revokedKeyIds);
