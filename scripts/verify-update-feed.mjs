@@ -5,9 +5,11 @@
 // Zero external dependencies.
 //
 // CLI usage:
-//   node scripts/verify-update-feed.mjs --feed <minnex-update.json> [--app <id>]
-//     [--trust-anchor <root-anchor.public.json>] [--revocations <revocations.json>]
-//     [--sig <minnex-update.json.sig>] [--min-sequence <n>]
+//   node scripts/verify-update-feed.mjs --feed <minnex-update.json>
+//     --revocations <revocations.json> [--timestamp <timestamp.json>] [--app <id>]
+//     [--trust-anchor <root-anchor.public.json>] [--sig <minnex-update.json.sig>]
+//     [--min-sequence <n>] [--min-revocation-sequence <n>] [--min-timestamp-sequence <n>]
+//     [--allow-without-revocations-for-test]
 
 import crypto, { createPublicKey, generateKeyPairSync } from 'node:crypto';
 import fs from 'node:fs';
@@ -18,15 +20,30 @@ export const SIGNING_CERT_FORMAT = 'minnex.signing-cert/1';
 export const KEY_REVOCATION_FORMAT = 'minnex.key-revocation/1';
 export const RELEASE_MANIFEST_FORMAT = 'minnex.release-manifest/1';
 export const UPDATE_FEED_FORMAT = 'minnex.update-feed/1';
+export const UPDATE_TIMESTAMP_FORMAT = 'minnex.update-timestamp/1';
 
 export const DOMAIN_SIGNING_CERT = SIGNING_CERT_FORMAT;
 export const DOMAIN_KEY_REVOCATION = KEY_REVOCATION_FORMAT;
 export const DOMAIN_UPDATE_FEED = UPDATE_FEED_FORMAT;
+export const DOMAIN_UPDATE_TIMESTAMP = UPDATE_TIMESTAMP_FORMAT;
 
 export const ED25519_SIGNATURE_BYTES = 64;
 export const MLDSA65_SIGNATURE_BYTES = 3309;
 export const ED25519_SPKI_DER_BYTES = 44;
 export const MLDSA65_SPKI_DER_BYTES = 1974;
+
+export const CLOCK_SKEW_TOLERANCE_MS = 5 * 60 * 1000;
+export const MAX_TIMESTAMP_VALIDITY_DAYS = 14;
+export const MAX_TIMESTAMP_VALIDITY_MS = MAX_TIMESTAMP_VALIDITY_DAYS * 24 * 60 * 60 * 1000;
+export const DEFAULT_TIMESTAMP_VALIDITY_DAYS = 7;
+export const DEFAULT_FEED_VALIDITY_DAYS = 30;
+export const MAX_FEED_VALIDITY_DAYS = 90;
+export const MAX_FEED_VALIDITY_MS = MAX_FEED_VALIDITY_DAYS * 24 * 60 * 60 * 1000;
+
+export const SIGNING_CERT_PURPOSES = Object.freeze(['update-feed-signing', 'update-timestamp-signing']);
+const SIGNING_CERT_PURPOSE_SET = new Set(SIGNING_CERT_PURPOSES);
+const FEED_SIGNING_PURPOSES = Object.freeze(['update-feed-signing']);
+const TIMESTAMP_SIGNING_PURPOSES = Object.freeze(['update-timestamp-signing', 'update-feed-signing']);
 
 const UPDATE_CATEGORIES = new Set(['silent', 'recommended', 'security', 'migration', 'manual']);
 const UPDATE_PLATFORMS = new Set([
@@ -43,7 +60,7 @@ const REVOCATION_REASONS = new Set(['scheduled_rotation', 'key_compromise', 'sup
 
 const APP_ID_RE = /^[a-z][a-z0-9]*$/;
 const SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/;
-const RELEASE_KEY_ID_RE = /^release-[0-9]{4}-v[0-9]+$/;
+export const RELEASE_KEY_ID_RE = /^(?:release|timestamp)-[0-9]{4}-v[0-9]+$/;
 const ROOT_KEY_ID_RE = /^root-[0-9]{4}-v[0-9]+$/;
 const ADVISORY_ID_RE =
   /^(GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}|CVE-[0-9]{4}-[0-9]{4,}|MINNEX-SA-[0-9]{4}-[0-9]{3})$/;
@@ -282,13 +299,13 @@ export function parseSigningCert(value, label = 'signingCert') {
     throw new Error(`${label}.format must be "${SIGNING_CERT_FORMAT}".`);
   }
   if (typeof obj.keyId !== 'string' || !RELEASE_KEY_ID_RE.test(obj.keyId)) {
-    throw new Error(`${label}.keyId must match release-YYYY-vN.`);
+    throw new Error(`${label}.keyId must match release-YYYY-vN or timestamp-YYYY-vN.`);
   }
   if (typeof obj.issuerRootKeyId !== 'string' || !ROOT_KEY_ID_RE.test(obj.issuerRootKeyId)) {
     throw new Error(`${label}.issuerRootKeyId must match root-YYYY-vN.`);
   }
-  if (obj.purpose !== 'update-feed-signing') {
-    throw new Error(`${label}.purpose must be "update-feed-signing".`);
+  if (typeof obj.purpose !== 'string' || !SIGNING_CERT_PURPOSE_SET.has(obj.purpose)) {
+    throw new Error(`${label}.purpose must be "update-feed-signing" or "update-timestamp-signing".`);
   }
   const notBefore = assertIsoDateTime(obj.notBefore, `${label}.notBefore`);
   const notAfter = assertIsoDateTime(obj.notAfter, `${label}.notAfter`);
@@ -303,7 +320,7 @@ export function parseSigningCert(value, label = 'signingCert') {
     format: SIGNING_CERT_FORMAT,
     keyId: obj.keyId,
     issuerRootKeyId: obj.issuerRootKeyId,
-    purpose: 'update-feed-signing',
+    purpose: obj.purpose,
     notBefore,
     notAfter,
     publicKeys: parseHybridPublicKeys(obj.publicKeys, `${label}.publicKeys`),
@@ -313,7 +330,11 @@ export function parseSigningCert(value, label = 'signingCert') {
 
 export function parseKeyRevocationList(value, label = 'revocations') {
   const obj = asPlainObject(value, label);
-  assertAllowedKeys(obj, ['format', 'issuerRootKeyId', 'sequence', 'publishedAt', 'revokedKeys', 'signatures'], label);
+  assertAllowedKeys(
+    obj,
+    ['format', 'issuerRootKeyId', 'sequence', 'publishedAt', 'expiresAt', 'revokedKeys', 'signatures'],
+    label,
+  );
   if (obj.format !== KEY_REVOCATION_FORMAT) {
     throw new Error(`${label}.format must be "${KEY_REVOCATION_FORMAT}".`);
   }
@@ -324,6 +345,13 @@ export function parseKeyRevocationList(value, label = 'revocations') {
     throw new Error(`${label}.sequence must be an integer >= 1.`);
   }
   const publishedAt = assertIsoDateTime(obj.publishedAt, `${label}.publishedAt`);
+  let expiresAt;
+  if (obj.expiresAt !== undefined) {
+    expiresAt = assertIsoDateTime(obj.expiresAt, `${label}.expiresAt`);
+    if (Date.parse(expiresAt) <= Date.parse(publishedAt)) {
+      throw new Error(`${label}.expiresAt must be later than publishedAt.`);
+    }
+  }
   if (!Array.isArray(obj.revokedKeys)) {
     throw new Error(`${label}.revokedKeys must be an array.`);
   }
@@ -344,6 +372,7 @@ export function parseKeyRevocationList(value, label = 'revocations') {
     issuerRootKeyId: obj.issuerRootKeyId,
     sequence: obj.sequence,
     publishedAt,
+    ...(expiresAt !== undefined ? { expiresAt } : {}),
     revokedKeys,
     signatures: parseHybridSignatures(obj.signatures, `${label}.signatures`),
   };
@@ -612,7 +641,18 @@ export function parseUpdateFeedDocument(value, label = 'updateFeed') {
   const obj = asPlainObject(value, label);
   assertAllowedKeys(
     obj,
-    ['format', 'app', 'feedSequence', 'publishedAt', 'revocationsUrl', 'channels', 'releases', 'signingCert', 'signatures'],
+    [
+      'format',
+      'app',
+      'feedSequence',
+      'publishedAt',
+      'expiresAt',
+      'revocationsUrl',
+      'channels',
+      'releases',
+      'signingCert',
+      'signatures',
+    ],
     label,
   );
   if (obj.format !== UPDATE_FEED_FORMAT) {
@@ -625,6 +665,17 @@ export function parseUpdateFeedDocument(value, label = 'updateFeed') {
     throw new Error(`${label}.feedSequence must be an integer >= 1.`);
   }
   const publishedAt = assertIsoDateTime(obj.publishedAt, `${label}.publishedAt`);
+  let expiresAt;
+  if (obj.expiresAt !== undefined) {
+    expiresAt = assertIsoDateTime(obj.expiresAt, `${label}.expiresAt`);
+    const spanMs = Date.parse(expiresAt) - Date.parse(publishedAt);
+    if (spanMs <= 0) {
+      throw new Error(`${label}.expiresAt must be later than publishedAt.`);
+    }
+    if (spanMs > MAX_FEED_VALIDITY_MS) {
+      throw new Error(`${label} validity window exceeds ${MAX_FEED_VALIDITY_DAYS} days.`);
+    }
+  }
   const revocationsUrl = assertHttpUri(obj.revocationsUrl, `${label}.revocationsUrl`);
   const channelsObj = asPlainObject(obj.channels, `${label}.channels`);
   assertAllowedKeys(channelsObj, ['latest', 'beta'], `${label}.channels`);
@@ -645,9 +696,81 @@ export function parseUpdateFeedDocument(value, label = 'updateFeed') {
     app: obj.app,
     feedSequence: obj.feedSequence,
     publishedAt,
+    ...(expiresAt !== undefined ? { expiresAt } : {}),
     revocationsUrl,
     channels: { latest, ...(beta ? { beta } : {}) },
     releases,
+    signingCert: parseSigningCert(obj.signingCert, `${label}.signingCert`),
+    signatures: parseHybridSignatures(obj.signatures, `${label}.signatures`),
+  };
+}
+
+function parseTimestampDescriptor(value, label) {
+  const obj = asPlainObject(value, label);
+  assertAllowedKeys(obj, ['sequence', 'sha256', 'sizeBytes'], label);
+  if (typeof obj.sequence !== 'number' || !Number.isInteger(obj.sequence) || obj.sequence < 1) {
+    throw new Error(`${label}.sequence must be an integer >= 1.`);
+  }
+  if (typeof obj.sha256 !== 'string' || !SHA256_RE.test(obj.sha256)) {
+    throw new Error(`${label}.sha256 must be 64 lowercase hex characters.`);
+  }
+  if (typeof obj.sizeBytes !== 'number' || !Number.isInteger(obj.sizeBytes) || obj.sizeBytes < 1) {
+    throw new Error(`${label}.sizeBytes must be an integer >= 1.`);
+  }
+  return {
+    sequence: obj.sequence,
+    sha256: obj.sha256,
+    sizeBytes: obj.sizeBytes,
+  };
+}
+
+export function parseUpdateTimestampDocument(value, label = 'updateTimestamp') {
+  const obj = asPlainObject(value, label);
+  assertAllowedKeys(
+    obj,
+    [
+      'format',
+      'app',
+      'timestampSequence',
+      'publishedAt',
+      'expiresAt',
+      'feed',
+      'revocations',
+      'signingCert',
+      'signatures',
+    ],
+    label,
+  );
+  if (obj.format !== UPDATE_TIMESTAMP_FORMAT) {
+    throw new Error(`${label}.format must be "${UPDATE_TIMESTAMP_FORMAT}".`);
+  }
+  if (typeof obj.app !== 'string' || !APP_ID_RE.test(obj.app)) {
+    throw new Error(`${label}.app must be lowercase letters and digits.`);
+  }
+  if (
+    typeof obj.timestampSequence !== 'number' ||
+    !Number.isInteger(obj.timestampSequence) ||
+    obj.timestampSequence < 1
+  ) {
+    throw new Error(`${label}.timestampSequence must be an integer >= 1.`);
+  }
+  const publishedAt = assertIsoDateTime(obj.publishedAt, `${label}.publishedAt`);
+  const expiresAt = assertIsoDateTime(obj.expiresAt, `${label}.expiresAt`);
+  const spanMs = Date.parse(expiresAt) - Date.parse(publishedAt);
+  if (spanMs <= 0) {
+    throw new Error(`${label}.expiresAt must be later than publishedAt.`);
+  }
+  if (spanMs > MAX_TIMESTAMP_VALIDITY_MS) {
+    throw new Error(`${label} validity window exceeds ${MAX_TIMESTAMP_VALIDITY_DAYS} days.`);
+  }
+  return {
+    format: UPDATE_TIMESTAMP_FORMAT,
+    app: obj.app,
+    timestampSequence: obj.timestampSequence,
+    publishedAt,
+    expiresAt,
+    feed: parseTimestampDescriptor(obj.feed, `${label}.feed`),
+    revocations: parseTimestampDescriptor(obj.revocations, `${label}.revocations`),
     signingCert: parseSigningCert(obj.signingCert, `${label}.signingCert`),
     signatures: parseHybridSignatures(obj.signatures, `${label}.signatures`),
   };
@@ -754,6 +877,40 @@ export function verifyHybridDocument(domainTag, document, publicKeys) {
   return { ok: true };
 }
 
+function resolveTimeMs(value) {
+  if (typeof value === 'number') return value;
+  if (typeof value === 'string') return Date.parse(value);
+  if (value instanceof Date) return value.getTime();
+  return Number.NaN;
+}
+
+function resolveVerificationClock(options = {}) {
+  const nowMs = resolveTimeMs(options.now === undefined ? Date.now() : options.now);
+  if (!Number.isFinite(nowMs)) {
+    return { ok: false, code: 'invalid_current_time', reason: 'Current time (now) is not valid.' };
+  }
+  const skewMs = options.clockSkewToleranceMs === undefined ? CLOCK_SKEW_TOLERANCE_MS : options.clockSkewToleranceMs;
+  if (typeof skewMs !== 'number' || !Number.isFinite(skewMs) || skewMs < 0) {
+    return {
+      ok: false,
+      code: 'invalid_clock_skew',
+      reason: 'Clock skew tolerance must be a non-negative finite number.',
+    };
+  }
+  return { ok: true, nowMs, skewMs };
+}
+
+function toRevokedKeySet(...sources) {
+  const out = new Set();
+  for (const src of sources) {
+    if (!src) continue;
+    for (const id of src) {
+      if (typeof id === 'string' && id !== '') out.add(id);
+    }
+  }
+  return out;
+}
+
 export function verifyReleaseCertificate(cert, options = {}) {
   let parsed;
   try {
@@ -762,31 +919,73 @@ export function verifyReleaseCertificate(cert, options = {}) {
     return { ok: false, code: 'invalid_cert_schema', reason: err instanceof Error ? err.message : String(err) };
   }
 
-  if (options.revokedKeyIds?.has(parsed.issuerRootKeyId)) {
+  if (options.allowedPurposes !== undefined) {
+    const allowed =
+      options.allowedPurposes instanceof Set
+        ? options.allowedPurposes
+        : new Set(Array.isArray(options.allowedPurposes) ? options.allowedPurposes : [options.allowedPurposes]);
+    if (!allowed.has(parsed.purpose)) {
+      return {
+        ok: false,
+        code: 'cert_wrong_purpose',
+        reason: `Signing certificate "${parsed.keyId}" has purpose "${parsed.purpose}", expected ${[...allowed].join(' or ')}.`,
+      };
+    }
+  }
+
+  const revoked = toRevokedKeySet(options.revokedKeyIds);
+  if (revoked.has(parsed.issuerRootKeyId)) {
     return { ok: false, code: 'root_key_revoked', reason: `Issuer root key "${parsed.issuerRootKeyId}" is revoked.` };
   }
-  if (options.revokedKeyIds?.has(parsed.keyId)) {
+  if (revoked.has(parsed.keyId)) {
     return { ok: false, code: 'release_key_revoked', reason: `Release signing key "${parsed.keyId}" is revoked.` };
   }
+
+  const clock = resolveVerificationClock(options);
+  if (!clock.ok) return clock;
+  const { nowMs, skewMs } = clock;
 
   const rootLookup = findColdRootAnchor(parsed.issuerRootKeyId, options.trustAnchors ?? COMPILED_COLD_ROOT_KEYS);
   if (!rootLookup.ok) return rootLookup;
   const root = rootLookup.anchor;
 
+  const rootNotBeforeMs = Date.parse(root.notBefore);
+  const rootNotAfterMs = Date.parse(root.notAfter);
+  const certNotBeforeMs = Date.parse(parsed.notBefore);
+  const certNotAfterMs = Date.parse(parsed.notAfter);
+
+  if (nowMs + skewMs < rootNotBeforeMs || nowMs > rootNotAfterMs) {
+    return {
+      ok: false,
+      code: 'root_key_expired',
+      reason: `Root key "${root.keyId}" is outside its validity window [${root.notBefore}, ${root.notAfter}] at current time ${new Date(nowMs).toISOString()}.`,
+    };
+  }
+  if (nowMs + skewMs < certNotBeforeMs || nowMs > certNotAfterMs) {
+    return {
+      ok: false,
+      code: 'cert_outside_validity_window',
+      reason: `Signing certificate "${parsed.keyId}" is outside its validity window [${parsed.notBefore}, ${parsed.notAfter}] at current time ${new Date(nowMs).toISOString()}.`,
+    };
+  }
+
   if (options.referenceTime !== undefined) {
-    const refMs =
-      typeof options.referenceTime === 'string' ? Date.parse(options.referenceTime) : options.referenceTime.getTime();
+    const refMs = resolveTimeMs(options.referenceTime);
     if (!Number.isFinite(refMs)) {
       return { ok: false, code: 'invalid_reference_time', reason: 'Reference time is not valid.' };
     }
-    if (refMs < Date.parse(root.notBefore) || refMs > Date.parse(root.notAfter)) {
-      return { ok: false, code: 'root_key_expired', reason: `Root key "${root.keyId}" is outside its validity window.` };
+    if (refMs < rootNotBeforeMs || refMs > rootNotAfterMs) {
+      return {
+        ok: false,
+        code: 'root_key_expired',
+        reason: `Root key "${root.keyId}" is outside its validity window [${root.notBefore}, ${root.notAfter}] at reference time ${new Date(refMs).toISOString()}.`,
+      };
     }
-    if (refMs < Date.parse(parsed.notBefore) || refMs > Date.parse(parsed.notAfter)) {
+    if (refMs < certNotBeforeMs || refMs > certNotAfterMs) {
       return {
         ok: false,
         code: 'cert_outside_validity_window',
-        reason: `Signing certificate "${parsed.keyId}" is outside its validity window [${parsed.notBefore}, ${parsed.notAfter}].`,
+        reason: `Signing certificate "${parsed.keyId}" is outside its validity window [${parsed.notBefore}, ${parsed.notAfter}] at reference time ${new Date(refMs).toISOString()}.`,
       };
     }
   }
@@ -817,9 +1016,51 @@ export function verifyRevocationList(doc, options = {}) {
     };
   }
 
+  const clock = resolveVerificationClock(options);
+  if (!clock.ok) return clock;
+  const { nowMs, skewMs } = clock;
+
+  const publishedMs = Date.parse(parsed.publishedAt);
+  if (publishedMs > nowMs + skewMs) {
+    return {
+      ok: false,
+      code: 'revocation_published_in_future',
+      reason: `Revocation list publishedAt "${parsed.publishedAt}" is in the future beyond clock-skew tolerance.`,
+    };
+  }
+  if (parsed.expiresAt !== undefined && nowMs > Date.parse(parsed.expiresAt)) {
+    return {
+      ok: false,
+      code: 'revocation_expired',
+      reason: `Revocation list expired at "${parsed.expiresAt}".`,
+    };
+  }
+
+  const revoked = toRevokedKeySet(options.revokedKeyIds);
+  if (revoked.has(parsed.issuerRootKeyId)) {
+    return { ok: false, code: 'root_key_revoked', reason: `Issuer root key "${parsed.issuerRootKeyId}" is revoked.` };
+  }
+
   const rootLookup = findColdRootAnchor(parsed.issuerRootKeyId, options.trustAnchors ?? COMPILED_COLD_ROOT_KEYS);
   if (!rootLookup.ok) return rootLookup;
   const root = rootLookup.anchor;
+
+  const rootNotBeforeMs = Date.parse(root.notBefore);
+  const rootNotAfterMs = Date.parse(root.notAfter);
+  if (nowMs + skewMs < rootNotBeforeMs || nowMs > rootNotAfterMs) {
+    return {
+      ok: false,
+      code: 'root_key_expired',
+      reason: `Root key "${root.keyId}" is outside its validity window [${root.notBefore}, ${root.notAfter}] at current time ${new Date(nowMs).toISOString()}.`,
+    };
+  }
+  if (publishedMs < rootNotBeforeMs || publishedMs > rootNotAfterMs) {
+    return {
+      ok: false,
+      code: 'root_key_expired',
+      reason: `Root key "${root.keyId}" is outside its validity window [${root.notBefore}, ${root.notAfter}] at publishedAt "${parsed.publishedAt}".`,
+    };
+  }
 
   const sigCheck = verifyHybridDocument(DOMAIN_KEY_REVOCATION, parsed, {
     ed25519SpkiBase64: root.ed25519SpkiBase64,
@@ -837,11 +1078,12 @@ export function verifyRevocationList(doc, options = {}) {
 
 /**
  * End-to-end verification of a dual-signed `minnex.update-feed/1` document:
- * 1. Validates strict wire schema and optional expectedApp parity.
- * 2. Enforces monotonic feedSequence floor.
- * 3. Verifies optional revocations.json against Cold Root trust anchors.
+ * 1. Validates strict wire schema (including optional `expiresAt`) and optional expectedApp parity.
+ * 2. Enforces monotonic feedSequence floor, future-dating bound, and optional expiry at wall-clock `now`.
+ * 3. Verifies optional revocations.json against Cold Root trust anchors at wall-clock `now`.
  * 4. Verifies embedded signingCert (Ed25519 AND ML-DSA-65) against Cold Root trust anchors,
- *    validity window at feed.publishedAt, and revocation status.
+ *    requiring `purpose === "update-feed-signing"`, validity window at BOTH wall-clock `now`
+ *    and `feed.publishedAt`, and revocation status.
  * 5. Verifies BOTH Ed25519 AND ML-DSA-65 signatures over the feed using signingCert.publicKeys.
  */
 export function verifyUpdateFeed(doc, options = {}) {
@@ -868,12 +1110,34 @@ export function verifyUpdateFeed(doc, options = {}) {
     };
   }
 
-  const revokedKeyIds = new Set(options.cachedRevokedKeyIds ?? []);
+  const clock = resolveVerificationClock(options);
+  if (!clock.ok) return clock;
+  const { nowMs, skewMs } = clock;
+
+  const publishedMs = Date.parse(feed.publishedAt);
+  if (publishedMs > nowMs + skewMs) {
+    return {
+      ok: false,
+      code: 'feed_published_in_future',
+      reason: `Update feed publishedAt "${feed.publishedAt}" is in the future beyond clock-skew tolerance.`,
+    };
+  }
+  if (feed.expiresAt !== undefined && nowMs > Date.parse(feed.expiresAt)) {
+    return {
+      ok: false,
+      code: 'feed_expired',
+      reason: `Update feed expired at "${feed.expiresAt}".`,
+    };
+  }
+
+  const revokedKeyIds = toRevokedKeySet(options.cachedRevokedKeyIds, options.revokedKeyIds);
   let verifiedRevocations;
   if (options.revocations !== undefined && options.revocations !== null) {
     const revResult = verifyRevocationList(options.revocations, {
       trustAnchors: options.trustAnchors,
       minSequence: options.minRevocationSequence,
+      now: nowMs,
+      clockSkewToleranceMs: skewMs,
     });
     if (!revResult.ok) return revResult;
     verifiedRevocations = revResult.value;
@@ -885,7 +1149,10 @@ export function verifyUpdateFeed(doc, options = {}) {
   const certResult = verifyReleaseCertificate(feed.signingCert, {
     trustAnchors: options.trustAnchors,
     referenceTime: feed.publishedAt,
+    now: nowMs,
+    clockSkewToleranceMs: skewMs,
     revokedKeyIds,
+    allowedPurposes: FEED_SIGNING_PURPOSES,
   });
   if (!certResult.ok) return certResult;
 
@@ -905,6 +1172,180 @@ export function verifyUpdateFeed(doc, options = {}) {
       ...(verifiedRevocations ? { revocations: verifiedRevocations } : {}),
     },
   };
+}
+
+/**
+ * End-to-end verification of a dual-signed `minnex.update-timestamp/1` document:
+ * 1. Validates strict wire schema and `0 < expiresAt - publishedAt <= 14d`.
+ * 2. Enforces optional `expectedApp`, monotonic `minTimestampSequence`,
+ *    `publishedAt <= now + 5m`, and `now <= expiresAt`.
+ * 3. Verifies embedded `signingCert` (Ed25519 AND ML-DSA-65) with purpose
+ *    `"update-timestamp-signing"` or `"update-feed-signing"`, checking BOTH root
+ *    and signingCert validity against wall-clock `now` and `publishedAt`, plus `revokedKeyIds`.
+ * 4. Verifies BOTH Ed25519 AND ML-DSA-65 signatures over `minnex.update-timestamp/1`.
+ */
+export function verifyUpdateTimestamp(doc, options = {}) {
+  let timestamp;
+  try {
+    timestamp = parseUpdateTimestampDocument(doc);
+  } catch (err) {
+    return { ok: false, code: 'invalid_timestamp_schema', reason: err instanceof Error ? err.message : String(err) };
+  }
+
+  if (options.expectedApp !== undefined && timestamp.app !== options.expectedApp) {
+    return {
+      ok: false,
+      code: 'timestamp_app_mismatch',
+      reason: `Timestamp app "${timestamp.app}" does not match expected app "${options.expectedApp}".`,
+    };
+  }
+
+  if (options.minTimestampSequence !== undefined && timestamp.timestampSequence < options.minTimestampSequence) {
+    return {
+      ok: false,
+      code: 'timestamp_sequence_rollback',
+      reason: `Timestamp sequence ${timestamp.timestampSequence} is lower than minimum monotonic sequence ${options.minTimestampSequence}.`,
+    };
+  }
+
+  const clock = resolveVerificationClock(options);
+  if (!clock.ok) return clock;
+  const { nowMs, skewMs } = clock;
+
+  const publishedMs = Date.parse(timestamp.publishedAt);
+  if (publishedMs > nowMs + skewMs) {
+    return {
+      ok: false,
+      code: 'timestamp_published_in_future',
+      reason: `Timestamp publishedAt "${timestamp.publishedAt}" is in the future beyond clock-skew tolerance.`,
+    };
+  }
+  if (nowMs > Date.parse(timestamp.expiresAt)) {
+    return {
+      ok: false,
+      code: 'timestamp_expired',
+      reason: `Update timestamp expired at "${timestamp.expiresAt}".`,
+    };
+  }
+
+  const revokedKeyIds = toRevokedKeySet(options.revokedKeyIds, options.cachedRevokedKeyIds);
+  if (options.revocations !== undefined && options.revocations !== null) {
+    const revResult = verifyRevocationList(options.revocations, {
+      trustAnchors: options.trustAnchors,
+      minSequence: options.minRevocationSequence,
+      now: nowMs,
+      clockSkewToleranceMs: skewMs,
+    });
+    if (!revResult.ok) return revResult;
+    for (const entry of revResult.value.revokedKeys) {
+      revokedKeyIds.add(entry.keyId);
+    }
+  }
+
+  const certResult = verifyReleaseCertificate(timestamp.signingCert, {
+    trustAnchors: options.trustAnchors,
+    referenceTime: timestamp.publishedAt,
+    now: nowMs,
+    clockSkewToleranceMs: skewMs,
+    revokedKeyIds,
+    allowedPurposes: TIMESTAMP_SIGNING_PURPOSES,
+  });
+  if (!certResult.ok) return certResult;
+
+  const sigCheck = verifyHybridDocument(DOMAIN_UPDATE_TIMESTAMP, timestamp, certResult.value.publicKeys);
+  if (!sigCheck.ok) {
+    return {
+      ok: false,
+      code: `timestamp_${sigCheck.code}`,
+      reason: `Update timestamp verification failed: ${sigCheck.reason}`,
+    };
+  }
+
+  return { ok: true, value: timestamp };
+}
+
+/**
+ * Verifies that raw bytes and sequence numbers of both `minnex-update.json` and
+ * `revocations.json` match the signed descriptors inside a verified `minnex.update-timestamp/1`.
+ */
+export function verifyTimestampBindings(verifiedTimestamp, { feedBytes, feed, revocationsBytes, revocations } = {}) {
+  if (!verifiedTimestamp || !feed) {
+    return {
+      ok: false,
+      code: 'timestamp_binding_missing_input',
+      reason: 'Verified timestamp and feed documents are required.',
+    };
+  }
+  if (verifiedTimestamp.app !== feed.app) {
+    return {
+      ok: false,
+      code: 'timestamp_app_mismatch',
+      reason: `Timestamp app "${verifiedTimestamp.app}" does not match feed app "${feed.app}".`,
+    };
+  }
+  if (feedBytes === undefined || feedBytes === null) {
+    return {
+      ok: false,
+      code: 'timestamp_missing_feed_bytes',
+      reason: 'Raw feed bytes are required to verify timestamp binding.',
+    };
+  }
+  const feedBuf = Buffer.isBuffer(feedBytes) ? feedBytes : Buffer.from(String(feedBytes), 'utf8');
+  if (feed.feedSequence !== verifiedTimestamp.feed.sequence) {
+    return {
+      ok: false,
+      code: 'timestamp_feed_sequence_mismatch',
+      reason: `Feed sequence ${feed.feedSequence} disagrees with timestamp.feed.sequence ${verifiedTimestamp.feed.sequence}.`,
+    };
+  }
+  if (feedBuf.length !== verifiedTimestamp.feed.sizeBytes) {
+    return {
+      ok: false,
+      code: 'timestamp_feed_size_mismatch',
+      reason: `Feed raw byte length ${feedBuf.length} disagrees with timestamp.feed.sizeBytes ${verifiedTimestamp.feed.sizeBytes}.`,
+    };
+  }
+  const actualFeedSha256 = crypto.createHash('sha256').update(feedBuf).digest('hex');
+  if (actualFeedSha256 !== verifiedTimestamp.feed.sha256) {
+    return {
+      ok: false,
+      code: 'timestamp_feed_sha256_mismatch',
+      reason: `Feed raw SHA-256 "${actualFeedSha256}" disagrees with timestamp.feed.sha256 "${verifiedTimestamp.feed.sha256}".`,
+    };
+  }
+
+  if (!revocations || revocationsBytes === undefined || revocationsBytes === null) {
+    return {
+      ok: false,
+      code: 'timestamp_missing_revocations',
+      reason: 'Verified revocations.json and raw bytes are required to verify timestamp binding.',
+    };
+  }
+  const revBuf = Buffer.isBuffer(revocationsBytes) ? revocationsBytes : Buffer.from(String(revocationsBytes), 'utf8');
+  if (revocations.sequence !== verifiedTimestamp.revocations.sequence) {
+    return {
+      ok: false,
+      code: 'timestamp_revocations_sequence_mismatch',
+      reason: `Revocations sequence ${revocations.sequence} disagrees with timestamp.revocations.sequence ${verifiedTimestamp.revocations.sequence}.`,
+    };
+  }
+  if (revBuf.length !== verifiedTimestamp.revocations.sizeBytes) {
+    return {
+      ok: false,
+      code: 'timestamp_revocations_size_mismatch',
+      reason: `Revocations raw byte length ${revBuf.length} disagrees with timestamp.revocations.sizeBytes ${verifiedTimestamp.revocations.sizeBytes}.`,
+    };
+  }
+  const actualRevSha256 = crypto.createHash('sha256').update(revBuf).digest('hex');
+  if (actualRevSha256 !== verifiedTimestamp.revocations.sha256) {
+    return {
+      ok: false,
+      code: 'timestamp_revocations_sha256_mismatch',
+      reason: `Revocations raw SHA-256 "${actualRevSha256}" disagrees with timestamp.revocations.sha256 "${verifiedTimestamp.revocations.sha256}".`,
+    };
+  }
+
+  return { ok: true };
 }
 
 /**
@@ -1097,24 +1538,52 @@ function parseCliArgs(argv) {
     app: undefined,
     trustAnchor: '',
     revocations: '',
+    timestamp: '',
     sig: '',
     minSequence: undefined,
+    minRevocationSequence: undefined,
+    minTimestampSequence: undefined,
+    allowWithoutRevocationsForTest: false,
+  };
+  const requirePositiveInt = (flag, raw) => {
+    const n = Number.parseInt(raw, 10);
+    if (!Number.isInteger(n) || n < 1 || String(n) !== String(raw)) {
+      throw new Error(`${flag} must be a positive integer.`);
+    }
+    return n;
+  };
+  const requireArg = (flag, idx) => {
+    if (idx + 1 >= argv.length) {
+      throw new Error(`${flag} requires a value.`);
+    }
+    return argv[idx + 1];
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--') continue;
-    if (arg === '--feed' && argv[i + 1]) opts.feed = argv[++i];
-    else if (arg === '--app' && argv[i + 1]) opts.app = argv[++i];
-    else if (arg === '--trust-anchor' && argv[i + 1]) opts.trustAnchor = argv[++i];
-    else if (arg === '--revocations' && argv[i + 1]) opts.revocations = argv[++i];
-    else if (arg === '--sig' && argv[i + 1]) opts.sig = argv[++i];
-    else if (arg === '--min-sequence' && argv[i + 1]) {
-      const n = Number.parseInt(argv[++i], 10);
-      if (!Number.isInteger(n) || n < 1) throw new Error('--min-sequence must be a positive integer.');
-      opts.minSequence = n;
+    if (arg === '--feed') opts.feed = requireArg('--feed', i++);
+    else if (arg === '--app') opts.app = requireArg('--app', i++);
+    else if (arg === '--trust-anchor') opts.trustAnchor = requireArg('--trust-anchor', i++);
+    else if (arg === '--revocations') opts.revocations = requireArg('--revocations', i++);
+    else if (arg === '--timestamp') opts.timestamp = requireArg('--timestamp', i++);
+    else if (arg === '--sig') opts.sig = requireArg('--sig', i++);
+    else if (arg === '--min-sequence') {
+      opts.minSequence = requirePositiveInt('--min-sequence', requireArg('--min-sequence', i++));
+    } else if (arg === '--min-revocation-sequence') {
+      opts.minRevocationSequence = requirePositiveInt(
+        '--min-revocation-sequence',
+        requireArg('--min-revocation-sequence', i++),
+      );
+    } else if (arg === '--min-timestamp-sequence') {
+      opts.minTimestampSequence = requirePositiveInt(
+        '--min-timestamp-sequence',
+        requireArg('--min-timestamp-sequence', i++),
+      );
+    } else if (arg === '--allow-without-revocations-for-test') {
+      opts.allowWithoutRevocationsForTest = true;
     } else if (arg === '--help' || arg === '-h') {
       console.log(
-        'Usage: node scripts/verify-update-feed.mjs --feed <minnex-update.json> [--app <id>] [--trust-anchor <anchor.json>] [--revocations <revocations.json>] [--sig <minnex-update.json.sig>] [--min-sequence <n>]',
+        'Usage: node scripts/verify-update-feed.mjs --feed <minnex-update.json> --revocations <revocations.json> [--timestamp <timestamp.json>] [--app <id>] [--trust-anchor <anchor.json>] [--sig <minnex-update.json.sig>] [--min-sequence <n>] [--min-revocation-sequence <n>] [--min-timestamp-sequence <n>] [--allow-without-revocations-for-test]',
       );
       process.exit(0);
     } else {
@@ -1122,20 +1591,33 @@ function parseCliArgs(argv) {
     }
   }
   if (!opts.feed) throw new Error('--feed <path> is required.');
+  if (opts.timestamp && !opts.revocations) {
+    throw new Error('--revocations <path> is required when verifying --timestamp.');
+  }
+  if (!opts.revocations && !opts.allowWithoutRevocationsForTest) {
+    throw new Error(
+      '--revocations <path> is required (pass --allow-without-revocations-for-test only for isolated offline tests).',
+    );
+  }
   return opts;
 }
 
 function runCli() {
   const opts = parseCliArgs(process.argv.slice(2));
-  const feedDoc = JSON.parse(fs.readFileSync(path.resolve(opts.feed), 'utf8'));
+  const now = new Date();
+  const feedBytes = fs.readFileSync(path.resolve(opts.feed));
+  const feedDoc = JSON.parse(feedBytes.toString('utf8'));
   const trustAnchors = opts.trustAnchor ? loadTrustAnchorsFile(opts.trustAnchor) : COMPILED_COLD_ROOT_KEYS;
-  const revocations = opts.revocations ? JSON.parse(fs.readFileSync(path.resolve(opts.revocations), 'utf8')) : undefined;
+  const revocationsBytes = opts.revocations ? fs.readFileSync(path.resolve(opts.revocations)) : undefined;
+  const revocations = revocationsBytes ? JSON.parse(revocationsBytes.toString('utf8')) : undefined;
 
   const result = verifyUpdateFeed(feedDoc, {
     expectedApp: opts.app,
     trustAnchors,
     revocations,
     minFeedSequence: opts.minSequence,
+    minRevocationSequence: opts.minRevocationSequence,
+    now,
   });
   if (!result.ok) {
     console.error(`[verify-update-feed] FAIL (${result.code}): ${result.reason}`);
@@ -1151,8 +1633,37 @@ function runCli() {
     }
   }
 
+  let timestampNote = '';
+  if (opts.timestamp) {
+    const timestampDoc = JSON.parse(fs.readFileSync(path.resolve(opts.timestamp), 'utf8'));
+    const revokedKeyIds = new Set((result.value.revocations?.revokedKeys ?? []).map((entry) => entry.keyId));
+    const tsResult = verifyUpdateTimestamp(timestampDoc, {
+      expectedApp: opts.app ?? result.value.feed.app,
+      trustAnchors,
+      minTimestampSequence: opts.minTimestampSequence,
+      revokedKeyIds,
+      now,
+    });
+    if (!tsResult.ok) {
+      console.error(`[verify-update-feed] FAIL (${tsResult.code}): ${tsResult.reason}`);
+      process.exit(1);
+    }
+
+    const bindResult = verifyTimestampBindings(tsResult.value, {
+      feedBytes,
+      feed: result.value.feed,
+      revocationsBytes,
+      revocations: result.value.revocations,
+    });
+    if (!bindResult.ok) {
+      console.error(`[verify-update-feed] FAIL (${bindResult.code}): ${bindResult.reason}`);
+      process.exit(1);
+    }
+    timestampNote = ` timestampSequence=${tsResult.value.timestampSequence}`;
+  }
+
   console.log(
-    `OK: verified ${result.value.feed.app} feedSequence=${result.value.feed.feedSequence} latest=${result.value.feed.channels.latest.version} keyId=${result.value.feed.signingCert.keyId} (Ed25519 + ML-DSA-65)`,
+    `OK: verified ${result.value.feed.app} feedSequence=${result.value.feed.feedSequence}${timestampNote} latest=${result.value.feed.channels.latest.version} keyId=${result.value.feed.signingCert.keyId} (Ed25519 + ML-DSA-65)`,
   );
 }
 

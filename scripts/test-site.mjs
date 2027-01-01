@@ -266,6 +266,10 @@ for (const redir of EXPECTED_REDIRECT_PATHS) {
   assert.ok(headersTxt.includes(`${redir}*\n  X-Robots-Tag: noindex, follow`), `_headers missing noindex rule for ${redir}`);
 }
 assert.ok(!headersTxt.includes('X-Robots-Tag: index, follow'), '_headers must not emit global X-Robots-Tag: index, follow (overrides pages.dev noindex)');
+assert.ok(
+  headersTxt.includes('/updates/*\n  Cache-Control: public, max-age=60, must-revalidate'),
+  '_headers missing /updates/* short-TTL must-revalidate rule',
+);
 assert.ok(headersTxt.includes('https://minnex-app.pages.dev/*\n  X-Robots-Tag: noindex, nofollow'), '_headers missing pages.dev noindex rule');
 
 // 7. Forbidden copy audit across all text outputs (.html, .md, llms*.txt, sitemap.xml, robots.txt)

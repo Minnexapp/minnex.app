@@ -17,7 +17,9 @@ import {
   COMPILED_COLD_ROOT_KEYS,
   loadTrustAnchorsFile,
   verifyDetachedSignatureFile,
+  verifyTimestampBindings,
   verifyUpdateFeed,
+  verifyUpdateTimestamp,
   verifyUpdaterYamlAgainstFeed,
 } from './verify-update-feed.mjs';
 
@@ -566,6 +568,7 @@ async function fetchAssetText(asset, { assetsDir = '', fetchImpl = globalThis.fe
 
 /**
  * Verifies dual-signed `minnex-update.json` (Ed25519 + ML-DSA-65), optional detached `.sig`,
+ * optional signed `timestamp.json` (binding raw bytes and sequences of feed & revocations),
  * and any accompanying `latest*.yml` / `beta*.yml` / `rc*.yml` updater manifests before
  * atomically publishing them into `public/updates/<app>/`.
  */
@@ -581,11 +584,13 @@ export async function syncUpdateFeedArtifacts(
     fetchImpl = globalThis.fetch,
     dryRun = false,
     requireSignedFeed = false,
+    now = new Date(),
   } = {},
 ) {
   const assets = Array.isArray(release?.assets) ? release.assets : [];
   const feedAsset = assets.find((a) => a?.name === 'minnex-update.json');
   const sigAsset = assets.find((a) => a?.name === 'minnex-update.json.sig');
+  const timestampAsset = assets.find((a) => a?.name === 'timestamp.json');
   const yamlAssets = assets.filter((a) => typeof a?.name === 'string' && MANIFEST_YML_RE.test(a.name));
 
   if (!feedAsset) {
@@ -596,6 +601,7 @@ export async function syncUpdateFeedArtifacts(
   }
 
   const rawFeedText = await fetchAssetText(feedAsset, { assetsDir, fetchImpl });
+  const rawFeedBytes = Buffer.from(rawFeedText, 'utf8');
   let feedDoc;
   try {
     feedDoc = JSON.parse(rawFeedText);
@@ -618,15 +624,19 @@ export async function syncUpdateFeedArtifacts(
   }
 
   let revocations;
+  let rawRevocationsBytes;
   if (revocationsPath) {
-    revocations = JSON.parse(fs.readFileSync(revocationsPath, 'utf8'));
+    rawRevocationsBytes = fs.readFileSync(revocationsPath);
+    revocations = JSON.parse(rawRevocationsBytes.toString('utf8'));
   } else {
     const defaultRevPath = path.join(updatesDir, 'revocations.json');
     if (fs.existsSync(defaultRevPath)) {
-      const candidateRev = JSON.parse(fs.readFileSync(defaultRevPath, 'utf8'));
+      const candidateBytes = fs.readFileSync(defaultRevPath);
+      const candidateRev = JSON.parse(candidateBytes.toString('utf8'));
       const isUnprovisionedPlaceholder =
         candidateRev?.signatures?.ed25519 === '' && candidateRev?.signatures?.mldsa65 === '';
       if (!isUnprovisionedPlaceholder || !explicitTrustAnchors) {
+        rawRevocationsBytes = candidateBytes;
         revocations = candidateRev;
       }
     }
@@ -637,11 +647,63 @@ export async function syncUpdateFeedArtifacts(
     trustAnchors,
     revocations,
     minFeedSequence,
+    now,
   });
   if (!verifyResult.ok) {
     throw new Error(`Signed update feed verification failed (${verifyResult.code}): ${verifyResult.reason}`);
   }
   const verifiedFeed = verifyResult.value.feed;
+  const verifiedRevocations = verifyResult.value.revocations;
+
+  let rawTimestampText;
+  let verifiedTimestamp;
+  if (timestampAsset) {
+    if (!verifiedRevocations || !rawRevocationsBytes) {
+      throw new Error('Verified revocations.json is required when syncing timestamp.json.');
+    }
+    rawTimestampText = await fetchAssetText(timestampAsset, { assetsDir, fetchImpl });
+    let timestampDoc;
+    try {
+      timestampDoc = JSON.parse(rawTimestampText);
+    } catch (err) {
+      throw new Error(`timestamp.json is not valid JSON: ${err instanceof Error ? err.message : String(err)}`);
+    }
+
+    const existingTimestampPath = path.join(appUpdatesDir, 'timestamp.json');
+    let minTimestampSequence;
+    if (fs.existsSync(existingTimestampPath)) {
+      try {
+        const existingTs = JSON.parse(fs.readFileSync(existingTimestampPath, 'utf8'));
+        if (Number.isInteger(existingTs?.timestampSequence) && existingTs.timestampSequence >= 1) {
+          minTimestampSequence = existingTs.timestampSequence;
+        }
+      } catch {
+        // Existing malformed local timestamp will be replaced only if incoming timestamp verifies cleanly.
+      }
+    }
+
+    const revokedKeyIds = new Set(verifiedRevocations.revokedKeys.map((entry) => entry.keyId));
+    const tsCheck = verifyUpdateTimestamp(timestampDoc, {
+      expectedApp: app,
+      trustAnchors,
+      minTimestampSequence,
+      revokedKeyIds,
+      now,
+    });
+    if (!tsCheck.ok) {
+      throw new Error(`Signed timestamp verification failed (${tsCheck.code}): ${tsCheck.reason}`);
+    }
+    const bindCheck = verifyTimestampBindings(tsCheck.value, {
+      feedBytes: rawFeedBytes,
+      feed: verifiedFeed,
+      revocationsBytes: rawRevocationsBytes,
+      revocations: verifiedRevocations,
+    });
+    if (!bindCheck.ok) {
+      throw new Error(`Timestamp binding verification failed (${bindCheck.code}): ${bindCheck.reason}`);
+    }
+    verifiedTimestamp = tsCheck.value;
+  }
 
   let rawSigText;
   if (sigAsset) {
@@ -674,10 +736,15 @@ export async function syncUpdateFeedArtifacts(
   if (!dryRun) {
     const feedOutPath = path.join(appUpdatesDir, 'minnex-update.json');
     const sigOutPath = path.join(appUpdatesDir, 'minnex-update.json.sig');
-    writeAtomicText(feedOutPath, rawFeedText.endsWith('\n') ? rawFeedText : `${rawFeedText}\n`);
+    writeAtomicText(feedOutPath, rawFeedText);
     filesWritten.push(feedOutPath);
     writeAtomicText(sigOutPath, rawSigText.endsWith('\n') ? rawSigText : `${rawSigText}\n`);
     filesWritten.push(sigOutPath);
+    if (verifiedTimestamp && rawTimestampText !== undefined) {
+      const timestampOutPath = path.join(appUpdatesDir, 'timestamp.json');
+      writeAtomicText(timestampOutPath, rawTimestampText);
+      filesWritten.push(timestampOutPath);
+    }
     for (const item of verifiedYamls) {
       const yamlOutPath = path.join(appUpdatesDir, item.name);
       writeAtomicText(yamlOutPath, item.text.endsWith('\n') ? item.text : `${item.text}\n`);
@@ -689,6 +756,7 @@ export async function syncUpdateFeedArtifacts(
     synced: true,
     app,
     feedSequence: verifiedFeed.feedSequence,
+    ...(verifiedTimestamp ? { timestampSequence: verifiedTimestamp.timestampSequence } : {}),
     version: verifiedFeed.channels.latest.version,
     keyId: verifiedFeed.signingCert.keyId,
     filesWritten,

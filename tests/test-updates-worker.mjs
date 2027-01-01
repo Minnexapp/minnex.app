@@ -23,6 +23,8 @@ import {
   ACTIVE_CHECK_SQL,
   ALLOWED_APPS,
   APP_REPOS,
+  CACHE_CONTROL_DOWNLOAD_REDIRECT,
+  CACHE_CONTROL_TRUST_METADATA,
   UPDATE_TRANSITION_SQL,
   onRequest as onUpdates,
 } from '../functions/updates/[[path]].js';
@@ -36,25 +38,33 @@ import {
 } from '../scripts/fleet-stats.mjs';
 import { syncUpdateFeedArtifacts } from '../scripts/sync-github-release.mjs';
 import {
+  CLOCK_SKEW_TOLERANCE_MS,
   COMPILED_COLD_ROOT_KEYS,
   DOMAIN_KEY_REVOCATION,
   DOMAIN_SIGNING_CERT,
   DOMAIN_UPDATE_FEED,
+  DOMAIN_UPDATE_TIMESTAMP,
   ED25519_SIGNATURE_BYTES,
   ED25519_SPKI_DER_BYTES,
   KEY_REVOCATION_FORMAT,
+  MAX_TIMESTAMP_VALIDITY_MS,
   MLDSA65_SIGNATURE_BYTES,
   MLDSA65_SPKI_DER_BYTES,
   RELEASE_MANIFEST_FORMAT,
   SIGNING_CERT_FORMAT,
   UPDATE_FEED_FORMAT,
+  UPDATE_TIMESTAMP_FORMAT,
   buildSigningInput,
   canonicalizeJcs,
   isNativeMlDsa65Supported,
+  parseUpdateTimestampDocument,
   verifyDetachedSignatureFile,
   verifyHybridDocument,
+  verifyReleaseCertificate,
   verifyRevocationList,
+  verifyTimestampBindings,
   verifyUpdateFeed,
+  verifyUpdateTimestamp,
   verifyUpdaterYamlAgainstFeed,
 } from '../scripts/verify-update-feed.mjs';
 
@@ -236,22 +246,37 @@ function buildSignedTestBundle({
   app = 'photos',
   version = '0.9.8',
   feedSequence = 2,
-  publishedAt = '2027-02-01T12:00:00Z',
-  certNotBefore = '2027-01-01T00:00:00Z',
-  certNotAfter = '2027-12-31T23:59:59Z',
+  nowMs = Date.now(),
+  publishedAt = new Date(nowMs - 60_000).toISOString(),
+  feedExpiresAt = undefined,
+  revocationsPublishedAt = new Date(nowMs - 120_000).toISOString(),
+  revocationsExpiresAt = undefined,
+  rootNotBefore = new Date(nowMs - 86_400_000).toISOString(),
+  rootNotAfter = new Date(nowMs + 3650 * 86_400_000).toISOString(),
+  certNotBefore = new Date(nowMs - 86_400_000).toISOString(),
+  certNotAfter = new Date(nowMs + 180 * 86_400_000).toISOString(),
   releaseKeyId = 'release-2027-v1',
+  certPurpose = 'update-feed-signing',
+  timestampKeyId = 'timestamp-2027-v1',
+  timestampCertPurpose = 'update-timestamp-signing',
+  timestampCertNotBefore = certNotBefore,
+  timestampCertNotAfter = certNotAfter,
+  timestampSequence = 1,
+  timestampPublishedAt = publishedAt,
+  timestampExpiresAt = new Date(Date.parse(timestampPublishedAt) + 7 * 86_400_000).toISOString(),
   rootKeyId = 'root-2027-v1',
   revokedKeys = [],
   revocationSequence = 1,
   rootPair = generateTestHybridPair(),
   releasePair = generateTestHybridPair(),
+  timestampPair = generateTestHybridPair(),
 } = {}) {
   const trustAnchor = {
     keyId: rootKeyId,
     ed25519SpkiBase64: rootPair.publicKeys.ed25519SpkiBase64,
     mldsa65SpkiBase64: rootPair.publicKeys.mldsa65SpkiBase64,
-    notBefore: '2027-01-01T00:00:00Z',
-    notAfter: '2037-01-01T00:00:00Z',
+    notBefore: rootNotBefore,
+    notAfter: rootNotAfter,
     provisioned: true,
   };
 
@@ -261,10 +286,24 @@ function buildSignedTestBundle({
       format: SIGNING_CERT_FORMAT,
       keyId: releaseKeyId,
       issuerRootKeyId: rootKeyId,
-      purpose: 'update-feed-signing',
+      purpose: certPurpose,
       notBefore: certNotBefore,
       notAfter: certNotAfter,
       publicKeys: releasePair.publicKeys,
+    },
+    rootPair,
+  );
+
+  const timestampSigningCert = signTestDoc(
+    DOMAIN_SIGNING_CERT,
+    {
+      format: SIGNING_CERT_FORMAT,
+      keyId: timestampKeyId,
+      issuerRootKeyId: rootKeyId,
+      purpose: timestampCertPurpose,
+      notBefore: timestampCertNotBefore,
+      notAfter: timestampCertNotAfter,
+      publicKeys: timestampPair.publicKeys,
     },
     rootPair,
   );
@@ -275,7 +314,8 @@ function buildSignedTestBundle({
       format: KEY_REVOCATION_FORMAT,
       issuerRootKeyId: rootKeyId,
       sequence: revocationSequence,
-      publishedAt: '2027-01-15T00:00:00Z',
+      publishedAt: revocationsPublishedAt,
+      ...(revocationsExpiresAt !== undefined ? { expiresAt: revocationsExpiresAt } : {}),
       revokedKeys,
     },
     rootPair,
@@ -292,6 +332,7 @@ function buildSignedTestBundle({
       app,
       feedSequence,
       publishedAt,
+      ...(feedExpiresAt !== undefined ? { expiresAt: feedExpiresAt } : {}),
       revocationsUrl: 'https://minnex.app/updates/revocations.json',
       channels: {
         latest: {
@@ -334,6 +375,35 @@ function buildSignedTestBundle({
     releasePair,
   );
 
+  const feedRawText = `${JSON.stringify(feed, null, 2)}\n`;
+  const revocationsRawText = `${JSON.stringify(revocations, null, 2)}\n`;
+  const feedRawBytes = Buffer.from(feedRawText, 'utf8');
+  const revocationsRawBytes = Buffer.from(revocationsRawText, 'utf8');
+
+  const timestamp = signTestDoc(
+    DOMAIN_UPDATE_TIMESTAMP,
+    {
+      format: UPDATE_TIMESTAMP_FORMAT,
+      app,
+      timestampSequence,
+      publishedAt: timestampPublishedAt,
+      expiresAt: timestampExpiresAt,
+      feed: {
+        sequence: feed.feedSequence,
+        sha256: crypto.createHash('sha256').update(feedRawBytes).digest('hex'),
+        sizeBytes: feedRawBytes.length,
+      },
+      revocations: {
+        sequence: revocations.sequence,
+        sha256: crypto.createHash('sha256').update(revocationsRawBytes).digest('hex'),
+        sizeBytes: revocationsRawBytes.length,
+      },
+      signingCert: timestampSigningCert,
+    },
+    timestampPair,
+  );
+  const timestampRawText = `${JSON.stringify(timestamp, null, 2)}\n`;
+
   const detachedSig = {
     keyId: signingCert.keyId,
     signatures: feed.signatures,
@@ -351,7 +421,26 @@ function buildSignedTestBundle({
     '',
   ].join('\n');
 
-  return { rootPair, releasePair, trustAnchor, signingCert, revocations, feed, detachedSig, latestMacYaml, zipName, zipSha512 };
+  return {
+    rootPair,
+    releasePair,
+    timestampPair,
+    trustAnchor,
+    signingCert,
+    timestampSigningCert,
+    revocations,
+    revocationsRawText,
+    revocationsRawBytes,
+    feed,
+    feedRawText,
+    feedRawBytes,
+    timestamp,
+    timestampRawText,
+    detachedSig,
+    latestMacYaml,
+    zipName,
+    zipSha512,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -363,26 +452,40 @@ test('updates worker NEVER reads IP, Cookie, User-Agent, Referer, Authorization,
   try {
     const { ASSETS, fetchedRequests } = createMockAssets({
       '/updates/revocations.json': { body: '{"format":"minnex.key-revocation/1"}', headers: { etag: '"rev1"' } },
+      '/updates/photos/timestamp.json': { body: '{"format":"minnex.update-timestamp/1"}', headers: { etag: '"ts1"' } },
       '/updates/photos/minnex-update.json': { body: '{"format":"minnex.update-feed/1"}', headers: { etag: '"feed1"' } },
       '/updates/photos/minnex-update.json.sig': '{"keyId":"release-2027-v1"}',
       '/updates/photos/latest-mac.yml': 'version: 0.9.8\n',
     });
     const env = { ASSETS, FLEET_DB: binding };
 
-    const urls = [
+    const metadataUrls = [
       'https://minnex.app/updates/revocations.json',
+      'https://minnex.app/updates/photos/timestamp.json?unused=1',
       'https://minnex.app/updates/photos/minnex-update.json?v=0.9.7&target=osx-arm64&initial=1',
       'https://minnex.app/updates/photos/minnex-update.json.sig',
       'https://minnex.app/updates/photos/latest-mac.yml',
-      'https://minnex.app/updates/photos/download/0.9.8/Minnex.Photos-0.9.8-macos-arm64.zip?from=0.9.7&target=osx-arm64',
     ];
-
-    for (const url of urls) {
+    for (const url of metadataUrls) {
       const { req } = createZeroPiiRequest(url);
       const { response } = await invokeUpdates(req, { env });
-      assert.ok(response.status === 200 || response.status === 302, `unexpected status ${response.status} for ${url}`);
+      assert.equal(response.status, 200, `unexpected status ${response.status} for ${url}`);
       assert.equal(response.headers.get('set-cookie'), null, 'must never emit Set-Cookie');
-      assert.equal(response.headers.get('cache-control'), 'public, max-age=300');
+      assert.equal(response.headers.get('cache-control'), CACHE_CONTROL_TRUST_METADATA);
+      assert.equal(response.headers.get('cache-control'), 'public, max-age=60, must-revalidate');
+      assert.ok(!response.headers.get('cache-control').includes('immutable'), 'metadata must never use immutable cache');
+      assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+    }
+
+    const downloadUrl =
+      'https://minnex.app/updates/photos/download/0.9.8/Minnex.Photos-0.9.8-macos-arm64.zip?from=0.9.7&target=osx-arm64';
+    {
+      const { req } = createZeroPiiRequest(downloadUrl);
+      const { response } = await invokeUpdates(req, { env });
+      assert.equal(response.status, 302);
+      assert.equal(response.headers.get('set-cookie'), null, 'must never emit Set-Cookie');
+      assert.equal(response.headers.get('cache-control'), CACHE_CONTROL_DOWNLOAD_REDIRECT);
       assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
     }
 
@@ -406,17 +509,95 @@ test('updates worker NEVER reads IP, Cookie, User-Agent, Referer, Authorization,
 test('site analytics middleware explicitly bypasses /updates/* routes without writing analytics events', async () => {
   const written = [];
   const env = { ANALYTICS: { writeDataPoint: (p) => written.push(p) } };
-  const req = new Request('https://minnex.app/updates/photos/minnex-update.json?v=0.9.7&target=osx-arm64&initial=0', {
-    headers: { 'user-agent': 'Minnex.Photos/0.9.7', referer: 'https://minnex.app/download/' },
-  });
-  req.cf = { country: 'NO' };
-  const res = await onMiddleware({
-    request: req,
-    env,
-    next: async () => new Response('<html>unexpected</html>', { status: 200, headers: { 'content-type': 'text/html' } }),
-  });
-  assert.equal(res.status, 200);
+  for (const url of [
+    'https://minnex.app/updates/photos/minnex-update.json?v=0.9.7&target=osx-arm64&initial=0',
+    'https://minnex.app/updates/photos/timestamp.json',
+    'https://minnex.app/updates/revocations.json',
+  ]) {
+    const req = new Request(url, {
+      headers: { 'user-agent': 'Minnex.Photos/0.9.7', referer: 'https://minnex.app/download/' },
+    });
+    req.cf = { country: 'NO' };
+    const res = await onMiddleware({
+      request: req,
+      env,
+      next: async () => new Response('<html>unexpected</html>', { status: 200, headers: { 'content-type': 'text/html' } }),
+    });
+    assert.equal(res.status, 200);
+  }
   assert.equal(written.length, 0, 'middleware must never record analytics events for /updates/*');
+});
+
+test('/updates/<app>/timestamp.json serves short-TTL must-revalidate JSON headers with zero PII, zero D1 writes, and strict routing', async () => {
+  const { db, binding, calls } = createSqliteD1Binding();
+  try {
+    const tsBody = '{"format":"minnex.update-timestamp/1","app":"study","timestampSequence":4}';
+    const { ASSETS, fetchedRequests } = createMockAssets({
+      '/updates/photos/timestamp.json': { body: tsBody, headers: { etag: '"ts-photos"' } },
+      '/updates/study/timestamp.json': { body: tsBody, headers: { etag: '"ts-study"' } },
+      '/updates/node/timestamp.json': { body: tsBody, headers: { etag: '"ts-node"' } },
+    });
+    const env = { ASSETS, FLEET_DB: binding };
+
+    for (const app of ['photos', 'study', 'node']) {
+      const { req, accessedHeaders } = createZeroPiiRequest(`https://minnex.app/updates/${app}/timestamp.json?v=0.9.7&target=osx-arm64`);
+      const { response, waitUntilCount } = await invokeUpdates(req, { env });
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('content-type'), 'application/json; charset=utf-8');
+      assert.equal(response.headers.get('cache-control'), 'public, max-age=60, must-revalidate');
+      assert.ok(!response.headers.get('cache-control').includes('immutable'));
+      assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+      assert.equal(response.headers.get('set-cookie'), null);
+      assert.equal(response.headers.get('etag'), `"ts-${app}"`);
+      assert.equal(await response.text(), tsBody);
+      assert.equal(waitUntilCount, 0, 'timestamp.json must not schedule D1 writes');
+      assert.deepEqual(accessedHeaders, [], 'timestamp.json must not inspect any client headers');
+
+      const { req: headReq } = createZeroPiiRequest(`https://minnex.app/updates/${app}/timestamp.json`, { method: 'HEAD' });
+      const { response: headRes } = await invokeUpdates(headReq, { env });
+      assert.equal(headRes.status, 200);
+      assert.equal(headRes.headers.get('content-type'), 'application/json; charset=utf-8');
+      assert.equal(headRes.headers.get('cache-control'), 'public, max-age=60, must-revalidate');
+      assert.equal(headRes.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(await headRes.text(), '');
+    }
+
+    // ASSETS.fetch must receive stripped query params and zero client headers
+    for (const fetched of fetchedRequests) {
+      assert.equal(fetched.search, '');
+      assert.deepEqual(fetched.headerNames, []);
+    }
+
+    // Missing timestamp.json asset for valid app -> 404 with no-store
+    {
+      const { req } = createZeroPiiRequest('https://minnex.app/updates/calendar/timestamp.json');
+      const { response } = await invokeUpdates(req, { env });
+      assert.equal(response.status, 404);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    }
+
+    // Invalid app or root-level timestamp.json -> 404; non-GET/HEAD -> 405
+    for (const url of [
+      'https://minnex.app/updates/timestamp.json',
+      'https://minnex.app/updates/unknown/timestamp.json',
+      'https://minnex.app/updates/Photos/timestamp.json',
+      'https://minnex.app/updates/photos/timestamp.json.sig',
+    ]) {
+      const { req } = createZeroPiiRequest(url);
+      const { response } = await invokeUpdates(req, { env });
+      assert.equal(response.status, 404, `expected 404 for ${url}`);
+    }
+    const { req: postReq } = createZeroPiiRequest('https://minnex.app/updates/photos/timestamp.json', { method: 'POST' });
+    const { response: postRes } = await invokeUpdates(postReq, { env });
+    assert.equal(postRes.status, 405);
+    assert.equal(postRes.headers.get('allow'), 'GET, HEAD');
+
+    assert.equal(calls.length, 0, 'timestamp.json requests must never write to D1');
+  } finally {
+    db.close();
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -807,15 +988,20 @@ test('RFC 8785 JCS canonicalization and dual Ed25519 + ML-DSA-65 verification pa
   assert.equal(revokedRes.ok, false);
   assert.equal(revokedRes.code, 'release_key_revoked');
 
-  // 9. Expired signing certificate rejected
-  const expiredBundle = buildSignedTestBundle({
+  // 9. Expired signing certificate rejected (both at publishedAt and at wall-clock now)
+  const expiredAtPublishBundle = buildSignedTestBundle({
     publishedAt: '2028-02-01T00:00:00Z',
     certNotBefore: '2027-01-01T00:00:00Z',
     certNotAfter: '2027-12-31T23:59:59Z',
+    rootNotBefore: '2027-01-01T00:00:00Z',
+    rootNotAfter: '2037-01-01T00:00:00Z',
   });
-  const expiredRes = verifyUpdateFeed(expiredBundle.feed, { trustAnchors: [expiredBundle.trustAnchor] });
-  assert.equal(expiredRes.ok, false);
-  assert.equal(expiredRes.code, 'cert_outside_validity_window');
+  const expiredAtPublishRes = verifyUpdateFeed(expiredAtPublishBundle.feed, {
+    trustAnchors: [expiredAtPublishBundle.trustAnchor],
+    now: '2028-02-01T12:00:00Z',
+  });
+  assert.equal(expiredAtPublishRes.ok, false);
+  assert.equal(expiredAtPublishRes.code, 'cert_outside_validity_window');
 
   // 10. Sequence rollback & app mismatch rejected
   assert.equal(verifyUpdateFeed(bundle.feed, { trustAnchors: anchors, minFeedSequence: 3 }).code, 'feed_sequence_rollback');
@@ -826,27 +1012,557 @@ test('RFC 8785 JCS canonicalization and dual Ed25519 + ML-DSA-65 verification pa
   const badYaml = bundle.latestMacYaml.replace(bundle.zipSha512, 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
   assert.equal(verifyUpdaterYamlAgainstFeed(badYaml, okRes.value.feed, 'latest-mac.yml').code, 'yaml_sha512_mismatch');
 
-  // 12. Standalone CLI verify-update-feed.mjs round-trip
+  // 12. Standalone CLI verify-update-feed.mjs round-trip (revocations required by default, optional --timestamp)
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'minnex-verify-cli-'));
   try {
     const feedPath = path.join(tmpDir, 'minnex-update.json');
     const sigPath = path.join(tmpDir, 'minnex-update.json.sig');
     const anchorPath = path.join(tmpDir, 'anchor.json');
     const revPath = path.join(tmpDir, 'revocations.json');
-    fs.writeFileSync(feedPath, JSON.stringify(bundle.feed, null, 2));
+    const tsPath = path.join(tmpDir, 'timestamp.json');
+    fs.writeFileSync(feedPath, bundle.feedRawText);
     fs.writeFileSync(sigPath, JSON.stringify(bundle.detachedSig, null, 2));
     fs.writeFileSync(anchorPath, JSON.stringify(bundle.trustAnchor, null, 2));
-    fs.writeFileSync(revPath, JSON.stringify(bundle.revocations, null, 2));
+    fs.writeFileSync(revPath, bundle.revocationsRawText);
+    fs.writeFileSync(tsPath, bundle.timestampRawText);
 
-    const out = execFileSync(
+    // 12a. Missing --revocations MUST fail closed by default
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [VERIFY_SCRIPT, '--feed', feedPath, '--app', 'photos', '--trust-anchor', anchorPath],
+          { encoding: 'utf8', stdio: 'pipe' },
+        ),
+      /--revocations <path> is required/,
+    );
+
+    // 12b. Explicit --allow-without-revocations-for-test allows offline feed-only test
+    const noRevOut = execFileSync(
       process.execPath,
-      [VERIFY_SCRIPT, '--feed', feedPath, '--app', 'photos', '--trust-anchor', anchorPath, '--revocations', revPath, '--sig', sigPath],
+      [
+        VERIFY_SCRIPT,
+        '--feed',
+        feedPath,
+        '--app',
+        'photos',
+        '--trust-anchor',
+        anchorPath,
+        '--allow-without-revocations-for-test',
+      ],
       { encoding: 'utf8' },
     );
-    assert.match(out, /OK: verified photos feedSequence=2/);
+    assert.match(noRevOut, /OK: verified photos feedSequence=2/);
+
+    // 12c. --timestamp without --revocations MUST fail even with --allow-without-revocations-for-test
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [
+            VERIFY_SCRIPT,
+            '--feed',
+            feedPath,
+            '--app',
+            'photos',
+            '--trust-anchor',
+            anchorPath,
+            '--timestamp',
+            tsPath,
+            '--allow-without-revocations-for-test',
+          ],
+          { encoding: 'utf8', stdio: 'pipe' },
+        ),
+      /--revocations <path> is required when verifying --timestamp/,
+    );
+
+    // 12d. Full --feed + --revocations + --timestamp + --sig succeeds
+    const out = execFileSync(
+      process.execPath,
+      [
+        VERIFY_SCRIPT,
+        '--feed',
+        feedPath,
+        '--app',
+        'photos',
+        '--trust-anchor',
+        anchorPath,
+        '--revocations',
+        revPath,
+        '--timestamp',
+        tsPath,
+        '--sig',
+        sigPath,
+      ],
+      { encoding: 'utf8' },
+    );
+    assert.match(out, /OK: verified photos feedSequence=2 timestampSequence=1/);
+
+    // 12e. Raw byte mismatch on feed (1 trailing space) fails closed under --timestamp
+    const alteredFeedPath = path.join(tmpDir, 'minnex-update-whitespace.json');
+    fs.writeFileSync(alteredFeedPath, `${bundle.feedRawText} `);
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [
+            VERIFY_SCRIPT,
+            '--feed',
+            alteredFeedPath,
+            '--app',
+            'photos',
+            '--trust-anchor',
+            anchorPath,
+            '--revocations',
+            revPath,
+            '--timestamp',
+            tsPath,
+          ],
+          { encoding: 'utf8', stdio: 'pipe' },
+        ),
+      /timestamp_feed_size_mismatch/,
+    );
+
+    // 12f. Raw byte mismatch on revocations fails closed under --timestamp
+    const alteredRevPath = path.join(tmpDir, 'revocations-whitespace.json');
+    fs.writeFileSync(alteredRevPath, `${bundle.revocationsRawText}\n`);
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [
+            VERIFY_SCRIPT,
+            '--feed',
+            feedPath,
+            '--app',
+            'photos',
+            '--trust-anchor',
+            anchorPath,
+            '--revocations',
+            alteredRevPath,
+            '--timestamp',
+            tsPath,
+          ],
+          { encoding: 'utf8', stdio: 'pipe' },
+        ),
+      /timestamp_revocations_size_mismatch/,
+    );
+
+    // 12g. Expired timestamp.json fails CLI at real wall-clock now
+    const expiredTsBundle = buildSignedTestBundle({
+      app: 'photos',
+      rootPair: bundle.rootPair,
+      releasePair: bundle.releasePair,
+      timestampPair: bundle.timestampPair,
+      timestampPublishedAt: new Date(Date.now() - 8 * 86_400_000).toISOString(),
+      timestampExpiresAt: new Date(Date.now() - 60_000).toISOString(),
+    });
+    const expFeedPath = path.join(tmpDir, 'exp-feed.json');
+    const expRevPath = path.join(tmpDir, 'exp-rev.json');
+    const expTsPath = path.join(tmpDir, 'exp-ts.json');
+    fs.writeFileSync(expFeedPath, expiredTsBundle.feedRawText);
+    fs.writeFileSync(expRevPath, expiredTsBundle.revocationsRawText);
+    fs.writeFileSync(expTsPath, expiredTsBundle.timestampRawText);
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [
+            VERIFY_SCRIPT,
+            '--feed',
+            expFeedPath,
+            '--app',
+            'photos',
+            '--trust-anchor',
+            anchorPath,
+            '--revocations',
+            expRevPath,
+            '--timestamp',
+            expTsPath,
+          ],
+          { encoding: 'utf8', stdio: 'pipe' },
+        ),
+      /timestamp_expired/,
+    );
+
+    // 12h. Timestamp cert signing feed fails CLI with cert_wrong_purpose
+    const wrongPurposeCliBundle = buildSignedTestBundle({
+      app: 'photos',
+      rootPair: bundle.rootPair,
+      releaseKeyId: 'timestamp-2027-v1',
+      certPurpose: 'update-timestamp-signing',
+    });
+    const wpFeedPath = path.join(tmpDir, 'wp-feed.json');
+    const wpRevPath = path.join(tmpDir, 'wp-rev.json');
+    fs.writeFileSync(wpFeedPath, wrongPurposeCliBundle.feedRawText);
+    fs.writeFileSync(wpRevPath, wrongPurposeCliBundle.revocationsRawText);
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [
+            VERIFY_SCRIPT,
+            '--feed',
+            wpFeedPath,
+            '--app',
+            'photos',
+            '--trust-anchor',
+            anchorPath,
+            '--revocations',
+            wpRevPath,
+          ],
+          { encoding: 'utf8', stdio: 'pipe' },
+        ),
+      /cert_wrong_purpose/,
+    );
+
+    // 12i. Revoked timestamp signing key fails CLI with release_key_revoked
+    const revokedTsKeyBundle = buildSignedTestBundle({
+      app: 'photos',
+      rootPair: bundle.rootPair,
+      releasePair: bundle.releasePair,
+      timestampPair: bundle.timestampPair,
+      revokedKeys: [
+        { keyId: 'timestamp-2027-v1', revokedAt: new Date(Date.now() - 30_000).toISOString(), reason: 'key_compromise' },
+      ],
+    });
+    const rtkFeedPath = path.join(tmpDir, 'rtk-feed.json');
+    const rtkRevPath = path.join(tmpDir, 'rtk-rev.json');
+    const rtkTsPath = path.join(tmpDir, 'rtk-ts.json');
+    fs.writeFileSync(rtkFeedPath, revokedTsKeyBundle.feedRawText);
+    fs.writeFileSync(rtkRevPath, revokedTsKeyBundle.revocationsRawText);
+    fs.writeFileSync(rtkTsPath, revokedTsKeyBundle.timestampRawText);
+    assert.throws(
+      () =>
+        execFileSync(
+          process.execPath,
+          [
+            VERIFY_SCRIPT,
+            '--feed',
+            rtkFeedPath,
+            '--app',
+            'photos',
+            '--trust-anchor',
+            anchorPath,
+            '--revocations',
+            rtkRevPath,
+            '--timestamp',
+            rtkTsPath,
+          ],
+          { encoding: 'utf8', stdio: 'pipe' },
+        ),
+      /release_key_revoked/,
+    );
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('minnex.update-timestamp/1 verification, cert purpose separation, wall-clock now expiry, and digest/sequence bindings', () => {
+  const fixedNowMs = Date.parse('2027-03-10T12:00:00.000Z');
+  const bundle = buildSignedTestBundle({
+    app: 'photos',
+    feedSequence: 5,
+    revocationSequence: 2,
+    timestampSequence: 9,
+    nowMs: fixedNowMs,
+    publishedAt: '2027-03-10T11:55:00.000Z',
+    feedExpiresAt: '2027-04-09T11:55:00.000Z',
+    revocationsPublishedAt: '2027-03-10T11:50:00.000Z',
+    revocationsExpiresAt: '2027-04-09T11:50:00.000Z',
+    rootNotBefore: '2027-01-01T00:00:00.000Z',
+    rootNotAfter: '2036-12-29T00:00:00.000Z',
+    certNotBefore: '2027-01-01T00:00:00.000Z',
+    certNotAfter: '2027-06-01T00:00:00.000Z',
+    timestampKeyId: 'timestamp-2027-v1',
+    timestampCertPurpose: 'update-timestamp-signing',
+    timestampPublishedAt: '2027-03-10T11:55:00.000Z',
+    timestampExpiresAt: '2027-03-17T11:55:00.000Z',
+  });
+  const anchors = [bundle.trustAnchor];
+
+  // 1. Valid timestamp signed by dedicated update-timestamp-signing cert passes
+  const parsedTs = parseUpdateTimestampDocument(bundle.timestamp);
+  assert.equal(parsedTs.format, UPDATE_TIMESTAMP_FORMAT);
+  assert.equal(parsedTs.signingCert.purpose, 'update-timestamp-signing');
+  assert.equal(parsedTs.signingCert.keyId, 'timestamp-2027-v1');
+
+  const tsOk = verifyUpdateTimestamp(bundle.timestamp, {
+    expectedApp: 'photos',
+    trustAnchors: anchors,
+    minTimestampSequence: 9,
+    now: fixedNowMs,
+  });
+  assert.equal(tsOk.ok, true, tsOk.reason);
+  assert.equal(tsOk.value.timestampSequence, 9);
+
+  // 2. Valid timestamp signed by update-feed-signing cert ALSO passes
+  const feedKeyTimestampBundle = buildSignedTestBundle({
+    app: 'study',
+    nowMs: fixedNowMs,
+    timestampKeyId: 'release-2027-v1',
+    timestampCertPurpose: 'update-feed-signing',
+    timestampSequence: 3,
+  });
+  const feedKeyTsOk = verifyUpdateTimestamp(feedKeyTimestampBundle.timestamp, {
+    expectedApp: 'study',
+    trustAnchors: [feedKeyTimestampBundle.trustAnchor],
+    minTimestampSequence: 3,
+    now: fixedNowMs,
+  });
+  assert.equal(feedKeyTsOk.ok, true, feedKeyTsOk.reason);
+  assert.equal(feedKeyTsOk.value.signingCert.purpose, 'update-feed-signing');
+
+  // 3. Purpose separation: update-timestamp-signing cert MUST NOT sign minnex-update.json (cert_wrong_purpose)
+  const wrongPurposeFeedBundle = buildSignedTestBundle({
+    app: 'photos',
+    nowMs: fixedNowMs,
+    releaseKeyId: 'timestamp-2027-v1',
+    certPurpose: 'update-timestamp-signing',
+  });
+  const wrongPurposeRes = verifyUpdateFeed(wrongPurposeFeedBundle.feed, {
+    expectedApp: 'photos',
+    trustAnchors: [wrongPurposeFeedBundle.trustAnchor],
+    now: fixedNowMs,
+  });
+  assert.equal(wrongPurposeRes.ok, false);
+  assert.equal(wrongPurposeRes.code, 'cert_wrong_purpose');
+
+  // 4. Timestamp validity span bounds: exact 14d passes, >14d and <=0 rejected
+  const maxSpanBundle = buildSignedTestBundle({
+    nowMs: fixedNowMs,
+    timestampPublishedAt: '2027-03-10T11:55:00.000Z',
+    timestampExpiresAt: new Date(Date.parse('2027-03-10T11:55:00.000Z') + MAX_TIMESTAMP_VALIDITY_MS).toISOString(),
+  });
+  assert.equal(
+    verifyUpdateTimestamp(maxSpanBundle.timestamp, { trustAnchors: [maxSpanBundle.trustAnchor], now: fixedNowMs }).ok,
+    true,
+  );
+
+  const overSpanBundle = buildSignedTestBundle({
+    nowMs: fixedNowMs,
+    timestampPublishedAt: '2027-03-10T11:55:00.000Z',
+    timestampExpiresAt: new Date(Date.parse('2027-03-10T11:55:00.000Z') + MAX_TIMESTAMP_VALIDITY_MS + 1000).toISOString(),
+  });
+  assert.equal(
+    verifyUpdateTimestamp(overSpanBundle.timestamp, { trustAnchors: [overSpanBundle.trustAnchor], now: fixedNowMs }).code,
+    'invalid_timestamp_schema',
+  );
+
+  const zeroSpanBundle = buildSignedTestBundle({
+    nowMs: fixedNowMs,
+    timestampPublishedAt: '2027-03-10T11:55:00.000Z',
+    timestampExpiresAt: '2027-03-10T11:55:00.000Z',
+  });
+  assert.equal(
+    verifyUpdateTimestamp(zeroSpanBundle.timestamp, { trustAnchors: [zeroSpanBundle.trustAnchor], now: fixedNowMs }).code,
+    'invalid_timestamp_schema',
+  );
+
+  // 5. Clock skew tolerance (5m on publishedAt / notBefore) and strict expiry at wall-clock now
+  const skewOkBundle = buildSignedTestBundle({
+    nowMs: fixedNowMs,
+    certNotBefore: new Date(fixedNowMs + CLOCK_SKEW_TOLERANCE_MS - 10_000).toISOString(),
+    certNotAfter: new Date(fixedNowMs + 60 * 86_400_000).toISOString(),
+    publishedAt: new Date(fixedNowMs + CLOCK_SKEW_TOLERANCE_MS - 10_000).toISOString(),
+    timestampPublishedAt: new Date(fixedNowMs + CLOCK_SKEW_TOLERANCE_MS - 10_000).toISOString(),
+    timestampExpiresAt: new Date(fixedNowMs + 7 * 86_400_000).toISOString(),
+  });
+  assert.equal(
+    verifyUpdateFeed(skewOkBundle.feed, { trustAnchors: [skewOkBundle.trustAnchor], now: fixedNowMs }).ok,
+    true,
+  );
+  assert.equal(
+    verifyUpdateTimestamp(skewOkBundle.timestamp, { trustAnchors: [skewOkBundle.trustAnchor], now: fixedNowMs }).ok,
+    true,
+  );
+
+  const futureTsBundle = buildSignedTestBundle({
+    nowMs: fixedNowMs,
+    timestampPublishedAt: new Date(fixedNowMs + CLOCK_SKEW_TOLERANCE_MS + 60_000).toISOString(),
+    timestampExpiresAt: new Date(fixedNowMs + 7 * 86_400_000).toISOString(),
+  });
+  assert.equal(
+    verifyUpdateTimestamp(futureTsBundle.timestamp, { trustAnchors: [futureTsBundle.trustAnchor], now: fixedNowMs }).code,
+    'timestamp_published_in_future',
+  );
+
+  const futureCertBundle = buildSignedTestBundle({
+    nowMs: fixedNowMs,
+    certNotBefore: new Date(fixedNowMs + CLOCK_SKEW_TOLERANCE_MS + 60_000).toISOString(),
+    certNotAfter: new Date(fixedNowMs + 60 * 86_400_000).toISOString(),
+    publishedAt: new Date(fixedNowMs + CLOCK_SKEW_TOLERANCE_MS + 60_000).toISOString(),
+  });
+  assert.equal(
+    verifyReleaseCertificate(futureCertBundle.signingCert, {
+      trustAnchors: [futureCertBundle.trustAnchor],
+      now: fixedNowMs,
+    }).code,
+    'cert_outside_validity_window',
+  );
+  assert.equal(
+    verifyUpdateFeed(futureCertBundle.feed, { trustAnchors: [futureCertBundle.trustAnchor], now: fixedNowMs }).code,
+    'feed_published_in_future',
+  );
+
+  // 6. Expired timestamp.json, expired minnex-update.json, expired revocations.json at wall-clock now
+  assert.equal(
+    verifyUpdateTimestamp(bundle.timestamp, { trustAnchors: anchors, now: '2027-03-17T11:55:00.001Z' }).code,
+    'timestamp_expired',
+  );
+  assert.equal(
+    verifyUpdateFeed(bundle.feed, { trustAnchors: anchors, now: '2027-04-09T11:55:00.001Z' }).code,
+    'feed_expired',
+  );
+  assert.equal(
+    verifyRevocationList(bundle.revocations, { trustAnchors: anchors, now: '2027-04-09T11:50:00.001Z' }).code,
+    'revocation_expired',
+  );
+  assert.equal(
+    verifyUpdateFeed(bundle.feed, {
+      trustAnchors: anchors,
+      revocations: bundle.revocations,
+      now: '2027-04-09T11:50:00.001Z',
+    }).code,
+    'revocation_expired',
+  );
+
+  // 7. Signing cert expired at wall-clock now even though feed.publishedAt WAS inside [notBefore, notAfter]
+  const replayExpiredCertBundle = buildSignedTestBundle({
+    nowMs: fixedNowMs,
+    publishedAt: '2027-03-10T11:55:00.000Z',
+    certNotBefore: '2027-01-01T00:00:00.000Z',
+    certNotAfter: '2027-04-01T00:00:00.000Z',
+    rootNotBefore: '2027-01-01T00:00:00.000Z',
+    rootNotAfter: '2036-12-29T00:00:00.000Z',
+  });
+  assert.equal(
+    verifyUpdateFeed(replayExpiredCertBundle.feed, {
+      trustAnchors: [replayExpiredCertBundle.trustAnchor],
+      now: '2027-04-01T00:00:01.000Z',
+    }).code,
+    'cert_outside_validity_window',
+  );
+
+  // 8. Cold Root expired at wall-clock now even though publishedAt WAS inside root validity window
+  const expiredRootBundle = buildSignedTestBundle({
+    nowMs: fixedNowMs,
+    publishedAt: '2027-03-10T11:55:00.000Z',
+    rootNotBefore: '2027-01-01T00:00:00.000Z',
+    rootNotAfter: '2027-05-01T00:00:00.000Z',
+    certNotBefore: '2027-01-01T00:00:00.000Z',
+    certNotAfter: '2027-12-01T00:00:00.000Z',
+  });
+  assert.equal(
+    verifyUpdateFeed(expiredRootBundle.feed, {
+      trustAnchors: [expiredRootBundle.trustAnchor],
+      now: '2027-05-01T00:00:01.000Z',
+    }).code,
+    'root_key_expired',
+  );
+
+  // 9. Timestamp rollback, app mismatch, revoked timestamp key, and signature corruption
+  assert.equal(
+    verifyUpdateTimestamp(bundle.timestamp, { trustAnchors: anchors, minTimestampSequence: 10, now: fixedNowMs }).code,
+    'timestamp_sequence_rollback',
+  );
+  assert.equal(
+    verifyUpdateTimestamp(bundle.timestamp, { trustAnchors: anchors, expectedApp: 'node', now: fixedNowMs }).code,
+    'timestamp_app_mismatch',
+  );
+  assert.equal(
+    verifyUpdateTimestamp(bundle.timestamp, {
+      trustAnchors: anchors,
+      revokedKeyIds: new Set(['timestamp-2027-v1']),
+      now: fixedNowMs,
+    }).code,
+    'release_key_revoked',
+  );
+  const badTsPq = structuredClone(bundle.timestamp);
+  const tsPqBuf = Buffer.from(badTsPq.signatures.mldsa65, 'base64');
+  tsPqBuf[0] ^= 0x01;
+  badTsPq.signatures.mldsa65 = tsPqBuf.toString('base64');
+  assert.equal(
+    verifyUpdateTimestamp(badTsPq, { trustAnchors: anchors, now: fixedNowMs }).code,
+    'timestamp_mldsa65_verification_failed',
+  );
+
+  // 10. Timestamp digest / size / sequence bindings against feed & revocations
+  assert.equal(
+    verifyTimestampBindings(tsOk.value, {
+      feedBytes: bundle.feedRawBytes,
+      feed: bundle.feed,
+      revocationsBytes: bundle.revocationsRawBytes,
+      revocations: bundle.revocations,
+    }).ok,
+    true,
+  );
+
+  // Same length, 1 byte modified -> sha256 mismatch
+  const sameLenBadFeedBytes = Buffer.from(bundle.feedRawBytes);
+  sameLenBadFeedBytes[sameLenBadFeedBytes.length - 1] = 0x20;
+  assert.equal(
+    verifyTimestampBindings(tsOk.value, {
+      feedBytes: sameLenBadFeedBytes,
+      feed: bundle.feed,
+      revocationsBytes: bundle.revocationsRawBytes,
+      revocations: bundle.revocations,
+    }).code,
+    'timestamp_feed_sha256_mismatch',
+  );
+
+  // Different length -> size mismatch
+  assert.equal(
+    verifyTimestampBindings(tsOk.value, {
+      feedBytes: Buffer.concat([bundle.feedRawBytes, Buffer.from(' ')]),
+      feed: bundle.feed,
+      revocationsBytes: bundle.revocationsRawBytes,
+      revocations: bundle.revocations,
+    }).code,
+    'timestamp_feed_size_mismatch',
+  );
+
+  // Feed sequence mismatch
+  assert.equal(
+    verifyTimestampBindings(tsOk.value, {
+      feedBytes: bundle.feedRawBytes,
+      feed: { ...bundle.feed, feedSequence: 4 },
+      revocationsBytes: bundle.revocationsRawBytes,
+      revocations: bundle.revocations,
+    }).code,
+    'timestamp_feed_sequence_mismatch',
+  );
+
+  // Revocations sha256 / size / sequence mismatches
+  const sameLenBadRevBytes = Buffer.from(bundle.revocationsRawBytes);
+  sameLenBadRevBytes[sameLenBadRevBytes.length - 1] = 0x20;
+  assert.equal(
+    verifyTimestampBindings(tsOk.value, {
+      feedBytes: bundle.feedRawBytes,
+      feed: bundle.feed,
+      revocationsBytes: sameLenBadRevBytes,
+      revocations: bundle.revocations,
+    }).code,
+    'timestamp_revocations_sha256_mismatch',
+  );
+  assert.equal(
+    verifyTimestampBindings(tsOk.value, {
+      feedBytes: bundle.feedRawBytes,
+      feed: bundle.feed,
+      revocationsBytes: Buffer.concat([bundle.revocationsRawBytes, Buffer.from(' ')]),
+      revocations: bundle.revocations,
+    }).code,
+    'timestamp_revocations_size_mismatch',
+  );
+  assert.equal(
+    verifyTimestampBindings(tsOk.value, {
+      feedBytes: bundle.feedRawBytes,
+      feed: bundle.feed,
+      revocationsBytes: bundle.revocationsRawBytes,
+      revocations: { ...bundle.revocations, sequence: 1 },
+    }).code,
+    'timestamp_revocations_sequence_mismatch',
+  );
 });
 
 test('compiled Phase 0 Cold Root trust anchor verifies on-disk public/updates/revocations.json (Ed25519 + ML-DSA-65)', () => {
@@ -894,6 +1610,24 @@ test('compiled Phase 0 Cold Root trust anchor verifies on-disk public/updates/re
     verifyRevocationList(revocationsDoc, { trustAnchors: COMPILED_COLD_ROOT_KEYS, minSequence: 2 }).code,
     'revocation_sequence_rollback',
   );
+
+  // Wall-clock root validity checks against live sequence-1 revocations.json
+  assert.equal(
+    verifyRevocationList(revocationsDoc, {
+      trustAnchors: COMPILED_COLD_ROOT_KEYS,
+      minSequence: 1,
+      now: '2036-12-30T00:00:00.000Z',
+    }).code,
+    'root_key_expired',
+  );
+  assert.equal(
+    verifyRevocationList(revocationsDoc, {
+      trustAnchors: COMPILED_COLD_ROOT_KEYS,
+      minSequence: 1,
+      now: '2026-12-31T23:00:00.000Z',
+    }).code,
+    'revocation_published_in_future',
+  );
 });
 
 // ---------------------------------------------------------------------------
@@ -908,20 +1642,21 @@ test('sync-github-release verifies dual-signed minnex-update.json and latest*.ym
     fs.mkdirSync(assetsDir, { recursive: true });
     fs.mkdirSync(updatesDir, { recursive: true });
 
-    const bundle = buildSignedTestBundle({ app: 'photos', version: '0.9.8', feedSequence: 2 });
+    const bundle = buildSignedTestBundle({ app: 'photos', version: '0.9.8', feedSequence: 2, timestampSequence: 2 });
     const revPath = path.join(updatesDir, 'revocations.json');
     const anchorPath = path.join(tmpDir, 'anchor.json');
-    fs.writeFileSync(revPath, JSON.stringify(bundle.revocations, null, 2));
+    fs.writeFileSync(revPath, bundle.revocationsRawText);
     fs.writeFileSync(anchorPath, JSON.stringify(bundle.trustAnchor, null, 2));
 
-    fs.writeFileSync(path.join(assetsDir, 'minnex-update.json'), `${JSON.stringify(bundle.feed, null, 2)}\n`);
+    fs.writeFileSync(path.join(assetsDir, 'minnex-update.json'), bundle.feedRawText);
     fs.writeFileSync(path.join(assetsDir, 'minnex-update.json.sig'), `${JSON.stringify(bundle.detachedSig, null, 2)}\n`);
+    fs.writeFileSync(path.join(assetsDir, 'timestamp.json'), bundle.timestampRawText);
     fs.writeFileSync(path.join(assetsDir, 'latest-mac.yml'), bundle.latestMacYaml);
 
     const releasePayload = {
       tag_name: 'v0.9.8',
       prerelease: false,
-      published_at: '2027-02-01T12:00:00Z',
+      published_at: bundle.feed.publishedAt,
       html_url: 'https://github.com/ZarK/minnex.photos/releases/tag/v0.9.8',
       assets: [
         {
@@ -931,13 +1666,18 @@ test('sync-github-release verifies dual-signed minnex-update.json and latest*.ym
         },
         {
           name: 'minnex-update.json',
-          size: 8192,
+          size: bundle.feedRawBytes.length,
           browser_download_url: 'https://github.com/ZarK/minnex.photos/releases/download/v0.9.8/minnex-update.json',
         },
         {
           name: 'minnex-update.json.sig',
           size: 4600,
           browser_download_url: 'https://github.com/ZarK/minnex.photos/releases/download/v0.9.8/minnex-update.json.sig',
+        },
+        {
+          name: 'timestamp.json',
+          size: Buffer.byteLength(bundle.timestampRawText, 'utf8'),
+          browser_download_url: 'https://github.com/ZarK/minnex.photos/releases/download/v0.9.8/timestamp.json',
         },
         {
           name: 'latest-mac.yml',
@@ -947,7 +1687,7 @@ test('sync-github-release verifies dual-signed minnex-update.json and latest*.ym
       ],
     };
 
-    // Valid sync writes all 3 verified edge files
+    // Valid sync writes all 4 verified edge files preserving exact raw bytes for timestamp binding
     const res = await syncUpdateFeedArtifacts(releasePayload, {
       app: 'photos',
       updatesDir,
@@ -957,10 +1697,64 @@ test('sync-github-release verifies dual-signed minnex-update.json and latest*.ym
     });
     assert.equal(res.synced, true);
     assert.equal(res.feedSequence, 2);
-    assert.equal(res.filesWritten.length, 3);
-    assert.ok(fs.existsSync(path.join(updatesDir, 'photos', 'minnex-update.json')));
+    assert.equal(res.timestampSequence, 2);
+    assert.equal(res.filesWritten.length, 4);
+    assert.equal(fs.readFileSync(path.join(updatesDir, 'photos', 'minnex-update.json'), 'utf8'), bundle.feedRawText);
+    assert.equal(fs.readFileSync(path.join(updatesDir, 'photos', 'timestamp.json'), 'utf8'), bundle.timestampRawText);
     assert.ok(fs.existsSync(path.join(updatesDir, 'photos', 'minnex-update.json.sig')));
     assert.ok(fs.existsSync(path.join(updatesDir, 'photos', 'latest-mac.yml')));
+
+    // Timestamp sequence rollback rejected (timestampSequence 1 < existing 2)
+    const rolledBackTsBundle = buildSignedTestBundle({
+      app: 'photos',
+      version: '0.9.8',
+      feedSequence: 2,
+      timestampSequence: 1,
+      rootPair: bundle.rootPair,
+      releasePair: bundle.releasePair,
+      timestampPair: bundle.timestampPair,
+    });
+    fs.writeFileSync(revPath, rolledBackTsBundle.revocationsRawText);
+    const tsRollbackDir = path.join(tmpDir, 'assets-ts-rollback');
+    fs.mkdirSync(tsRollbackDir, { recursive: true });
+    fs.writeFileSync(path.join(tsRollbackDir, 'minnex-update.json'), rolledBackTsBundle.feedRawText);
+    fs.writeFileSync(path.join(tsRollbackDir, 'minnex-update.json.sig'), JSON.stringify(rolledBackTsBundle.detachedSig));
+    fs.writeFileSync(path.join(tsRollbackDir, 'timestamp.json'), rolledBackTsBundle.timestampRawText);
+    fs.writeFileSync(path.join(tsRollbackDir, 'latest-mac.yml'), rolledBackTsBundle.latestMacYaml);
+    await assert.rejects(
+      syncUpdateFeedArtifacts(releasePayload, {
+        app: 'photos',
+        updatesDir,
+        trustAnchors: [bundle.trustAnchor],
+        explicitTrustAnchors: true,
+        assetsDir: tsRollbackDir,
+      }),
+      /timestamp_sequence_rollback/,
+    );
+    fs.writeFileSync(revPath, bundle.revocationsRawText);
+
+    // Mismatched timestamp.json (bound to different feed bytes) fails sync and writes NOTHING to fresh dir
+    const mismatchUpdatesDir = path.join(tmpDir, 'mismatch-updates');
+    const mismatchAssetsDir = path.join(tmpDir, 'mismatch-assets');
+    fs.mkdirSync(mismatchUpdatesDir, { recursive: true });
+    fs.mkdirSync(mismatchAssetsDir, { recursive: true });
+    fs.writeFileSync(path.join(mismatchUpdatesDir, 'revocations.json'), bundle.revocationsRawText);
+    fs.writeFileSync(path.join(mismatchAssetsDir, 'minnex-update.json'), `${bundle.feedRawText} `);
+    fs.writeFileSync(path.join(mismatchAssetsDir, 'minnex-update.json.sig'), JSON.stringify(bundle.detachedSig));
+    fs.writeFileSync(path.join(mismatchAssetsDir, 'timestamp.json'), bundle.timestampRawText);
+    fs.writeFileSync(path.join(mismatchAssetsDir, 'latest-mac.yml'), bundle.latestMacYaml);
+    await assert.rejects(
+      syncUpdateFeedArtifacts(releasePayload, {
+        app: 'photos',
+        updatesDir: mismatchUpdatesDir,
+        trustAnchors: [bundle.trustAnchor],
+        explicitTrustAnchors: true,
+        assetsDir: mismatchAssetsDir,
+      }),
+      /timestamp_feed_size_mismatch/,
+    );
+    assert.equal(fs.existsSync(path.join(mismatchUpdatesDir, 'photos', 'minnex-update.json')), false);
+    assert.equal(fs.existsSync(path.join(mismatchUpdatesDir, 'photos', 'timestamp.json')), false);
 
     // Sequence rollback rejected (feedSequence 1 < existing 2)
     const olderBundle = buildSignedTestBundle({

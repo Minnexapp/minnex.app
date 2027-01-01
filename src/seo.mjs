@@ -310,6 +310,12 @@ export function buildCloudflareHeaders({ canonicalRoutes, redirectPaths, markdow
     blocks.push(`# Redirect aliases excluded from search indexing\n${redirectBlocks.join('\n\n')}`);
   }
 
+  blocks.push(`# Short-TTL revalidation for signed update trust metadata (defense-in-depth alongside Pages Function)
+/updates/*
+  Cache-Control: public, max-age=60, must-revalidate
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex, nofollow`);
+
   blocks.push(`# Keep Cloudflare Pages preview subdomain out of search indexes
 https://minnex-app.pages.dev/*
   X-Robots-Tag: noindex, nofollow`);

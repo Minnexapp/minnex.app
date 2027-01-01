@@ -7,9 +7,10 @@
 // 2. Writes ONLY strictly validated bounded enums and SemVer strings into
 //    integer-only D1 aggregate tables (`daily_active_checks` and
 //    `daily_update_transitions`) asynchronously via `context.waitUntil`.
-// 3. Serves static signed manifests/revocations via `env.ASSETS` with
-//    `Cache-Control: public, max-age=300` and redirects heavy binary/blockmap
-//    downloads via `302 Found` to GitHub Releases CDN (preserving HTTP `Range`).
+// 3. Serves static signed manifests/timestamps/revocations via `env.ASSETS` with
+//    `Cache-Control: public, max-age=60, must-revalidate` (never immutable or stale)
+//    and redirects heavy binary/blockmap downloads via `302 Found` to GitHub Releases
+//    CDN (preserving HTTP `Range`) with `Cache-Control: public, max-age=300`.
 // 4. Gracefully no-ops D1 counters whenever `env.FLEET_DB` is unbound (e.g.,
 //    Pages previews and local static builds).
 
@@ -75,7 +76,8 @@ export const UPDATE_TRANSITION_SQL =
   'ON CONFLICT (day, app, from_version, to_version, target) ' +
   'DO UPDATE SET count = count + 1';
 
-const CACHE_CONTROL_PUBLIC = 'public, max-age=300';
+export const CACHE_CONTROL_TRUST_METADATA = 'public, max-age=60, must-revalidate';
+export const CACHE_CONTROL_DOWNLOAD_REDIRECT = 'public, max-age=300';
 const MAX_FILENAME_LENGTH = 200;
 
 export function validateApp(rawApp) {
@@ -177,7 +179,14 @@ async function recordUpdateTransition(db, { day, app, fromVersion, toVersion, ta
   await db.prepare(UPDATE_TRANSITION_SQL).bind(day, app, fromVersion, toVersion, target).run();
 }
 
-async function serveStaticUpdateAsset(env, origin, assetPath, method, contentType) {
+async function serveStaticUpdateAsset(
+  env,
+  origin,
+  assetPath,
+  method,
+  contentType,
+  cacheControl = CACHE_CONTROL_TRUST_METADATA,
+) {
   if (!env?.ASSETS || typeof env.ASSETS.fetch !== 'function') {
     return textError(404, 'Not Found');
   }
@@ -192,7 +201,7 @@ async function serveStaticUpdateAsset(env, origin, assetPath, method, contentTyp
 
   const headers = new Headers({
     'Content-Type': contentType,
-    'Cache-Control': CACHE_CONTROL_PUBLIC,
+    'Cache-Control': cacheControl,
     'X-Content-Type-Options': 'nosniff',
     'X-Robots-Tag': 'noindex, nofollow',
   });
@@ -259,7 +268,7 @@ export async function onRequest(context) {
     );
   }
 
-  // 2 & 3. GET /updates/<app>/minnex-update.json(.sig) or /updates/<app>/<manifest>.yml
+  // 2 & 3. GET /updates/<app>/minnex-update.json(.sig), /updates/<app>/timestamp.json, or /updates/<app>/<manifest>.yml
   if (segments.length === 2) {
     const app = validateApp(segments[0]);
     if (!app) {
@@ -267,13 +276,14 @@ export async function onRequest(context) {
     }
 
     const file = segments[1];
-    if (file === 'minnex-update.json' || file === 'minnex-update.json.sig') {
+    if (file === 'minnex-update.json' || file === 'minnex-update.json.sig' || file === 'timestamp.json') {
       const response = await serveStaticUpdateAsset(
         env,
         url.origin,
         `/updates/${app}/${file}`,
         method,
         'application/json; charset=utf-8',
+        CACHE_CONTROL_TRUST_METADATA,
       );
 
       if (file === 'minnex-update.json' && method === 'GET' && response.status >= 200 && response.status < 300 && db) {
@@ -354,7 +364,7 @@ export async function onRequest(context) {
       status: 302,
       headers: {
         Location: location,
-        'Cache-Control': CACHE_CONTROL_PUBLIC,
+        'Cache-Control': CACHE_CONTROL_DOWNLOAD_REDIRECT,
         'X-Content-Type-Options': 'nosniff',
         'X-Robots-Tag': 'noindex, nofollow',
       },
