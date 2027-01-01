@@ -12,8 +12,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MANIFEST_YML_RE } from '../functions/updates/[[path]].js';
+import {
+  COMPILED_COLD_ROOT_KEYS,
+  loadTrustAnchorsFile,
+  verifyDetachedSignatureFile,
+  verifyUpdateFeed,
+  verifyUpdaterYamlAgainstFeed,
+} from './verify-update-feed.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_UPDATES_DIR = path.resolve(HERE, '..', 'public', 'updates');
 const APP_DEFAULTS = {
   photos: {
     repo: 'ZarK/minnex.photos',
@@ -462,21 +471,32 @@ function parseArgs(argv) {
   let explicitApp = process.env.RELEASE_APP || '';
   let explicitRepo = process.env.GITHUB_RELEASE_REPO || '';
   let explicitOut = '';
+  let updatesDir = DEFAULT_UPDATES_DIR;
+  let trustAnchorPath = process.env.MINNEX_UPDATE_TRUST_ANCHOR_PATH || '';
+  let revocationsPath = '';
+  let assetsDir = '';
   let tag = process.env.RELEASE_TAG || '';
   let input = '';
   let dryRun = false;
+  let requireSignedFeed = false;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
+    if (arg === '--') continue;
     if (arg === '--app' && argv[i + 1]) explicitApp = argv[++i];
     else if (arg === '--repo' && argv[i + 1]) explicitRepo = argv[++i];
     else if (arg === '--tag' && argv[i + 1]) tag = argv[++i];
     else if (arg === '--input' && argv[i + 1]) input = argv[++i];
     else if (arg === '--out' && argv[i + 1]) explicitOut = path.resolve(argv[++i]);
+    else if (arg === '--updates-dir' && argv[i + 1]) updatesDir = path.resolve(argv[++i]);
+    else if (arg === '--trust-anchor' && argv[i + 1]) trustAnchorPath = path.resolve(argv[++i]);
+    else if (arg === '--revocations' && argv[i + 1]) revocationsPath = path.resolve(argv[++i]);
+    else if (arg === '--assets-dir' && argv[i + 1]) assetsDir = path.resolve(argv[++i]);
+    else if (arg === '--require-signed-feed') requireSignedFeed = true;
     else if (arg === '--dry-run') dryRun = true;
     else if (arg === '--help' || arg === '-h') {
       console.log(
-        'Usage: node scripts/sync-github-release.mjs [--app photos|study|node] [--repo ZarK/minnex.photos] [--tag v0.9.1] [--input fixture.json] [--out data/releases.json] [--dry-run]',
+        'Usage: node scripts/sync-github-release.mjs [--app photos|study|node] [--repo ZarK/minnex.photos] [--tag v0.9.1] [--input fixture.json] [--out data/releases.json] [--updates-dir public/updates] [--trust-anchor anchor.json] [--revocations revocations.json] [--assets-dir dir] [--require-signed-feed] [--dry-run]',
       );
       process.exit(0);
     } else {
@@ -492,7 +512,186 @@ function parseArgs(argv) {
     tag,
     input,
     out: explicitOut || defaults.out,
+    updatesDir,
+    trustAnchorPath,
+    revocationsPath,
+    assetsDir,
+    requireSignedFeed,
     dryRun,
+  };
+}
+
+function writeAtomicText(outPath, text) {
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  const tmpPath = `${outPath}.${process.pid}.tmp`;
+  fs.writeFileSync(tmpPath, text, 'utf8');
+  fs.renameSync(tmpPath, outPath);
+}
+
+async function fetchAssetText(asset, { assetsDir = '', fetchImpl = globalThis.fetch } = {}) {
+  const name = String(asset?.name || '');
+  if (!name || name !== path.basename(name) || name.includes('..') || name.includes('/') || name.includes('\\')) {
+    throw new Error(`Unsafe release asset name: "${name}"`);
+  }
+  if (assetsDir) {
+    const localPath = path.join(assetsDir, name);
+    if (!fs.existsSync(localPath)) {
+      throw new Error(`Missing local release asset "${name}" in ${assetsDir}`);
+    }
+    return fs.readFileSync(localPath, 'utf8');
+  }
+
+  const downloadUrl = String(asset?.browser_download_url || '');
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(downloadUrl);
+  } catch {
+    throw new Error(`Invalid download URL for asset "${name}"`);
+  }
+  if (parsedUrl.protocol !== 'https:') {
+    throw new Error(`Release asset "${name}" must use https URL.`);
+  }
+
+  const headers = { 'User-Agent': 'minnex-website-release-sync/1.0' };
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+  if (token && (parsedUrl.hostname === 'github.com' || parsedUrl.hostname === 'api.github.com')) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  const res = await fetchImpl(downloadUrl, { headers });
+  if (!res.ok) {
+    throw new Error(`Failed downloading release asset "${name}" (${res.status})`);
+  }
+  return res.text();
+}
+
+/**
+ * Verifies dual-signed `minnex-update.json` (Ed25519 + ML-DSA-65), optional detached `.sig`,
+ * and any accompanying `latest*.yml` / `beta*.yml` / `rc*.yml` updater manifests before
+ * atomically publishing them into `public/updates/<app>/`.
+ */
+export async function syncUpdateFeedArtifacts(
+  release,
+  {
+    app,
+    updatesDir = DEFAULT_UPDATES_DIR,
+    trustAnchors = COMPILED_COLD_ROOT_KEYS,
+    explicitTrustAnchors = false,
+    revocationsPath = '',
+    assetsDir = '',
+    fetchImpl = globalThis.fetch,
+    dryRun = false,
+    requireSignedFeed = false,
+  } = {},
+) {
+  const assets = Array.isArray(release?.assets) ? release.assets : [];
+  const feedAsset = assets.find((a) => a?.name === 'minnex-update.json');
+  const sigAsset = assets.find((a) => a?.name === 'minnex-update.json.sig');
+  const yamlAssets = assets.filter((a) => typeof a?.name === 'string' && MANIFEST_YML_RE.test(a.name));
+
+  if (!feedAsset) {
+    if (requireSignedFeed) {
+      throw new Error('Release payload does not include signed minnex-update.json asset.');
+    }
+    return { synced: false, reason: 'no_signed_feed_asset', filesWritten: [] };
+  }
+
+  const rawFeedText = await fetchAssetText(feedAsset, { assetsDir, fetchImpl });
+  let feedDoc;
+  try {
+    feedDoc = JSON.parse(rawFeedText);
+  } catch (err) {
+    throw new Error(`minnex-update.json is not valid JSON: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
+  const appUpdatesDir = path.join(updatesDir, app);
+  const existingFeedPath = path.join(appUpdatesDir, 'minnex-update.json');
+  let minFeedSequence;
+  if (fs.existsSync(existingFeedPath)) {
+    try {
+      const existingFeed = JSON.parse(fs.readFileSync(existingFeedPath, 'utf8'));
+      if (Number.isInteger(existingFeed?.feedSequence) && existingFeed.feedSequence >= 1) {
+        minFeedSequence = existingFeed.feedSequence;
+      }
+    } catch {
+      // Existing malformed local file will be replaced only if incoming feed verifies cleanly.
+    }
+  }
+
+  let revocations;
+  if (revocationsPath) {
+    revocations = JSON.parse(fs.readFileSync(revocationsPath, 'utf8'));
+  } else {
+    const defaultRevPath = path.join(updatesDir, 'revocations.json');
+    if (fs.existsSync(defaultRevPath)) {
+      const candidateRev = JSON.parse(fs.readFileSync(defaultRevPath, 'utf8'));
+      const isUnprovisionedPlaceholder =
+        candidateRev?.signatures?.ed25519 === '' && candidateRev?.signatures?.mldsa65 === '';
+      if (!isUnprovisionedPlaceholder || !explicitTrustAnchors) {
+        revocations = candidateRev;
+      }
+    }
+  }
+
+  const verifyResult = verifyUpdateFeed(feedDoc, {
+    expectedApp: app,
+    trustAnchors,
+    revocations,
+    minFeedSequence,
+  });
+  if (!verifyResult.ok) {
+    throw new Error(`Signed update feed verification failed (${verifyResult.code}): ${verifyResult.reason}`);
+  }
+  const verifiedFeed = verifyResult.value.feed;
+
+  let rawSigText;
+  if (sigAsset) {
+    rawSigText = await fetchAssetText(sigAsset, { assetsDir, fetchImpl });
+    let sigDoc;
+    try {
+      sigDoc = JSON.parse(rawSigText);
+    } catch (err) {
+      throw new Error(`minnex-update.json.sig is not valid JSON: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    const sigCheck = verifyDetachedSignatureFile(sigDoc, verifiedFeed);
+    if (!sigCheck.ok) {
+      throw new Error(`Detached signature verification failed (${sigCheck.code}): ${sigCheck.reason}`);
+    }
+  } else {
+    rawSigText = `${JSON.stringify({ keyId: verifiedFeed.signingCert.keyId, signatures: verifiedFeed.signatures }, null, 2)}\n`;
+  }
+
+  const verifiedYamls = [];
+  for (const yamlAsset of yamlAssets) {
+    const yamlText = await fetchAssetText(yamlAsset, { assetsDir, fetchImpl });
+    const yamlCheck = verifyUpdaterYamlAgainstFeed(yamlText, verifiedFeed, yamlAsset.name);
+    if (!yamlCheck.ok) {
+      throw new Error(`Updater manifest verification failed (${yamlCheck.code}): ${yamlCheck.reason}`);
+    }
+    verifiedYamls.push({ name: yamlAsset.name, text: yamlText });
+  }
+
+  const filesWritten = [];
+  if (!dryRun) {
+    const feedOutPath = path.join(appUpdatesDir, 'minnex-update.json');
+    const sigOutPath = path.join(appUpdatesDir, 'minnex-update.json.sig');
+    writeAtomicText(feedOutPath, rawFeedText.endsWith('\n') ? rawFeedText : `${rawFeedText}\n`);
+    filesWritten.push(feedOutPath);
+    writeAtomicText(sigOutPath, rawSigText.endsWith('\n') ? rawSigText : `${rawSigText}\n`);
+    filesWritten.push(sigOutPath);
+    for (const item of verifiedYamls) {
+      const yamlOutPath = path.join(appUpdatesDir, item.name);
+      writeAtomicText(yamlOutPath, item.text.endsWith('\n') ? item.text : `${item.text}\n`);
+      filesWritten.push(yamlOutPath);
+    }
+  }
+
+  return {
+    synced: true,
+    app,
+    feedSequence: verifiedFeed.feedSequence,
+    version: verifiedFeed.channels.latest.version,
+    keyId: verifiedFeed.signingCert.keyId,
+    filesWritten,
   };
 }
 
@@ -548,6 +747,18 @@ async function main() {
     : await fetchRelease(opts.repo, opts.tag);
 
   const manifest = parseReleasePayload(rawPayload, { app: opts.app, repo: opts.repo, existing });
+  const trustAnchors = opts.trustAnchorPath ? loadTrustAnchorsFile(opts.trustAnchorPath) : COMPILED_COLD_ROOT_KEYS;
+
+  const feedSync = await syncUpdateFeedArtifacts(rawPayload, {
+    app: opts.app,
+    updatesDir: opts.updatesDir,
+    trustAnchors,
+    explicitTrustAnchors: Boolean(opts.trustAnchorPath),
+    revocationsPath: opts.revocationsPath,
+    assetsDir: opts.assetsDir,
+    dryRun: opts.dryRun,
+    requireSignedFeed: opts.requireSignedFeed,
+  });
 
   if (opts.dryRun) {
     console.log(JSON.stringify(manifest, null, 2));
@@ -559,7 +770,10 @@ async function main() {
     (sum, p) => sum + p.assets.length + (p.serverAssets ? p.serverAssets.length : 0),
     0,
   );
-  console.log(`Synced ${manifest.repo} ${manifest.tag} (${assetCount} assets) -> ${opts.out}`);
+  const feedNote = feedSync.synced
+    ? ` + verified signed update feed (seq=${feedSync.feedSequence}, key=${feedSync.keyId}, ${feedSync.filesWritten.length} files)`
+    : '';
+  console.log(`Synced ${manifest.repo} ${manifest.tag} (${assetCount} assets)${feedNote} -> ${opts.out}`);
 }
 
 const isDirectRun =

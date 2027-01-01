@@ -9,4 +9,15 @@
       "dataset": "minnex_app_events"
     }
   ]
+  // Bind Cloudflare D1 database once provisioned for zero-IP fleet update counters
+  // (schema in migrations/0001_fleet_updates_counters.sql). Unbound environments
+  // gracefully no-op D1 writes in functions/updates/[[path]].js.
+  // "d1_databases": [
+  //   {
+  //     "binding": "FLEET_DB",
+  //     "database_name": "minnex_fleet_updates",
+  //     "database_id": "<PROVISIONED_D1_DATABASE_ID>",
+  //     "migrations_dir": "migrations"
+  //   }
+  // ]
 }

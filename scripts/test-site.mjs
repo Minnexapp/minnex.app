@@ -289,7 +289,7 @@ for (const rel of textOutputs) {
   }
 }
 
-// 8. Verify Cloudflare Pages _routes.json excludes static assets
+// 8. Verify Cloudflare Pages _routes.json excludes static assets (and routes /updates/* to Functions)
 const routesPath = path.join(DIST, '_routes.json');
 assert.ok(fs.existsSync(routesPath), 'Missing dist/_routes.json');
 const routesJson = JSON.parse(fs.readFileSync(routesPath, 'utf8'));
@@ -299,6 +299,19 @@ assert.ok(
   Array.isArray(routesJson.exclude) && routesJson.exclude.includes('/img/*') && routesJson.exclude.includes('/fonts/*'),
   '_routes.json must exclude static asset directories',
 );
+assert.ok(
+  !routesJson.exclude.includes('/updates/*'),
+  '_routes.json must not exclude /updates/* (handled by functions/updates/[[path]].js)',
+);
+
+// 8b. Verify initial dist/updates/revocations.json is published with valid key-revocation/1 shape
+const revocationsDistPath = path.join(DIST, 'updates', 'revocations.json');
+assert.ok(fs.existsSync(revocationsDistPath), 'Missing dist/updates/revocations.json');
+const revocationsJson = JSON.parse(fs.readFileSync(revocationsDistPath, 'utf8'));
+assert.equal(revocationsJson.format, 'minnex.key-revocation/1');
+assert.equal(revocationsJson.issuerRootKeyId, 'root-2027-v1');
+assert.ok(Number.isInteger(revocationsJson.sequence) && revocationsJson.sequence >= 1);
+assert.ok(Array.isArray(revocationsJson.revokedKeys));
 
 // 9. Verify standalone minnex.node download section and links are rendered when data/releases-node.json exists
 const nodeReleasesPath = path.join(ROOT, 'data', 'releases-node.json');
