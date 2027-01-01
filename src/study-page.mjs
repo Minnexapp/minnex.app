@@ -64,9 +64,9 @@ export function pageStudy(studyReleases = null) {
       width="1440"
       height="900"
       decoding="async"
-      alt="Minnex Study journey map of Alexander the Great from Arrian’s Anabasis showing thirteen numbered stops from Thermopylae, Thrace, Cappadocia, Ephesus, Tyre, Alexandria, and Libya through Babylon, Pasargadae, Ecbatana, Hyrcania, and Bactra to the Indus over 330 BCE Achaemenid Empire, Nanda Empire, Yuezhi, and Kingdom of Kush borders"
+      alt="Minnex Study journey map of Alexander the Great from Arrian’s Anabasis showing sixteen numbered stops from Peloponnesus, Amphipolis, and Ephesus through Myriandrus, Gaza, Libya, Thapsacus, Euphrates, Babylon, Pasargadae, Ecbatana, Hyrcania, Bactra, and Tanais to the Indus and Hydaspes over 330 BCE Macedonian Empire, Achaemenid Empire, Yuezhi, and Kingdom of Kush borders"
     >
-    <figcaption><strong>330 BCE &#183; Alexander&#8217;s campaign (Arrian&#8217;s <em>Anabasis</em>):</strong> Thirteen numbered stops from Thermopylae and Alexandria through Babylon and Bactra to the Indus over 330 BCE Achaemenid, Nanda, and Kush borders.</figcaption>
+    <figcaption><strong>330 BCE &#183; Alexander&#8217;s campaign (Arrian&#8217;s <em>Anabasis</em>):</strong> Sixteen numbered stops from Peloponnesus, Amphipolis, and Ephesus through Myriandrus, Gaza, Libya, Babylon, Pasargadae, Ecbatana, Hyrcania, Bactra, and Tanais to the Indus and Hydaspes over 330 BCE Macedonian, Achaemenid, and Kush borders.</figcaption>
   </figure>
 </section>
 
@@ -169,9 +169,9 @@ export function pageStudy(studyReleases = null) {
           height="900"
           loading="lazy"
           decoding="async"
-          alt="Minnex Study Lineage Family graph centered on Augustus across five generations linking Julius Caesar, Gaius Octavius, Atia, Scribonia, Livia, Julia the Elder, Tiberius, Gaius Caesar, Lucius Caesar, and Agrippa Postumus, alongside the Augustus side panel with Explore reign on map, parents, partners, children, and siblings"
+          alt="Minnex Study Lineage Family graph centered on Augustus across five generations distinguishing biological parents Gaius Octavius and Atia and biological daughter Julia the Elder from dashed adopted links to Julius Caesar, Tiberius, Gaius Caesar, Lucius Caesar, and Agrippa Postumus, alongside the Augustus side panel with Explore reign on map, parents, partners, children, and siblings"
         >
-        <figcaption><strong>Lineage &#183; Augustus and the Julio-Claudian dynasty:</strong> Five generations in the Family view, with the side panel and link to <em>Explore reign on map</em>.</figcaption>
+        <figcaption><strong>Lineage &#183; Augustus and the Julio-Claudian dynasty:</strong> Five generations in the Family view, distinguishing biological and adopted links, with the side panel and link to <em>Explore reign on map</em>.</figcaption>
       </figure>
       <div class="section-links study-workflow-link">
         <a class="text-link" href="/study/guides/rulers-and-lineages/#lineage-graphs">Succession, Descent &amp; Family graphs &#8594;</a>
