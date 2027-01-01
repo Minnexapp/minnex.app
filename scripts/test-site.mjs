@@ -23,6 +23,7 @@ const EXPECTED_CANONICAL_PATHS = [
   '/download/',
   '/formats/',
   '/notices/',
+  '/sponsor/',
   '/schemas/',
   '/guides/',
   '/photos/guides/',
@@ -532,6 +533,28 @@ if (hasStudyRelease) {
 } else {
   assert.ok(!dlHtml.includes('/dl/study/'), 'download/index.html must not contain fake Study download installers before releases-study.json exists');
 }
+
+// 12. Verify quiet /sponsor/ page and footer link
+const sponsorHtml = fs.readFileSync(path.join(DIST, 'sponsor', 'index.html'), 'utf8');
+assert.ok(
+  sponsorHtml.includes('href="https://github.com/sponsors/ZarK"'),
+  'sponsor/index.html missing GitHub Sponsors link (https://github.com/sponsors/ZarK)',
+);
+assert.ok(
+  sponsorHtml.includes('href="https://ko-fi.com/minnex"'),
+  'sponsor/index.html missing Ko-fi link (https://ko-fi.com/minnex)',
+);
+assert.ok(
+  !/\u2014|&#8212;|&mdash;/i.test(sponsorHtml),
+  'sponsor/index.html must not contain em-dashes',
+);
+const mainNavMatch = homeHtml.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/);
+assert.ok(mainNavMatch && !mainNavMatch[1].includes('/sponsor/'), 'Main header nav must not include /sponsor/');
+const footerNavMatch = homeHtml.match(/<nav aria-label="Footer">([\s\S]*?)<\/nav>/);
+assert.ok(
+  footerNavMatch && footerNavMatch[1].includes('<a href="/sponsor/">Sponsor</a>'),
+  'Footer nav must include quiet <a href="/sponsor/">Sponsor</a> link',
+);
 
 console.log(
   `PASS: site verification (${EXPECTED_CANONICAL_PATHS.length} canonical pages, ${EXPECTED_REDIRECT_PATHS.length} redirects, ${mdFiles.length} .md mirrors, ${checkedLinks} internal links, ${checkedJsonLd} JSON-LD blocks, sitemap/robots/llms/_headers/copy checks clean)`,

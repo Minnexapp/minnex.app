@@ -15,6 +15,7 @@ import {
   pageDownload,
   pageFormats,
   pageNotices,
+  pageSponsor,
 } from './src/pages.mjs';
 import { pageStudy } from './src/study-page.mjs';
 import {
@@ -179,6 +180,7 @@ emitCanonical({ path: '/privacy/', html: pagePrivacy(releases), changefreq: 'mon
 emitCanonical({ path: '/download/', html: pageDownload(releases, nodeReleases, studyReleases), changefreq: 'weekly', priority: '0.9' });
 emitCanonical({ path: '/formats/', html: pageFormats(formats.groups), changefreq: 'monthly', priority: '0.8' });
 emitCanonical({ path: '/notices/', html: pageNotices(releases), changefreq: 'monthly', priority: '0.5' });
+emitCanonical({ path: '/sponsor/', html: pageSponsor(), changefreq: 'monthly', priority: '0.4' });
 emitCanonical({ path: '/schemas/', html: pageSchemasIndex(listSchemaFiles(SCHEMAS)), changefreq: 'monthly', priority: '0.6' });
 
 // 2. Guides hubs
