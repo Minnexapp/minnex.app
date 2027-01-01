@@ -738,10 +738,24 @@ test('RFC 8785 JCS canonicalization and dual Ed25519 + ML-DSA-65 verification pa
   assert.equal(verifyDetachedSignatureFile(bundle.detachedSig, okRes.value.feed).ok, true);
   assert.equal(verifyUpdaterYamlAgainstFeed(bundle.latestMacYaml, okRes.value.feed, 'latest-mac.yml').ok, true);
 
-  // 2. Unprovisioned default compiled root fails closed
-  const unprovisionedRes = verifyUpdateFeed(bundle.feed, { trustAnchors: COMPILED_COLD_ROOT_KEYS });
+  // 2. Unprovisioned trust anchor fails closed, and untrusted test keys fail against compiled Cold Root
+  const unprovisionedAnchors = [
+    {
+      keyId: 'root-2027-v1',
+      ed25519SpkiBase64: '',
+      mldsa65SpkiBase64: '',
+      notBefore: '2027-01-01T00:00:00.000Z',
+      notAfter: '2036-12-29T00:00:00.000Z',
+      provisioned: false,
+    },
+  ];
+  const unprovisionedRes = verifyUpdateFeed(bundle.feed, { trustAnchors: unprovisionedAnchors });
   assert.equal(unprovisionedRes.ok, false);
   assert.equal(unprovisionedRes.code, 'unprovisioned_root_key');
+
+  const wrongCompiledRootRes = verifyUpdateFeed(bundle.feed, { trustAnchors: COMPILED_COLD_ROOT_KEYS });
+  assert.equal(wrongCompiledRootRes.ok, false);
+  assert.equal(wrongCompiledRootRes.code, 'cert_ed25519_verification_failed');
 
   // 3. Payload tamper rejected
   const tamperedFeed = structuredClone(bundle.feed);
@@ -833,6 +847,53 @@ test('RFC 8785 JCS canonicalization and dual Ed25519 + ML-DSA-65 verification pa
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('compiled Phase 0 Cold Root trust anchor verifies on-disk public/updates/revocations.json (Ed25519 + ML-DSA-65)', () => {
+  assert.equal(COMPILED_COLD_ROOT_KEYS.length, 1);
+  const compiledRoot = COMPILED_COLD_ROOT_KEYS[0];
+  assert.equal(compiledRoot.keyId, 'root-2027-v1');
+  assert.equal(compiledRoot.notBefore, '2027-01-01T00:00:00.000Z');
+  assert.equal(compiledRoot.notAfter, '2036-12-29T00:00:00.000Z');
+  assert.equal(compiledRoot.provisioned, true);
+
+  const revocationsPath = path.join(ROOT, 'public', 'updates', 'revocations.json');
+  const revocationsDoc = JSON.parse(fs.readFileSync(revocationsPath, 'utf8'));
+
+  const verifiedExplicit = verifyRevocationList(revocationsDoc, {
+    trustAnchors: COMPILED_COLD_ROOT_KEYS,
+    minSequence: 1,
+  });
+  assert.equal(verifiedExplicit.ok, true, verifiedExplicit.reason);
+  assert.equal(verifiedExplicit.value.issuerRootKeyId, 'root-2027-v1');
+  assert.equal(verifiedExplicit.value.sequence, 1);
+  assert.deepEqual(verifiedExplicit.value.revokedKeys, []);
+
+  // Default trustAnchors must also use COMPILED_COLD_ROOT_KEYS
+  const verifiedDefault = verifyRevocationList(revocationsDoc, { minSequence: 1 });
+  assert.equal(verifiedDefault.ok, true, verifiedDefault.reason);
+
+  // Tampering payload or flipping either signature bit must fail closed against compiled root
+  const tamperedPayload = structuredClone(revocationsDoc);
+  tamperedPayload.sequence = 2;
+  assert.equal(
+    verifyRevocationList(tamperedPayload, { trustAnchors: COMPILED_COLD_ROOT_KEYS, minSequence: 1 }).code,
+    'revocation_ed25519_verification_failed',
+  );
+
+  const flippedPq = structuredClone(revocationsDoc);
+  const pqBytes = Buffer.from(flippedPq.signatures.mldsa65, 'base64');
+  pqBytes[0] ^= 0x01;
+  flippedPq.signatures.mldsa65 = pqBytes.toString('base64');
+  assert.equal(
+    verifyRevocationList(flippedPq, { trustAnchors: COMPILED_COLD_ROOT_KEYS, minSequence: 1 }).code,
+    'revocation_mldsa65_verification_failed',
+  );
+
+  assert.equal(
+    verifyRevocationList(revocationsDoc, { trustAnchors: COMPILED_COLD_ROOT_KEYS, minSequence: 2 }).code,
+    'revocation_sequence_rollback',
+  );
 });
 
 // ---------------------------------------------------------------------------
