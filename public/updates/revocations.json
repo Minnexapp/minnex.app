@@ -1,0 +1,11 @@
+{
+  "format": "minnex.key-revocation/1",
+  "issuerRootKeyId": "root-2027-v1",
+  "sequence": 1,
+  "publishedAt": "2027-01-01T00:00:00Z",
+  "revokedKeys": [],
+  "signatures": {
+    "ed25519": "",
+    "mldsa65": ""
+  }
+}

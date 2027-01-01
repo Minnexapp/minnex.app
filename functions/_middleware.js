@@ -12,7 +12,7 @@ export async function onRequest(context) {
 
     const url = new URL(request.url);
     if (!isProductionHost(url.hostname)) return response;
-    if (url.pathname.startsWith('/dl/')) return response;
+    if (url.pathname.startsWith('/dl/') || url.pathname.startsWith('/updates/')) return response;
 
     const contentType = (response.headers.get('content-type') || '').toLowerCase();
     const isMarkdown = url.pathname.endsWith('.md') || url.pathname === '/llms.txt' || url.pathname === '/llms-full.txt';

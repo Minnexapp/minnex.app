@@ -44,7 +44,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Sync latest GitHub Release metadata
         if: github.event_name != 'push' || inputs.tag != ''
@@ -87,16 +87,21 @@ jobs:
       - name: Verify generated HTML, internal links, sitemap, headers & Markdown mirrors
         run: node scripts/test-site.mjs
 
+      - name: Run edge analytics & updates worker unit tests
+        run: |
+          node --test scripts/test-analytics.mjs
+          node --test tests/test-updates-worker.mjs
+
       - name: Commit updated release manifests (optional)
         if: github.event_name == 'repository_dispatch' || (github.event_name == 'workflow_dispatch' && inputs.commit_manifest)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet data/releases.json data/releases-node.json || [ -n "$(git status --porcelain data/releases-study.json)" ]; then
+          if ! git diff --quiet data/releases.json data/releases-node.json public/updates || [ -n "$(git status --porcelain data/releases-study.json public/updates)" ]; then
             PHOTOS_TAG=$(node -e "console.log(require('./data/releases.json').tag)")
             NODE_TAG=$(node -e "console.log(require('./data/releases-node.json').tag)")
             STUDY_SUFFIX=""
-            git add data/releases.json data/releases-node.json
+            git add data/releases.json data/releases-node.json public/updates
             if [ -f data/releases-study.json ]; then
               STUDY_TAG=$(node -e "console.log(require('./data/releases-study.json').tag)")
               STUDY_SUFFIX=" / minnex.study ${STUDY_TAG}"
