@@ -57,6 +57,7 @@ import {
   buildSigningInput,
   canonicalizeJcs,
   isNativeMlDsa65Supported,
+  parseUpdateFeedDocument,
   parseUpdateTimestampDocument,
   verifyDetachedSignatureFile,
   verifyHybridDocument,
@@ -2084,6 +2085,520 @@ test('fleet:stats queries SQLite fixtures, filters by --days and --app, splits c
       env: { PATH: process.env.PATH },
     });
     assert.equal(JSON.parse(unconfiguredRaw).configured, false);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// 7. Stage 1 2-Segment electron-updater Binary / .blockmap Redirects & additionalArtifacts
+// ---------------------------------------------------------------------------
+
+test('2-segment electron-updater GET/HEAD binary and .blockmap routes redirect only declared feed artifacts, count D1 transitions, and read zero PII headers', async () => {
+  const { db, binding, calls } = createSqliteD1Binding();
+  try {
+    const sha256Hex = (seed) => crypto.createHash('sha256').update(seed).digest('hex');
+    const sha512B64 = (seed) => crypto.createHash('sha512').update(seed).digest('base64');
+
+    const studyFeed = {
+      format: UPDATE_FEED_FORMAT,
+      app: 'study',
+      feedSequence: 4,
+      publishedAt: '2027-01-15T10:00:00.000Z',
+      revocationsUrl: 'https://minnex.app/updates/revocations.json',
+      channels: {
+        latest: {
+          version: '0.9.2',
+          artifacts: {
+            'osx-arm64': {
+              filename: 'Minnex.Study-0.9.2-macos-arm64.zip',
+              url: 'https://minnex.app/updates/study/download/0.9.2/Minnex.Study-0.9.2-macos-arm64.zip',
+              sizeBytes: 115_000_000,
+              sha256: sha256Hex('study-0.9.2-arm64-zip'),
+              sha512: sha512B64('study-0.9.2-arm64-zip'),
+              blockmapSha256: sha256Hex('study-0.9.2-arm64-zip-blockmap'),
+              blockmapUrl: 'https://minnex.app/updates/study/download/0.9.2/Minnex.Study-0.9.2-macos-arm64.zip.blockmap',
+            },
+            'linux-x64': {
+              filename: 'Minnex.Study-0.9.2-linux-x64.AppImage',
+              url: 'https://minnex.app/updates/study/download/0.9.2/Minnex.Study-0.9.2-linux-x64.AppImage',
+              sizeBytes: 132_000_000,
+              sha256: sha256Hex('study-0.9.2-linux-appimage'),
+              sha512: sha512B64('study-0.9.2-linux-appimage'),
+              blockmapSha256: null,
+              blockmapUrl: null,
+            },
+          },
+          additionalArtifacts: [
+            {
+              filename: 'Minnex.Study-0.9.2-macos-arm64.dmg',
+              url: 'https://minnex.app/updates/study/download/0.9.2/Minnex.Study-0.9.2-macos-arm64.dmg',
+              sizeBytes: 120_000_000,
+              sha256: sha256Hex('study-0.9.2-arm64-dmg'),
+              sha512: sha512B64('study-0.9.2-arm64-dmg'),
+              blockmapUrl: 'https://minnex.app/updates/study/download/0.9.2/Minnex.Study-0.9.2-macos-arm64.dmg.blockmap',
+            },
+            {
+              filename: 'Minnex.Study-0.9.2-linux-x64.deb',
+              url: 'https://minnex.app/updates/study/download/0.9.2/Minnex.Study-0.9.2-linux-x64.deb',
+              sizeBytes: 108_000_000,
+              sha256: sha256Hex('study-0.9.2-linux-deb'),
+              sha512: sha512B64('study-0.9.2-linux-deb'),
+            },
+          ],
+        },
+        beta: {
+          version: '0.9.3-beta.1',
+          artifacts: {
+            'osx-arm64': {
+              filename: 'Minnex.Study-0.9.3-beta.1-macos-arm64.zip',
+              url: 'https://minnex.app/updates/study/download/0.9.3-beta.1/Minnex.Study-0.9.3-beta.1-macos-arm64.zip',
+              sizeBytes: 116_000_000,
+              sha256: sha256Hex('study-0.9.3-beta.1-arm64-zip'),
+              sha512: sha512B64('study-0.9.3-beta.1-arm64-zip'),
+              blockmapSha256: sha256Hex('study-0.9.3-beta.1-arm64-zip-blockmap'),
+            },
+          },
+          additionalArtifacts: [
+            {
+              filename: 'Minnex.Study-0.9.3-beta.1-macos-arm64.dmg',
+              url: 'https://minnex.app/updates/study/download/0.9.3-beta.1/Minnex.Study-0.9.3-beta.1-macos-arm64.dmg',
+              sizeBytes: 121_000_000,
+              sha256: sha256Hex('study-0.9.3-beta.1-arm64-dmg'),
+              sha512: sha512B64('study-0.9.3-beta.1-arm64-dmg'),
+            },
+          ],
+        },
+      },
+    };
+
+    const { ASSETS, fetchedRequests } = createMockAssets({
+      '/updates/study/minnex-update.json': JSON.stringify(studyFeed),
+      '/updates/finance/minnex-update.json': '{not-valid-json',
+      '/updates/health/minnex-update.json': JSON.stringify({
+        app: 'study',
+        channels: studyFeed.channels,
+      }),
+      '/updates/studio/minnex-update.json': JSON.stringify({
+        app: 'studio',
+        channels: {
+          latest: {
+            version: 'invalid-semver!!',
+            artifacts: {
+              'osx-arm64': { filename: 'Minnex.Studio-0.9.2-macos-arm64.zip' },
+            },
+          },
+        },
+      }),
+    });
+    const env = { ASSETS, FLEET_DB: binding };
+    const fixedNow = () => new Date('2027-01-15T12:00:00Z');
+
+    // 1. 2-segment GET & HEAD primary artifact -> 302 Found + D1 transition counter on GET only + zero PII header access
+    {
+      const { req } = createZeroPiiRequest(
+        'https://minnex.app/updates/study/Minnex.Study-0.9.2-macos-arm64.zip?from=0.9.1&target=osx-arm64',
+        { headers: { Range: 'bytes=0-65535' } },
+      );
+      const { response, waitUntilCount } = await invokeUpdates(req, { env, now: fixedNow });
+      assert.equal(response.status, 302);
+      assert.equal(
+        response.headers.get('location'),
+        'https://github.com/ZarK/minnex.study/releases/download/v0.9.2/Minnex.Study-0.9.2-macos-arm64.zip',
+      );
+      assert.equal(response.headers.get('cache-control'), CACHE_CONTROL_DOWNLOAD_REDIRECT);
+      assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+      assert.equal(response.headers.get('set-cookie'), null);
+      assert.equal(waitUntilCount, 1);
+
+      const { req: headReq } = createZeroPiiRequest(
+        'https://minnex.app/updates/study/Minnex.Study-0.9.2-macos-arm64.zip?from=0.9.1&target=osx-arm64',
+        { method: 'HEAD' },
+      );
+      const { response: headRes, waitUntilCount: headWait } = await invokeUpdates(headReq, { env, now: fixedNow });
+      assert.equal(headRes.status, 302);
+      assert.equal(
+        headRes.headers.get('location'),
+        'https://github.com/ZarK/minnex.study/releases/download/v0.9.2/Minnex.Study-0.9.2-macos-arm64.zip',
+      );
+      assert.equal(headRes.headers.get('cache-control'), CACHE_CONTROL_DOWNLOAD_REDIRECT);
+      assert.equal(headWait, 0, 'HEAD on 2-segment download must not increment D1 counter');
+    }
+
+    // 2. 2-segment .blockmap redirects when blockmapSha256 or blockmapUrl is declared, and 404s when absent/null
+    {
+      const { req: bmOkReq } = createZeroPiiRequest(
+        'https://minnex.app/updates/study/Minnex.Study-0.9.2-macos-arm64.zip.blockmap',
+      );
+      const { response: bmOkRes } = await invokeUpdates(bmOkReq, { env, now: fixedNow });
+      assert.equal(bmOkRes.status, 302);
+      assert.equal(
+        bmOkRes.headers.get('location'),
+        'https://github.com/ZarK/minnex.study/releases/download/v0.9.2/Minnex.Study-0.9.2-macos-arm64.zip.blockmap',
+      );
+
+      // additionalArtifacts .dmg has blockmapUrl declared -> .dmg.blockmap redirects
+      const { req: dmgBmReq } = createZeroPiiRequest(
+        'https://minnex.app/updates/study/Minnex.Study-0.9.2-macos-arm64.dmg.blockmap',
+      );
+      const { response: dmgBmRes } = await invokeUpdates(dmgBmReq, { env, now: fixedNow });
+      assert.equal(dmgBmRes.status, 302);
+      assert.equal(
+        dmgBmRes.headers.get('location'),
+        'https://github.com/ZarK/minnex.study/releases/download/v0.9.2/Minnex.Study-0.9.2-macos-arm64.dmg.blockmap',
+      );
+
+      // linux AppImage explicitly sets blockmapSha256: null, blockmapUrl: null -> 404
+      const { req: appImageBmReq } = createZeroPiiRequest(
+        'https://minnex.app/updates/study/Minnex.Study-0.9.2-linux-x64.AppImage.blockmap',
+      );
+      const { response: appImageBmRes } = await invokeUpdates(appImageBmReq, { env, now: fixedNow });
+      assert.equal(appImageBmRes.status, 404);
+      assert.equal(appImageBmRes.headers.get('location'), null);
+
+      // additionalArtifacts .deb omits blockmapSha256 and blockmapUrl -> 404
+      const { req: debBmReq } = createZeroPiiRequest(
+        'https://minnex.app/updates/study/Minnex.Study-0.9.2-linux-x64.deb.blockmap',
+      );
+      const { response: debBmRes } = await invokeUpdates(debBmReq, { env, now: fixedNow });
+      assert.equal(debBmRes.status, 404);
+      assert.equal(debBmRes.headers.get('location'), null);
+
+      // Double .blockmap.blockmap -> 404
+      const { req: doubleBmReq } = createZeroPiiRequest(
+        'https://minnex.app/updates/study/Minnex.Study-0.9.2-macos-arm64.zip.blockmap.blockmap',
+      );
+      const { response: doubleBmRes } = await invokeUpdates(doubleBmReq, { env, now: fixedNow });
+      assert.equal(doubleBmRes.status, 404);
+      assert.equal(doubleBmRes.headers.get('location'), null);
+    }
+
+    // 3. Undeclared filenames (including valid extensions & SHA256SUMS.txt) and malformed/missing feeds fail closed with 404
+    for (const badUrl of [
+      'https://minnex.app/updates/study/Evil-0.9.2-macos-arm64.zip?from=0.9.1&target=osx-arm64',
+      'https://minnex.app/updates/study/Evil-0.9.2-macos-arm64.zip.blockmap',
+      'https://minnex.app/updates/study/Minnex.Study-0.9.1-macos-arm64.zip',
+      'https://minnex.app/updates/study/SHA256SUMS.txt',
+      'https://minnex.app/updates/photos/Minnex.Photos-0.9.8-macos-arm64.zip',
+      'https://minnex.app/updates/finance/Minnex.Finance-0.9.2-macos-arm64.zip',
+      'https://minnex.app/updates/health/Minnex.Study-0.9.2-macos-arm64.zip',
+      'https://minnex.app/updates/studio/Minnex.Studio-0.9.2-macos-arm64.zip',
+    ]) {
+      const { req } = createZeroPiiRequest(badUrl);
+      const { response } = await invokeUpdates(req, { env, now: fixedNow });
+      assert.equal(response.status, 404, `expected 404 for ${badUrl}`);
+      assert.equal(response.headers.get('location'), null, `must never redirect for ${badUrl}`);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+    }
+
+    // Missing env.ASSETS fails closed with 404
+    {
+      const { req } = createZeroPiiRequest('https://minnex.app/updates/study/Minnex.Study-0.9.2-macos-arm64.zip');
+      const { response } = await invokeUpdates(req, { env: { FLEET_DB: binding }, now: fixedNow });
+      assert.equal(response.status, 404);
+      assert.equal(response.headers.get('location'), null);
+    }
+
+    // 4. Resolution from channels.latest.additionalArtifacts (.dmg) and channels.beta / channels.beta.additionalArtifacts
+    {
+      const { req: dmgReq } = createZeroPiiRequest(
+        'https://minnex.app/updates/study/Minnex.Study-0.9.2-macos-arm64.dmg',
+        { headers: { 'X-Minnex-From-Version': '0.9.1', 'X-Minnex-Target': 'osx-arm64' } },
+      );
+      const { response: dmgRes } = await invokeUpdates(dmgReq, { env, now: fixedNow });
+      assert.equal(dmgRes.status, 302);
+      assert.equal(
+        dmgRes.headers.get('location'),
+        'https://github.com/ZarK/minnex.study/releases/download/v0.9.2/Minnex.Study-0.9.2-macos-arm64.dmg',
+      );
+
+      const { req: betaZipReq } = createZeroPiiRequest(
+        'https://minnex.app/updates/study/Minnex.Study-0.9.3-beta.1-macos-arm64.zip?from=0.9.2&target=osx-arm64',
+      );
+      const { response: betaZipRes } = await invokeUpdates(betaZipReq, { env, now: fixedNow });
+      assert.equal(betaZipRes.status, 302);
+      assert.equal(
+        betaZipRes.headers.get('location'),
+        'https://github.com/ZarK/minnex.study/releases/download/v0.9.3-beta.1/Minnex.Study-0.9.3-beta.1-macos-arm64.zip',
+      );
+
+      const { req: betaBmReq } = createZeroPiiRequest(
+        'https://minnex.app/updates/study/Minnex.Study-0.9.3-beta.1-macos-arm64.zip.blockmap',
+      );
+      const { response: betaBmRes } = await invokeUpdates(betaBmReq, { env, now: fixedNow });
+      assert.equal(betaBmRes.status, 302);
+      assert.equal(
+        betaBmRes.headers.get('location'),
+        'https://github.com/ZarK/minnex.study/releases/download/v0.9.3-beta.1/Minnex.Study-0.9.3-beta.1-macos-arm64.zip.blockmap',
+      );
+
+      const { req: betaDmgReq } = createZeroPiiRequest(
+        'https://minnex.app/updates/study/Minnex.Study-0.9.3-beta.1-macos-arm64.dmg',
+      );
+      const { response: betaDmgRes } = await invokeUpdates(betaDmgReq, { env, now: fixedNow });
+      assert.equal(betaDmgRes.status, 302);
+      assert.equal(
+        betaDmgRes.headers.get('location'),
+        'https://github.com/ZarK/minnex.study/releases/download/v0.9.3-beta.1/Minnex.Study-0.9.3-beta.1-macos-arm64.dmg',
+      );
+    }
+
+    // Internal ASSETS.fetch calls must use GET, strip query params, and forward zero client headers
+    for (const fetched of fetchedRequests) {
+      assert.equal(fetched.method, 'GET');
+      assert.equal(fetched.search, '');
+      assert.deepEqual(fetched.headerNames, []);
+    }
+
+    // Verify exact D1 transition rows & zero PII in SQL calls
+    const serializedSql = JSON.stringify(calls);
+    for (const forbidden of ['203.0.113.42', '198.51.100.7', '2001:db8', 'secret-uuid', 'hw-id', '550e8400', 'super-secret']) {
+      assert.ok(!serializedSql.includes(forbidden), `SQL payload leaked sensitive string "${forbidden}"`);
+    }
+    const transitionRows = db
+      .prepare('SELECT day, app, from_version, to_version, target, count FROM daily_update_transitions ORDER BY to_version')
+      .all();
+    assert.deepEqual(
+      transitionRows.map((r) => ({ ...r })),
+      [
+        { day: '2027-01-15', app: 'study', from_version: '0.9.1', to_version: '0.9.2', target: 'osx-arm64', count: 2 },
+        { day: '2027-01-15', app: 'study', from_version: '0.9.2', to_version: '0.9.3-beta.1', target: 'osx-arm64', count: 1 },
+      ],
+    );
+  } finally {
+    db.close();
+  }
+});
+
+test('dual-signed Ed25519 + ML-DSA-65 feed verification binds additionalArtifacts and cross-verifies merged multi-arch latest-mac.yml (.zip + .dmg)', async () => {
+  const fixedNowMs = Date.parse('2027-02-01T12:00:00.000Z');
+  const baseBundle = buildSignedTestBundle({
+    app: 'study',
+    version: '0.9.2',
+    feedSequence: 3,
+    timestampSequence: 3,
+    nowMs: fixedNowMs,
+  });
+
+  const mkHashes = (label) => ({
+    sha256: crypto.createHash('sha256').update(label).digest('hex'),
+    sha512: crypto.createHash('sha512').update(label).digest('base64'),
+  });
+
+  const arm64Zip = { name: 'Minnex.Study-0.9.2-macos-arm64.zip', size: 114_500_000, ...mkHashes('arm64-zip') };
+  const x64Zip = { name: 'Minnex.Study-0.9.2-macos-x64.zip', size: 118_900_000, ...mkHashes('x64-zip') };
+  const arm64Dmg = { name: 'Minnex.Study-0.9.2-macos-arm64.dmg', size: 119_800_000, ...mkHashes('arm64-dmg') };
+  const x64Dmg = { name: 'Minnex.Study-0.9.2-macos-x64.dmg', size: 124_200_000, ...mkHashes('x64-dmg') };
+
+  const unsignedFeedWithAdditional = {
+    ...baseBundle.feed,
+    channels: {
+      latest: {
+        version: '0.9.2',
+        artifacts: {
+          'osx-arm64': {
+            filename: arm64Zip.name,
+            url: `https://minnex.app/updates/study/download/0.9.2/${arm64Zip.name}`,
+            sizeBytes: arm64Zip.size,
+            sha256: arm64Zip.sha256,
+            sha512: arm64Zip.sha512,
+            blockmapUrl: `https://minnex.app/updates/study/download/0.9.2/${arm64Zip.name}.blockmap`,
+            blockmapSha256: mkHashes('arm64-zip-bm').sha256,
+            updaterManifestUrl: 'https://minnex.app/updates/study/latest-mac.yml',
+          },
+          'osx-x64': {
+            filename: x64Zip.name,
+            url: `https://minnex.app/updates/study/download/0.9.2/${x64Zip.name}`,
+            sizeBytes: x64Zip.size,
+            sha256: x64Zip.sha256,
+            sha512: x64Zip.sha512,
+            blockmapUrl: `https://minnex.app/updates/study/download/0.9.2/${x64Zip.name}.blockmap`,
+            blockmapSha256: mkHashes('x64-zip-bm').sha256,
+            updaterManifestUrl: 'https://minnex.app/updates/study/latest-mac.yml',
+          },
+        },
+        additionalArtifacts: [
+          {
+            filename: arm64Dmg.name,
+            url: `https://minnex.app/updates/study/download/0.9.2/${arm64Dmg.name}`,
+            sizeBytes: arm64Dmg.size,
+            sha256: arm64Dmg.sha256,
+            sha512: arm64Dmg.sha512,
+            blockmapUrl: `https://minnex.app/updates/study/download/0.9.2/${arm64Dmg.name}.blockmap`,
+            blockmapSha256: mkHashes('arm64-dmg-bm').sha256,
+          },
+          {
+            filename: x64Dmg.name,
+            url: `https://minnex.app/updates/study/download/0.9.2/${x64Dmg.name}`,
+            sizeBytes: x64Dmg.size,
+            sha256: x64Dmg.sha256,
+            sha512: x64Dmg.sha512,
+            blockmapUrl: `https://minnex.app/updates/study/download/0.9.2/${x64Dmg.name}.blockmap`,
+            blockmapSha256: mkHashes('x64-dmg-bm').sha256,
+          },
+        ],
+      },
+    },
+  };
+  delete unsignedFeedWithAdditional.signatures;
+  const signedFeed = signTestDoc(DOMAIN_UPDATE_FEED, unsignedFeedWithAdditional, baseBundle.releasePair);
+
+  // 1. Dual Ed25519 + ML-DSA-65 verification passes and preserves additionalArtifacts bit-for-bit
+  const verified = verifyUpdateFeed(signedFeed, {
+    expectedApp: 'study',
+    trustAnchors: [baseBundle.trustAnchor],
+    revocations: baseBundle.revocations,
+    now: fixedNowMs,
+  });
+  assert.equal(verified.ok, true, verified.reason);
+  assert.equal(verified.value.feed.channels.latest.additionalArtifacts.length, 2);
+  assert.equal(
+    Object.hasOwn(parseUpdateFeedDocument(baseBundle.feed).channels.latest, 'additionalArtifacts'),
+    false,
+    'omitted additionalArtifacts must remain absent on parsed feed for JCS backward compatibility',
+  );
+
+  // 2. Tampering any field inside additionalArtifacts fails JCS signature verification
+  const tamperedAdditional = structuredClone(signedFeed);
+  tamperedAdditional.channels.latest.additionalArtifacts[0].sizeBytes += 1;
+  const tamperedRes = verifyUpdateFeed(tamperedAdditional, {
+    expectedApp: 'study',
+    trustAnchors: [baseBundle.trustAnchor],
+    now: fixedNowMs,
+  });
+  assert.equal(tamperedRes.ok, false);
+  assert.equal(tamperedRes.code, 'feed_ed25519_verification_failed');
+
+  // 3. Schema validation rejects non-array additionalArtifacts and duplicate filenames across artifacts & additionalArtifacts
+  const nonArrayFeed = structuredClone(signedFeed);
+  nonArrayFeed.channels.latest.additionalArtifacts = { bad: true };
+  assert.equal(
+    verifyUpdateFeed(nonArrayFeed, { trustAnchors: [baseBundle.trustAnchor], now: fixedNowMs }).code,
+    'invalid_feed_schema',
+  );
+
+  const dupAcrossFeed = structuredClone(signedFeed);
+  dupAcrossFeed.channels.latest.additionalArtifacts[0].filename = arm64Zip.name;
+  assert.equal(
+    verifyUpdateFeed(dupAcrossFeed, { trustAnchors: [baseBundle.trustAnchor], now: fixedNowMs }).code,
+    'invalid_feed_schema',
+  );
+
+  const dupWithinAdditionalFeed = structuredClone(signedFeed);
+  dupWithinAdditionalFeed.channels.latest.additionalArtifacts[1].filename = arm64Dmg.name;
+  assert.equal(
+    verifyUpdateFeed(dupWithinAdditionalFeed, { trustAnchors: [baseBundle.trustAnchor], now: fixedNowMs }).code,
+    'invalid_feed_schema',
+  );
+
+  // 4. Merged multi-arch latest-mac.yml containing arm64 + x64 .dmg and .zip passes verifyUpdaterYamlAgainstFeed
+  const mergedLatestMacYaml = [
+    'version: 0.9.2',
+    'files:',
+    `  - url: ${arm64Dmg.name}`,
+    `    sha512: ${arm64Dmg.sha512}`,
+    `    size: ${arm64Dmg.size}`,
+    `  - url: ${arm64Zip.name}`,
+    `    sha512: ${arm64Zip.sha512}`,
+    `    size: ${arm64Zip.size}`,
+    `  - url: ${x64Dmg.name}`,
+    `    sha512: ${x64Dmg.sha512}`,
+    `    size: ${x64Dmg.size}`,
+    `  - url: ${x64Zip.name}`,
+    `    sha512: ${x64Zip.sha512}`,
+    `    size: ${x64Zip.size}`,
+    `path: ${x64Zip.name}`,
+    `sha512: ${x64Zip.sha512}`,
+    `releaseDate: '${signedFeed.publishedAt}'`,
+    '',
+  ].join('\n');
+
+  const yamlOk = verifyUpdaterYamlAgainstFeed(mergedLatestMacYaml, verified.value.feed, 'latest-mac.yml');
+  assert.equal(yamlOk.ok, true, yamlOk.reason);
+  assert.equal(yamlOk.value.files.length, 4);
+
+  // 5. Unlisted file, tampered .dmg size/sha512, or tampered top-level path in merged YAML fails closed
+  const yamlWithRogueDmg = mergedLatestMacYaml.replace(arm64Dmg.name, 'Minnex.Study-0.9.2-macos-universal.dmg');
+  assert.equal(
+    verifyUpdaterYamlAgainstFeed(yamlWithRogueDmg, verified.value.feed, 'latest-mac.yml').code,
+    'yaml_unlisted_artifact',
+  );
+
+  const yamlBadDmgSize = mergedLatestMacYaml.replace(`size: ${x64Dmg.size}`, `size: ${x64Dmg.size + 42}`);
+  assert.equal(
+    verifyUpdaterYamlAgainstFeed(yamlBadDmgSize, verified.value.feed, 'latest-mac.yml').code,
+    'yaml_size_mismatch',
+  );
+
+  const yamlBadTopPath = mergedLatestMacYaml.replace(`path: ${x64Zip.name}`, 'path: Rogue-0.9.2-macos-x64.zip');
+  assert.equal(
+    verifyUpdaterYamlAgainstFeed(yamlBadTopPath, verified.value.feed, 'latest-mac.yml').code,
+    'yaml_unlisted_artifact',
+  );
+
+  // 6. End-to-end syncUpdateFeedArtifacts publishes feed with additionalArtifacts + merged latest-mac.yml
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'minnex-sync-additional-'));
+  try {
+    const assetsDir = path.join(tmpDir, 'assets');
+    const updatesDir = path.join(tmpDir, 'updates');
+    fs.mkdirSync(assetsDir, { recursive: true });
+    fs.mkdirSync(updatesDir, { recursive: true });
+
+    const feedRawText = `${JSON.stringify(signedFeed, null, 2)}\n`;
+    const feedRawBytes = Buffer.from(feedRawText, 'utf8');
+    const detachedSig = { keyId: signedFeed.signingCert.keyId, signatures: signedFeed.signatures };
+    const signedTimestamp = signTestDoc(
+      DOMAIN_UPDATE_TIMESTAMP,
+      {
+        format: UPDATE_TIMESTAMP_FORMAT,
+        app: 'study',
+        timestampSequence: 3,
+        publishedAt: signedFeed.publishedAt,
+        expiresAt: new Date(Date.parse(signedFeed.publishedAt) + 7 * 86_400_000).toISOString(),
+        feed: {
+          sequence: signedFeed.feedSequence,
+          sha256: crypto.createHash('sha256').update(feedRawBytes).digest('hex'),
+          sizeBytes: feedRawBytes.length,
+        },
+        revocations: {
+          sequence: baseBundle.revocations.sequence,
+          sha256: crypto.createHash('sha256').update(baseBundle.revocationsRawBytes).digest('hex'),
+          sizeBytes: baseBundle.revocationsRawBytes.length,
+        },
+        signingCert: baseBundle.timestampSigningCert,
+      },
+      baseBundle.timestampPair,
+    );
+
+    fs.writeFileSync(path.join(updatesDir, 'revocations.json'), baseBundle.revocationsRawText);
+    fs.writeFileSync(path.join(assetsDir, 'minnex-update.json'), feedRawText);
+    fs.writeFileSync(path.join(assetsDir, 'minnex-update.json.sig'), `${JSON.stringify(detachedSig, null, 2)}\n`);
+    fs.writeFileSync(path.join(assetsDir, 'timestamp.json'), `${JSON.stringify(signedTimestamp, null, 2)}\n`);
+    fs.writeFileSync(path.join(assetsDir, 'latest-mac.yml'), mergedLatestMacYaml);
+
+    const syncRes = await syncUpdateFeedArtifacts(
+      {
+        tag_name: 'v0.9.2',
+        assets: [
+          { name: 'minnex-update.json', browser_download_url: 'https://github.com/ZarK/minnex.study/releases/download/v0.9.2/minnex-update.json' },
+          { name: 'minnex-update.json.sig', browser_download_url: 'https://github.com/ZarK/minnex.study/releases/download/v0.9.2/minnex-update.json.sig' },
+          { name: 'timestamp.json', browser_download_url: 'https://github.com/ZarK/minnex.study/releases/download/v0.9.2/timestamp.json' },
+          { name: 'latest-mac.yml', browser_download_url: 'https://github.com/ZarK/minnex.study/releases/download/v0.9.2/latest-mac.yml' },
+        ],
+      },
+      {
+        app: 'study',
+        updatesDir,
+        trustAnchors: [baseBundle.trustAnchor],
+        explicitTrustAnchors: true,
+        assetsDir,
+        requireSignedFeed: true,
+        now: new Date(fixedNowMs),
+      },
+    );
+    assert.equal(syncRes.synced, true);
+    assert.equal(syncRes.filesWritten.length, 4);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

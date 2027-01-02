@@ -179,6 +179,114 @@ async function recordUpdateTransition(db, { day, app, fromVersion, toVersion, ta
   await db.prepare(UPDATE_TRANSITION_SQL).bind(day, app, fromVersion, toVersion, target).run();
 }
 
+function buildDownloadRedirectResponse(context, { url, request, db, now, method, app, toVersion, file }) {
+  const repo = APP_REPOS[app];
+  const location = `https://github.com/${repo}/releases/download/v${toVersion}/${file}`;
+
+  if (method === 'GET' && db) {
+    const fromVersion = validateSemver(getStructuredParam(url, request.headers, 'from', 'x-minnex-from-version'));
+    const target = validateTarget(getStructuredParam(url, request.headers, 'target', 'x-minnex-target'), app);
+
+    if (fromVersion !== null && target !== null) {
+      scheduleWrite(
+        context,
+        recordUpdateTransition(db, {
+          day: utcDayString(now),
+          app,
+          fromVersion,
+          toVersion,
+          target,
+        }),
+      );
+    }
+  }
+
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: location,
+      'Cache-Control': CACHE_CONTROL_DOWNLOAD_REDIRECT,
+      'X-Content-Type-Options': 'nosniff',
+      'X-Robots-Tag': 'noindex, nofollow',
+    },
+  });
+}
+
+function hasDeclaredBlockmap(entry) {
+  if (typeof entry.blockmapSha256 === 'string' && /^[0-9a-f]{64}$/.test(entry.blockmapSha256)) {
+    return true;
+  }
+  if (typeof entry.blockmapUrl === 'string' && /^https?:\/\/\S+$/.test(entry.blockmapUrl)) {
+    return true;
+  }
+  return false;
+}
+
+function headDeclaresDownloadFile(head, downloadFile) {
+  if (!head || typeof head !== 'object' || Array.isArray(head)) return false;
+  const primaryEntries =
+    head.artifacts && typeof head.artifacts === 'object' && !Array.isArray(head.artifacts)
+      ? Object.values(head.artifacts)
+      : [];
+  const extraEntries = Array.isArray(head.additionalArtifacts) ? head.additionalArtifacts : [];
+  const declaredEntries = [...primaryEntries, ...extraEntries];
+  const isBlockmap = downloadFile.endsWith('.blockmap');
+  const baseFilename = isBlockmap ? downloadFile.slice(0, -'.blockmap'.length) : null;
+
+  for (const entry of declaredEntries) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry) || typeof entry.filename !== 'string') {
+      continue;
+    }
+    if (entry.filename === downloadFile) {
+      return true;
+    }
+    if (
+      isBlockmap &&
+      !entry.filename.endsWith('.blockmap') &&
+      entry.filename === baseFilename &&
+      hasDeclaredBlockmap(entry)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+async function resolveDeclaredChannelVersion(env, origin, app, downloadFile) {
+  if (!env?.ASSETS || typeof env.ASSETS.fetch !== 'function') {
+    return null;
+  }
+
+  let feedDoc;
+  try {
+    const feedUrl = new URL(`/updates/${app}/minnex-update.json`, origin);
+    const assetResponse = await env.ASSETS.fetch(new Request(feedUrl.toString(), { method: 'GET' }));
+    if (!assetResponse || assetResponse.status !== 200) {
+      return null;
+    }
+    feedDoc = JSON.parse(await assetResponse.text());
+  } catch {
+    return null;
+  }
+
+  if (!feedDoc || typeof feedDoc !== 'object' || Array.isArray(feedDoc)) {
+    return null;
+  }
+  if (Object.hasOwn(feedDoc, 'app') && feedDoc.app !== app) {
+    return null;
+  }
+  const channels = feedDoc.channels;
+  if (!channels || typeof channels !== 'object' || Array.isArray(channels)) {
+    return null;
+  }
+
+  const latestHead = Object.hasOwn(channels, 'latest') ? channels.latest : null;
+  const betaHead = Object.hasOwn(channels, 'beta') ? channels.beta : null;
+  const activeHeads = [latestHead, betaHead].filter(Boolean);
+  const matchedHead = activeHeads.find((head) => headDeclaresDownloadFile(head, downloadFile));
+  return matchedHead ? validateDownloadVersion(matchedHead.version) : null;
+}
+
 async function serveStaticUpdateAsset(
   env,
   origin,
@@ -268,7 +376,8 @@ export async function onRequest(context) {
     );
   }
 
-  // 2 & 3. GET /updates/<app>/minnex-update.json(.sig), /updates/<app>/timestamp.json, or /updates/<app>/<manifest>.yml
+  // 2 & 3. GET /updates/<app>/minnex-update.json(.sig), /updates/<app>/timestamp.json,
+  //        /updates/<app>/<manifest>.yml, or 2-segment declared electron-updater artifact / .blockmap
   if (segments.length === 2) {
     const app = validateApp(segments[0]);
     if (!app) {
@@ -319,6 +428,24 @@ export async function onRequest(context) {
       );
     }
 
+    const downloadFile = validateDownloadFilename(file);
+    if (downloadFile && downloadFile !== 'SHA256SUMS.txt') {
+      const toVersion = await resolveDeclaredChannelVersion(env, url.origin, app, downloadFile);
+      if (!toVersion) {
+        return textError(404, 'Not Found');
+      }
+      return buildDownloadRedirectResponse(context, {
+        url,
+        request,
+        db,
+        now,
+        method,
+        app,
+        toVersion,
+        file: downloadFile,
+      });
+    }
+
     return textError(404, 'Not Found');
   }
 
@@ -339,35 +466,15 @@ export async function onRequest(context) {
       return textError(400, 'Bad Request');
     }
 
-    const repo = APP_REPOS[app];
-    const location = `https://github.com/${repo}/releases/download/v${toVersion}/${file}`;
-
-    if (method === 'GET' && db) {
-      const fromVersion = validateSemver(getStructuredParam(url, request.headers, 'from', 'x-minnex-from-version'));
-      const target = validateTarget(getStructuredParam(url, request.headers, 'target', 'x-minnex-target'), app);
-
-      if (fromVersion !== null && target !== null) {
-        scheduleWrite(
-          context,
-          recordUpdateTransition(db, {
-            day: utcDayString(now),
-            app,
-            fromVersion,
-            toVersion,
-            target,
-          }),
-        );
-      }
-    }
-
-    return new Response(null, {
-      status: 302,
-      headers: {
-        Location: location,
-        'Cache-Control': CACHE_CONTROL_DOWNLOAD_REDIRECT,
-        'X-Content-Type-Options': 'nosniff',
-        'X-Robots-Tag': 'noindex, nofollow',
-      },
+    return buildDownloadRedirectResponse(context, {
+      url,
+      request,
+      db,
+      now,
+      method,
+      app,
+      toVersion,
+      file,
     });
   }
 
