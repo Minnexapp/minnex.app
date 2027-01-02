@@ -625,16 +625,42 @@ function parseArtifactEntry(value, label) {
 
 function parseChannelHead(value, label) {
   const obj = asPlainObject(value, label);
-  assertAllowedKeys(obj, ['version', 'artifacts'], label);
+  assertAllowedKeys(obj, ['version', 'artifacts', 'additionalArtifacts'], label);
   if (!isValidSemver(obj.version)) {
     throw new Error(`${label}.version must be a valid semantic version.`);
   }
   const rawArtifacts = asPlainObject(obj.artifacts, `${label}.artifacts`);
   const artifacts = {};
+  const seenFilenames = new Set();
   for (const [key, entry] of Object.entries(rawArtifacts)) {
-    artifacts[key] = parseArtifactEntry(entry, `${label}.artifacts[${key}]`);
+    const parsed = parseArtifactEntry(entry, `${label}.artifacts[${key}]`);
+    if (seenFilenames.has(parsed.filename)) {
+      throw new Error(`${label}.artifacts[${key}] contains duplicate filename "${parsed.filename}".`);
+    }
+    seenFilenames.add(parsed.filename);
+    artifacts[key] = parsed;
   }
-  return { version: obj.version, artifacts };
+
+  let additionalArtifacts;
+  if (obj.additionalArtifacts !== undefined) {
+    if (!Array.isArray(obj.additionalArtifacts)) {
+      throw new Error(`${label}.additionalArtifacts must be an array.`);
+    }
+    additionalArtifacts = obj.additionalArtifacts.map((entry, idx) => {
+      const parsed = parseArtifactEntry(entry, `${label}.additionalArtifacts[${idx}]`);
+      if (seenFilenames.has(parsed.filename)) {
+        throw new Error(`${label}.additionalArtifacts[${idx}] contains duplicate filename "${parsed.filename}".`);
+      }
+      seenFilenames.add(parsed.filename);
+      return parsed;
+    });
+  }
+
+  return {
+    version: obj.version,
+    artifacts,
+    ...(additionalArtifacts !== undefined ? { additionalArtifacts } : {}),
+  };
 }
 
 export function parseUpdateFeedDocument(value, label = 'updateFeed') {
@@ -1389,6 +1415,8 @@ export function verifyDetachedSignatureFile(sigDoc, verifiedFeed) {
 export function parseUpdaterYaml(text) {
   const unquote = (value) => value.trim().replace(/^(['"])(.*)\1$/, '$2');
   let version;
+  let primaryPath;
+  let primarySha512;
   const files = [];
   let current;
   let inFiles = false;
@@ -1405,6 +1433,10 @@ export function parseUpdaterYaml(text) {
       inFiles = line.startsWith('files:');
       const top = /^version:\s*(.+)$/.exec(line);
       if (top) version = unquote(top[1]);
+      const topPath = /^path:\s*(.+)$/.exec(line);
+      if (topPath) primaryPath = unquote(topPath[1]);
+      const topSha512 = /^sha512:\s*(.+)$/.exec(line);
+      if (topSha512) primarySha512 = unquote(topSha512[1]);
       continue;
     }
     if (!inFiles) continue;
@@ -1419,16 +1451,25 @@ export function parseUpdaterYaml(text) {
       current.sha512 = unquote(digest[1]);
       continue;
     }
-    const sizeMatch = /^\s+size:\s*(\d+)$/.exec(line);
+    const sizeMatch = /^\s+size:\s*(\d+)\s*$/.exec(line);
     if (sizeMatch && current !== undefined) {
-      current.size = Number(sizeMatch[1]);
+      const parsedSize = Number(sizeMatch[1]);
+      if (!Number.isSafeInteger(parsedSize) || parsedSize < 1) {
+        throw new Error('Updater YAML manifest contains invalid file size.');
+      }
+      current.size = parsedSize;
     }
   }
   flush();
 
   if (!version) throw new Error('Updater YAML manifest is missing version.');
   if (files.length === 0) throw new Error('Updater YAML manifest lists no files.');
-  return { version, files };
+  return {
+    version,
+    files,
+    ...(primaryPath !== undefined ? { path: primaryPath } : {}),
+    ...(primarySha512 !== undefined ? { sha512: primarySha512 } : {}),
+  };
 }
 
 /**
@@ -1458,7 +1499,10 @@ export function verifyUpdaterYamlAgainstFeed(yamlText, verifiedFeed, filename = 
   }
 
   const signedByFilename = new Map();
-  for (const artifact of Object.values(matchingHead.artifacts)) {
+  for (const artifact of [
+    ...Object.values(matchingHead.artifacts ?? {}),
+    ...(matchingHead.additionalArtifacts ?? []),
+  ]) {
     signedByFilename.set(artifact.filename, artifact);
   }
 
@@ -1483,7 +1527,7 @@ export function verifyUpdaterYamlAgainstFeed(yamlText, verifiedFeed, filename = 
         reason: `${filename} references "${file.url}", which is absent from signed minnex-update.json.`,
       };
     }
-    if (signedArtifact.sha512 && signedArtifact.sha512 !== file.sha512) {
+    if (!signedArtifact.sha512 || signedArtifact.sha512 !== file.sha512) {
       return {
         ok: false,
         code: 'yaml_sha512_mismatch',
@@ -1497,6 +1541,45 @@ export function verifyUpdaterYamlAgainstFeed(yamlText, verifiedFeed, filename = 
         reason: `${filename} size for "${file.url}" (${file.size}) disagrees with signed minnex-update.json (${signedArtifact.sizeBytes}).`,
       };
     }
+  }
+
+  if (parsed.path !== undefined) {
+    if (
+      parsed.path !== path.basename(parsed.path) ||
+      parsed.path.includes('/') ||
+      parsed.path.includes('\\') ||
+      parsed.path.includes('..')
+    ) {
+      return {
+        ok: false,
+        code: 'yaml_unsafe_filename',
+        reason: `${filename} top-level path references unsafe filename "${parsed.path}".`,
+      };
+    }
+    const primaryArtifact = signedByFilename.get(parsed.path);
+    if (!primaryArtifact) {
+      return {
+        ok: false,
+        code: 'yaml_unlisted_artifact',
+        reason: `${filename} top-level path references "${parsed.path}", which is absent from signed minnex-update.json.`,
+      };
+    }
+    if (
+      parsed.sha512 !== undefined &&
+      (!primaryArtifact.sha512 || primaryArtifact.sha512 !== parsed.sha512)
+    ) {
+      return {
+        ok: false,
+        code: 'yaml_sha512_mismatch',
+        reason: `${filename} top-level sha512 for "${parsed.path}" disagrees with signed minnex-update.json.`,
+      };
+    }
+  } else if (parsed.sha512 !== undefined && !parsed.files.some((f) => f.sha512 === parsed.sha512)) {
+    return {
+      ok: false,
+      code: 'yaml_sha512_mismatch',
+      reason: `${filename} top-level sha512 disagrees with declared files.`,
+    };
   }
 
   return { ok: true, value: parsed };
